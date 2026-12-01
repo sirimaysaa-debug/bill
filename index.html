@@ -363,15 +363,63 @@
 
     <!-- ลิ้นชักประวัติรายการบิลที่บันทึกไว้ -->
     <div id="savedBillsDrawer" class="no-print fixed inset-0 bg-black/50 z-50 hidden justify-end">
-        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col justify-between p-5 overflow-hidden">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                <div>
-                    <h3 class="font-heading text-base font-bold text-slate-900">รายการบิลที่บันทึกไว้</h3>
-                    <p id="historyDrawerSubtitle" class="text-xs text-slate-500 mt-0.5">บันทึกถาวรในเบราว์เซอร์เครื่องนี้ • คลิก "เปิดบิลนี้" เพื่อนำกลับมาแก้ไขหรือพิมพ์</p>
+        <div class="bg-white w-full max-w-lg h-full shadow-2xl flex flex-col justify-between p-5 overflow-hidden">
+            <div class="pb-3 border-b border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-heading text-base font-bold text-slate-900">รายการบิลที่บันทึกไว้</h3>
+                        <p id="historyDrawerSubtitle" class="text-xs text-slate-500 mt-0.5">บันทึกถาวรในเบราว์เซอร์เครื่องนี้ • คลิก "เปิดบิลนี้" เพื่อนำกลับมาแก้ไขหรือพิมพ์</p>
+                    </div>
+                    <button type="button" onclick="toggleHistoryDrawer(false)" class="text-slate-500 hover:text-slate-800 text-sm font-medium px-2.5 py-1 rounded-lg hover:bg-slate-100 cursor-pointer">
+                        ปิด
+                    </button>
                 </div>
-                <button type="button" onclick="toggleHistoryDrawer(false)" class="text-slate-500 hover:text-slate-800 text-sm font-medium px-2.5 py-1 rounded-lg hover:bg-slate-100 cursor-pointer">
-                    ปิด
-                </button>
+
+                <!-- แถบค้นหาและตัวกรองบิล -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+                    <div class="relative flex items-center">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input type="text" id="billSearchInput" oninput="renderSavedBillsList()" placeholder="ค้นหาชื่อลูกค้า, สินค้า, ทะเบียนรถ, วันที่ หรือยอดเงิน..." class="w-full bg-white text-xs text-slate-900 border border-slate-300 rounded-lg pl-8 pr-16 py-2 focus:outline-none focus:border-[#0B6E3D]">
+                        <button type="button" id="clearBillSearchBtn" onclick="clearBillSearchText()" class="hidden absolute right-2 text-[11px] font-medium text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-2 py-0.5 rounded cursor-pointer">
+                            ล้างคำค้น
+                        </button>
+                    </div>
+
+                    <!-- ปุ่มกรองด่วนตามชื่อลูกค้าที่พบบ่อย -->
+                    <div id="historyQuickCustomerChips" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]"></div>
+
+                    <!-- ตัวกรองบริษัท ประเภทเอกสาร และเดือน -->
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <select id="billFilterCompany" onchange="renderSavedBillsList()" class="bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
+                            <option value="all">ทุกบริษัท</option>
+                            <option value="anusorn">อนุสรณ์การเกษตร</option>
+                            <option value="partner">วีไอพี การเกษตร</option>
+                            <option value="none">บิลเปล่า</option>
+                        </select>
+                        <select id="billFilterDocType" onchange="renderSavedBillsList()" class="bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
+                            <option value="all">ทุกประเภทบิล</option>
+                            <option value="ใบเสร็จรับเงิน">ใบเสร็จรับเงิน</option>
+                            <option value="ใบส่งของ">ใบส่งของ / แจ้งหนี้</option>
+                            <option value="ใบเสนอราคา">ใบเสนอราคา</option>
+                        </select>
+                        <select id="billFilterMonth" onchange="renderSavedBillsList()" class="bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
+                            <option value="all">ทุกเดือน/ปี</option>
+                        </select>
+                    </div>
+
+                    <!-- แถบสรุปผลการค้นหาและยอดรวม -->
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-200/80 text-[11px]">
+                        <span id="filteredBillsSummary" class="text-slate-600 font-medium">แสดง 0 จากทั้งหมด 0 บิล</span>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-[#0B6E3D]">รวม <span id="filteredBillsTotalAmount">0.00</span> บาท</span>
+                            <button type="button" id="resetAllBillFiltersBtn" onclick="resetAllBillFilters()" class="hidden text-rose-600 hover:underline font-semibold cursor-pointer">
+                                ล้างตัวกรอง
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div id="savedBillsList" class="flex-1 overflow-y-auto py-3 space-y-2.5">
@@ -685,20 +733,337 @@
         let savedBillsHistory = [];
         let customQuickCustomers = [];
         let editingBillId = null;
+        let activeHistoryCustomerFilter = '';
         let cloudSyncState = {
             connected: false,
             config: null,
             roomId: 'anusorn-main',
             unsubscribe: null
         };
+// ... existing code ... -->
+        function toggleHistoryDrawer(forceOpen) {
+            const drawer = document.getElementById('savedBillsDrawer');
+            if (!drawer) return;
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : drawer.classList.contains('hidden');
+            if (shouldOpen) {
+                renderSavedBillsList();
+                drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
+                const searchInput = document.getElementById('billSearchInput');
+                if (searchInput) setTimeout(() => searchInput.focus(), 40);
+            } else {
+                drawer.classList.add('hidden');
+                drawer.classList.remove('flex');
+            }
+        }
 
-        function setEditingBillState(billId, labelText) {
+        function clearBillSearchText() {
+            const input = document.getElementById('billSearchInput');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            renderSavedBillsList();
+        }
+
+        function selectHistoryCustomerChip(customerName) {
+            activeHistoryCustomerFilter = (activeHistoryCustomerFilter === customerName) ? '' : customerName;
+            renderSavedBillsList();
+        }
+
+        function resetAllBillFilters() {
+            activeHistoryCustomerFilter = '';
+            const searchInput = document.getElementById('billSearchInput');
+            const companySelect = document.getElementById('billFilterCompany');
+            const docTypeSelect = document.getElementById('billFilterDocType');
+            const monthSelect = document.getElementById('billFilterMonth');
+            if (searchInput) searchInput.value = '';
+            if (companySelect) companySelect.value = 'all';
+            if (docTypeSelect) docTypeSelect.value = 'all';
+            if (monthSelect) monthSelect.value = 'all';
+            renderSavedBillsList();
+        }
+
+        function extractBillMonthGroup(bill) {
+            const thaiMonths = [
+                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+            ];
+            if (bill.docDate && /^\d{4}-\d{2}-\d{2}$/.test(bill.docDate)) {
+                const parts = bill.docDate.split('-');
+                const mIdx = Number(parts[1]) - 1;
+                const yearBE = Number(parts[0]) + 543;
+                if (mIdx >= 0 && mIdx < 12) {
+                    return { key: `${parts[0]}-${parts[1]}`, label: `${thaiMonths[mIdx]} ${yearBE}` };
+                }
+            }
+            const disp = String(bill.docDateDisplay || '').trim();
+            for (let i = 0; i < thaiMonths.length; i++) {
+                if (disp.includes(thaiMonths[i])) {
+                    const yMatch = disp.match(/(25\d{2})/);
+                    const yLabel = yMatch ? yMatch[1] : '';
+                    const key = `${yLabel || '0000'}-${String(i + 1).padStart(2, '0')}`;
+                    return { key, label: `${thaiMonths[i]} ${yLabel}`.trim() };
+                }
+            }
+            return null;
+        }
+
+        function updateHistoryFilterControls() {
+            const chipsContainer = document.getElementById('historyQuickCustomerChips');
+            const monthSelect = document.getElementById('billFilterMonth');
+
+            // 1. สร้างปุ่มชื่อลูกค้าที่พบบ่อยอัตโนมัติจากประวัติบิล
+            if (chipsContainer) {
+                const freqMap = new Map();
+                savedBillsHistory.forEach(b => {
+                    const cname = String(b.customerName || '').trim();
+                    if (cname && cname !== 'ไม่ระบุชื่อลูกค้า') {
+                        freqMap.set(cname, (freqMap.get(cname) || 0) + 1);
+                    }
+                });
+
+                const topCustomers = Array.from(freqMap.entries())
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 6);
+
+                if (topCustomers.length === 0) {
+                    chipsContainer.innerHTML = '';
+                    chipsContainer.classList.add('hidden');
+                } else {
+                    chipsContainer.classList.remove('hidden');
+                    const allActive = !activeHistoryCustomerFilter;
+                    const allBtn = `<button type="button" onclick="selectHistoryCustomerChip('')" class="px-2.5 py-1 rounded-full font-semibold whitespace-nowrap border transition cursor-pointer ${allActive ? 'bg-[#0B6E3D] text-white border-[#0B6E3D]' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">ทั้งหมด</button>`;
+                    const customerBtns = topCustomers.map(([name, count]) => {
+                        const isSelected = activeHistoryCustomerFilter === name;
+                        const safeAttr = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                        return `<button type="button" onclick="selectHistoryCustomerChip('${safeAttr}')" class="px-2.5 py-1 rounded-full font-medium whitespace-nowrap border transition cursor-pointer ${isSelected ? 'bg-[#0B6E3D] text-white border-[#0B6E3D]' : 'bg-white text-slate-700 border-slate-300 hover:border-[#0B6E3D]'}">${escapeHtmlAttr(name)} (${count})</button>`;
+                    }).join('');
+                    chipsContainer.innerHTML = allBtn + customerBtns;
+                }
+            }
+
+            // 2. อัปเดตตัวเลือกเดือน/ปีที่มีอยู่ในบิล
+            if (monthSelect) {
+                const currentVal = monthSelect.value || 'all';
+                const monthMap = new Map();
+                savedBillsHistory.forEach(b => {
+                    const mg = extractBillMonthGroup(b);
+                    if (mg && !monthMap.has(mg.key)) {
+                        monthMap.set(mg.key, mg.label);
+                    }
+                });
+                const sortedMonths = Array.from(monthMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+                monthSelect.innerHTML = '<option value="all">ทุกเดือน/ปี</option>' +
+                    sortedMonths.map(([key, label]) => `<option value="${escapeHtmlAttr(key)}">${escapeHtmlAttr(label)}</option>`).join('');
+                if (sortedMonths.some(([k]) => k === currentVal)) {
+                    monthSelect.value = currentVal;
+                } else {
+                    monthSelect.value = 'all';
+                }
+            }
+        }
+
+        function getCompanyBadgeText(bill) {
+            if (bill.companyKey === 'partner') return 'บจก.วีไอพี การเกษตร';
+            if (bill.companyKey === 'none') return 'บิลเปล่า';
+            return 'อนุสรณ์การเกษตร';
+        }
+
+        function getBillSortTimestamp(bill) {
+            // 1. เช็กจากค่าวันที่มาตรฐาน YYYY-MM-DD ก่อน
+            if (bill.docDate && /^\d{4}-\d{2}-\d{2}$/.test(bill.docDate)) {
+                const [y, m, d] = bill.docDate.split('-').map(Number);
+                const ts = new Date(y, m - 1, d).getTime();
+                if (!isNaN(ts)) return ts;
+            }
+            // 2. หากไม่มี ให้แปลงจากวันที่ภาษาไทย เช่น "28 พฤศจิกายน 2569"
+            const thaiMonths = [
+                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+            ];
+            const disp = String(bill.docDateDisplay || '').trim();
+            for (let i = 0; i < thaiMonths.length; i++) {
+                if (disp.includes(thaiMonths[i])) {
+                    const dayMatch = disp.match(/^(\d{1,2})\s/);
+                    const yearMatch = disp.match(/(25\d{2})/);
+                    if (dayMatch && yearMatch) {
+                        const d = Number(dayMatch[1]);
+                        const yAD = Number(yearMatch[1]) - 543;
+                        const ts = new Date(yAD, i, d).getTime();
+                        if (!isNaN(ts)) return ts;
+                    }
+                }
+            }
+            return 0;
+        }
+
+        function renderSavedBillsList() {
+            const countEl = document.getElementById('savedBillsCount');
+            const listEl = document.getElementById('savedBillsList');
+            const summaryEl = document.getElementById('filteredBillsSummary');
+            const totalAmtEl = document.getElementById('filteredBillsTotalAmount');
+            const clearSearchBtn = document.getElementById('clearBillSearchBtn');
+            const resetAllBtn = document.getElementById('resetAllBillFiltersBtn');
+
+            if (countEl) {
+                countEl.textContent = String(savedBillsHistory.length);
+            }
+
+            updateHistoryFilterControls();
+
+            const rawKeyword = (document.getElementById('billSearchInput')?.value || '').trim().toLowerCase();
+            const companyFilter = document.getElementById('billFilterCompany')?.value || 'all';
+            const docTypeFilter = document.getElementById('billFilterDocType')?.value || 'all';
+            const monthFilter = document.getElementById('billFilterMonth')?.value || 'all';
+
+            if (clearSearchBtn) {
+                clearSearchBtn.classList.toggle('hidden', rawKeyword.length === 0);
+            }
+
+            const hasActiveFilter = Boolean(
+                rawKeyword ||
+                activeHistoryCustomerFilter ||
+                companyFilter !== 'all' ||
+                docTypeFilter !== 'all' ||
+                monthFilter !== 'all'
+            );
+
+            if (resetAllBtn) {
+                resetAllBtn.classList.toggle('hidden', !hasActiveFilter);
+            }
+
+            const filteredBills = savedBillsHistory.filter(bill => {
+                if (activeHistoryCustomerFilter && String(bill.customerName || '').trim() !== activeHistoryCustomerFilter) {
+                    return false;
+                }
+                if (companyFilter !== 'all') {
+                    const bComp = bill.companyKey || 'anusorn';
+                    if (bComp !== companyFilter) return false;
+                }
+                if (docTypeFilter !== 'all') {
+                    if (!String(bill.docType || '').includes(docTypeFilter)) return false;
+                }
+                if (monthFilter !== 'all') {
+                    const mg = extractBillMonthGroup(bill);
+                    if (!mg || mg.key !== monthFilter) return false;
+                }
+                if (rawKeyword) {
+                    const itemsText = (bill.items || []).map(it => it.desc || '').join(' ');
+                    const haystack = [
+                        bill.customerName,
+                        bill.customerAddress,
+                        bill.docDateDisplay,
+                        bill.docType,
+                        bill.netTotal,
+                        String(bill.netTotal || '').replace(/,/g, ''),
+                        bill.truckPlate,
+                        bill.driverName,
+                        bill.driverPhone,
+                        bill.remarks,
+                        itemsText
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(rawKeyword)) return false;
+                }
+                return true;
+            }).sort((a, b) => {
+                // เรียงตามวันที่บนหัวบิลจากปัจจุบันลงไปวันก่อน (ใหม่ -> เก่า)
+                const diff = getBillSortTimestamp(b) - getBillSortTimestamp(a);
+                if (diff !== 0) return diff;
+                return String(b.savedAtTime || '').localeCompare(String(a.savedAtTime || ''));
+            });
+
+            const filteredSum = filteredBills.reduce((acc, b) => acc + parseNumber(b.netTotal), 0);
+            if (summaryEl) {
+                summaryEl.textContent = `แสดง ${filteredBills.length} จากทั้งหมด ${savedBillsHistory.length} บิล`;
+            }
+            if (totalAmtEl) {
+                totalAmtEl.textContent = formatMoney(filteredSum);
+            }
+
+            if (!listEl) return;
+
+            if (savedBillsHistory.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-12 px-4 border border-dashed border-slate-300 rounded-xl bg-slate-50">
+                        <p class="text-sm font-medium text-slate-600">ยังไม่มีรายการบิลที่บันทึกไว้</p>
+                        <p class="text-xs text-slate-400 mt-1">เมื่อกด "พิมพ์ / บันทึก PDF" ระบบจะเก็บบิลไว้ให้อัตโนมัติค่ะ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (filteredBills.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-slate-300 rounded-xl bg-slate-50">
+                        <p class="text-sm font-semibold text-slate-700">ไม่พบบิลที่ตรงกับเงื่อนไขการค้นหา</p>
+                        <p class="text-xs text-slate-500 mt-1">ลองเปลี่ยนคำค้นหาหรือกดปุ่ม "ล้างตัวกรอง" เพื่อดูบิลทั้งหมดค่ะ</p>
+                        <button type="button" onclick="resetAllBillFilters()" class="mt-3 text-xs font-semibold text-white bg-[#0B6E3D] hover:bg-[#08522D] px-3.5 py-1.5 rounded-lg transition cursor-pointer">
+                            แสดงบิลทั้งหมด
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filteredBills.map(bill => {
+                const companyLabel = getCompanyBadgeText(bill);
+                const companyBadgeClass = bill.companyKey === 'partner'
+                    ? 'bg-amber-100 text-amber-800'
+                    : (bill.companyKey === 'none' ? 'bg-slate-200 text-slate-700' : 'bg-sky-100 text-sky-800');
+                const previewItems = (bill.items || [])
+                    .map(it => it.desc)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .join(', ');
+
+                return `
+                <div class="border ${bill.id === editingBillId ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200 bg-slate-50/70'} rounded-xl p-3.5 hover:bg-emerald-50/40 transition">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded ${companyBadgeClass}">
+                                    ${escapeHtmlAttr(companyLabel)}
+                                </span>
+                                <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                                    ${escapeHtmlAttr(bill.docType)}
+                                </span>
+                                ${bill.id === editingBillId ? '<span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-600 text-white">กำลังเปิดอยู่</span>' : ''}
+                            </div>
+                            <h4 class="font-heading text-sm font-bold text-slate-900 mt-1 truncate">
+                                ${escapeHtmlAttr(bill.customerName)}
+                            </h4>
+                            ${previewItems ? `<p class="text-[11px] text-slate-600 truncate mt-0.5">รายการ: ${escapeHtmlAttr(previewItems)}</p>` : ''}
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                วันที่ ${escapeHtmlAttr(bill.docDateDisplay || '-')} • บันทึกเวลา ${escapeHtmlAttr(bill.savedAtTime)} น.
+                            </p>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <p class="text-[11px] text-slate-500">ยอดสุทธิ</p>
+                            <p class="font-heading text-sm font-bold text-[#0B6E3D]">${escapeHtmlAttr(bill.netTotal)} บาท</p>
+                            <p class="text-[11px] text-slate-500">รวม ${escapeHtmlAttr(bill.totalTons)} ${escapeHtmlAttr(bill.unitName || '')}</p>
+                        </div>
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-200/80 flex items-center justify-end gap-2">
+                        <button type="button" onclick="deleteSavedBill('${bill.id}')" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded hover:bg-rose-50 transition cursor-pointer">
+                            ลบ
+                        </button>
+                        <button type="button" onclick="loadSavedBill('${bill.id}')" class="text-xs font-semibold text-white bg-[#0B6E3D] hover:bg-[#08522D] px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            เปิดบิลนี้
+                        </button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function setEditingBillState(billId, labelText = '') {
             editingBillId = billId || null;
             const banner = document.getElementById('editingBillBanner');
             const labelEl = document.getElementById('editingBillLabel');
             if (!banner) return;
             if (editingBillId) {
-                if (labelEl) labelEl.textContent = labelText || 'บิลที่เลือก';
+                if (labelEl) labelEl.textContent = labelText || editingBillId;
                 banner.classList.remove('hidden');
             } else {
                 banner.classList.add('hidden');
@@ -1742,73 +2107,6 @@
             } catch (err) {
                 showStatusNotice('ไม่สามารถเก็บบิลได้', 'เกิดข้อผิดพลาดขณะรวบรวมข้อมูลบิลปัจจุบันค่ะ');
             }
-        }
-
-        function toggleHistoryDrawer(forceOpen) {
-            const drawer = document.getElementById('savedBillsDrawer');
-            if (!drawer) return;
-            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : drawer.classList.contains('hidden');
-            if (shouldOpen) {
-                renderSavedBillsList();
-                drawer.classList.remove('hidden');
-                drawer.classList.add('flex');
-            } else {
-                drawer.classList.add('hidden');
-                drawer.classList.remove('flex');
-            }
-        }
-
-        function renderSavedBillsList() {
-            const countEl = document.getElementById('savedBillsCount');
-            const listEl = document.getElementById('savedBillsList');
-            if (countEl) {
-                countEl.textContent = String(savedBillsHistory.length);
-            }
-            if (!listEl) return;
-
-            if (savedBillsHistory.length === 0) {
-                listEl.innerHTML = `
-                    <div class="text-center py-12 px-4 border border-dashed border-slate-300 rounded-xl bg-slate-50">
-                        <p class="text-sm font-medium text-slate-600">ยังไม่มีรายการบิลที่บันทึกไว้</p>
-                        <p class="text-xs text-slate-400 mt-1">เมื่อกด "พิมพ์ / บันทึก PDF" ระบบจะเก็บบิลไว้ให้อัตโนมัติค่ะ</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = savedBillsHistory.map(bill => `
-                <div class="border ${bill.id === editingBillId ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200 bg-slate-50/70'} rounded-xl p-3.5 hover:bg-emerald-50/40 transition">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                                    ${escapeHtmlAttr(bill.docType)}
-                                </span>
-                                ${bill.id === editingBillId ? '<span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-600 text-white">กำลังเปิดอยู่</span>' : ''}
-                            </div>
-                            <h4 class="font-heading text-sm font-bold text-slate-900 mt-1">
-                                ${escapeHtmlAttr(bill.customerName)}
-                            </h4>
-                            <p class="text-xs text-slate-500 mt-0.5">
-                                วันที่ ${escapeHtmlAttr(bill.docDateDisplay || '-')} • บันทึกเวลา ${escapeHtmlAttr(bill.savedAtTime)} น.
-                            </p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-xs text-slate-500">ยอดสุทธิ</p>
-                            <p class="font-heading text-sm font-bold text-[#0B6E3D]">${escapeHtmlAttr(bill.netTotal)} บาท</p>
-                            <p class="text-[11px] text-slate-500">รวม ${escapeHtmlAttr(bill.totalTons)} ${escapeHtmlAttr(bill.unitName || '')}</p>
-                        </div>
-                    </div>
-                    <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-end gap-2">
-                        <button type="button" onclick="deleteSavedBill('${bill.id}')" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded hover:bg-rose-50 transition cursor-pointer">
-                            ลบ
-                        </button>
-                        <button type="button" onclick="loadSavedBill('${bill.id}')" class="text-xs font-semibold text-white bg-[#0B6E3D] hover:bg-[#08522D] px-3 py-1.5 rounded-lg transition cursor-pointer">
-                            เปิดบิลนี้
-                        </button>
-                    </div>
-                </div>
-            `).join('');
         }
 
         function loadSavedBill(billId) {
