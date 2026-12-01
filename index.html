@@ -214,9 +214,6 @@
                     <button type="button" onclick="addRow()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
                         <span>+ เพิ่มรายการ</span>
                     </button>
-                    <button type="button" onclick="saveCurrentBillToHistory()" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
-                        <span>เก็บบิลนี้</span>
-                    </button>
                     <button type="button" onclick="toggleHistoryDrawer()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
                         <span>บิลที่บันทึก (<span id="savedBillsCount">0</span>)</span>
                     </button>
@@ -1649,51 +1646,92 @@
             closeConfirmReset();
         }
 
+        function buildCurrentBillSnapshot() {
+            calculateTotals();
+            const items = [];
+            document.querySelectorAll('#itemsBody tr').forEach(row => {
+                const seq = row.querySelector('.item-seq')?.value.trim() || '';
+                const desc = row.querySelector('.item-desc')?.value.trim() || '';
+                const qty = parseNumber(row.querySelector('.item-qty')?.value);
+                const price = parseNumber(row.querySelector('.item-price')?.value);
+                if (seq || desc || qty > 0 || price > 0) {
+                    items.push({ seq, desc, qty, price });
+                }
+            });
+
+            return {
+                id: 'bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                savedAtTime: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+                companyKey: activeCompanyKey,
+                companyName: document.getElementById('companyNameDisplay')?.textContent.trim() || '',
+                companyAddress: document.getElementById('companyAddressDisplay')?.textContent.trim() || '',
+                companyTaxId: document.getElementById('companyTaxIdDisplay')?.textContent.trim() || '',
+                companyPhone: document.getElementById('companyPhoneDisplay')?.textContent.trim() || '',
+                docType: document.getElementById('docTypeSelect')?.value || 'ใบเสร็จรับเงิน (ขายสด)',
+                unitName: currentUnitName,
+                qtyHeaderText: document.getElementById('qtyHeaderText')?.textContent.trim() || 'จำนวน',
+                priceHeaderText: document.getElementById('priceHeaderText')?.textContent.trim() || 'ราคาขาย (บาท)',
+                totalQtyLabelText: document.getElementById('totalQtyLabelText')?.textContent.trim() || 'รวมจำนวน',
+                docDate: document.getElementById('docDate')?.value || '',
+                docDateDisplay: document.getElementById('docDateDisplay')?.textContent || '',
+                customerName: (document.getElementById('customerName')?.value || '').trim() || 'ไม่ระบุชื่อลูกค้า',
+                customerAddress: document.getElementById('customerAddress')?.value || '',
+                shipping: document.getElementById('shippingInput')?.value || '0.00',
+                discount: document.getElementById('discountInput')?.value || '0.00',
+                truckPlate: document.getElementById('truckPlate')?.value || '',
+                driverName: document.getElementById('driverName')?.value || '',
+                driverPhone: document.getElementById('driverPhone')?.value || '',
+                remarks: document.getElementById('remarksInput')?.value || '',
+                issuerName: document.getElementById('issuerName')?.value || '',
+                showShipping: !!document.getElementById('toggleShipping')?.checked,
+                showTransport: !!document.getElementById('toggleTransport')?.checked,
+                showSignatures: !!document.getElementById('toggleSignatures')?.checked,
+                totalTons: document.getElementById('totalTonsDisplay')?.textContent || '0',
+                netTotal: document.getElementById('netTotalDisplay')?.textContent || '0.00',
+                items
+            };
+        }
+
+        function isSameBillContent(a, b) {
+            if (!a || !b) return false;
+            return (
+                a.companyKey === b.companyKey &&
+                a.docType === b.docType &&
+                a.docDate === b.docDate &&
+                a.customerName === b.customerName &&
+                a.customerAddress === b.customerAddress &&
+                a.shipping === b.shipping &&
+                a.discount === b.discount &&
+                a.netTotal === b.netTotal &&
+                JSON.stringify(a.items || []) === JSON.stringify(b.items || [])
+            );
+        }
+
+        function autoArchiveCurrentBillIfNeeded() {
+            try {
+                const record = buildCurrentBillSnapshot();
+                const hasMeaningfulData =
+                    record.items.length > 0 ||
+                    record.customerName !== 'ไม่ระบุชื่อลูกค้า' ||
+                    parseNumber(record.netTotal) > 0;
+                if (!hasMeaningfulData) return;
+
+                if (savedBillsHistory.length > 0 && isSameBillContent(savedBillsHistory[0], record)) {
+                    savedBillsHistory[0] = {
+                        ...record,
+                        id: savedBillsHistory[0].id
+                    };
+                } else {
+                    savedBillsHistory.unshift(record);
+                }
+                persistSavedBillsHistory();
+                renderSavedBillsList();
+            } catch (e) {}
+        }
+
         function saveCurrentBillToHistory() {
             try {
-                calculateTotals();
-                const items = [];
-                document.querySelectorAll('#itemsBody tr').forEach(row => {
-                    const seq = row.querySelector('.item-seq')?.value.trim() || '';
-                    const desc = row.querySelector('.item-desc')?.value.trim() || '';
-                    const qty = parseNumber(row.querySelector('.item-qty')?.value);
-                    const price = parseNumber(row.querySelector('.item-price')?.value);
-                    if (seq || desc || qty > 0 || price > 0) {
-                        items.push({ seq, desc, qty, price });
-                    }
-                });
-
-                const record = {
-                    id: 'bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                    savedAtTime: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
-                    companyKey: activeCompanyKey,
-                    companyName: document.getElementById('companyNameDisplay')?.textContent.trim() || '',
-                    companyAddress: document.getElementById('companyAddressDisplay')?.textContent.trim() || '',
-                    companyTaxId: document.getElementById('companyTaxIdDisplay')?.textContent.trim() || '',
-                    companyPhone: document.getElementById('companyPhoneDisplay')?.textContent.trim() || '',
-                    docType: document.getElementById('docTypeSelect')?.value || 'ใบเสร็จรับเงิน (ขายสด)',
-                    unitName: currentUnitName,
-                    qtyHeaderText: document.getElementById('qtyHeaderText')?.textContent.trim() || 'จำนวน',
-                    priceHeaderText: document.getElementById('priceHeaderText')?.textContent.trim() || 'ราคาขาย (บาท)',
-                    totalQtyLabelText: document.getElementById('totalQtyLabelText')?.textContent.trim() || 'รวมจำนวน',
-                    docDate: document.getElementById('docDate')?.value || '',
-                    docDateDisplay: document.getElementById('docDateDisplay')?.textContent || '',
-                    customerName: (document.getElementById('customerName')?.value || '').trim() || 'ไม่ระบุชื่อลูกค้า',
-                    customerAddress: document.getElementById('customerAddress')?.value || '',
-                    shipping: document.getElementById('shippingInput')?.value || '0.00',
-                    discount: document.getElementById('discountInput')?.value || '0.00',
-                    truckPlate: document.getElementById('truckPlate')?.value || '',
-                    driverName: document.getElementById('driverName')?.value || '',
-                    driverPhone: document.getElementById('driverPhone')?.value || '',
-                    remarks: document.getElementById('remarksInput')?.value || '',
-                    issuerName: document.getElementById('issuerName')?.value || '',
-                    showShipping: !!document.getElementById('toggleShipping')?.checked,
-                    showTransport: !!document.getElementById('toggleTransport')?.checked,
-                    showSignatures: !!document.getElementById('toggleSignatures')?.checked,
-                    totalTons: document.getElementById('totalTonsDisplay')?.textContent || '0',
-                    netTotal: document.getElementById('netTotalDisplay')?.textContent || '0.00',
-                    items
-                };
+                const record = buildCurrentBillSnapshot();
 
                 savedBillsHistory.unshift(record);
                 persistSavedBillsHistory();
@@ -1898,6 +1936,7 @@
         function triggerPrintDocument() {
             try {
                 syncFormAttributesForExport();
+                autoArchiveCurrentBillIfNeeded();
                 if (typeof window.focus === 'function') {
                     window.focus();
                 }
@@ -1909,6 +1948,11 @@
                 );
             }
         }
+
+        window.addEventListener('beforeprint', () => {
+            syncFormAttributesForExport();
+            autoArchiveCurrentBillIfNeeded();
+        });
 
         window.addEventListener('DOMContentLoaded', () => {
             customQuickCustomers = loadSavedQuickCustomers();
