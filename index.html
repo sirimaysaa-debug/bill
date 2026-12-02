@@ -110,6 +110,41 @@
             background-color: #F0F7F4;
         }
 
+        /* กล่องแนะนำอัตโนมัติ (Autocomplete Dropdown) */
+        .autocomplete-dropdown {
+            position: absolute;
+            left: 0;
+            top: 100%;
+            margin-top: 2px;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            z-index: 60;
+            max-height: 220px;
+            overflow-y: auto;
+            min-width: 260px;
+            width: max-content;
+            max-width: 380px;
+        }
+
+        .autocomplete-item {
+            padding: 7px 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #F1F5F9;
+            transition: background-color 0.12s ease;
+            text-align: left;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item.active {
+            background-color: #F0FDF4;
+        }
+
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -131,7 +166,8 @@
                 padding: 0 !important;
             }
 
-            .no-print {
+            .no-print,
+            .autocomplete-dropdown {
                 display: none !important;
             }
 
@@ -381,7 +417,7 @@
                         <svg class="w-4 h-4 text-slate-400 absolute left-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
-                        <input type="text" id="billSearchInput" oninput="renderSavedBillsList()" placeholder="ค้นหาชื่อลูกค้า, สินค้า, ทะเบียนรถ, วันที่ หรือยอดเงิน..." class="w-full bg-white text-xs text-slate-900 border border-slate-300 rounded-lg pl-8 pr-16 py-2 focus:outline-none focus:border-[#0B6E3D]">
+                        <input type="text" id="billSearchInput" oninput="renderSavedBillsList()" placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า, สินค้า, วันที่ หรือยอดเงิน..." class="w-full bg-white text-xs text-slate-900 border border-slate-300 rounded-lg pl-8 pr-16 py-2 focus:outline-none focus:border-[#0B6E3D]">
                         <button type="button" id="clearBillSearchBtn" onclick="clearBillSearchText()" class="hidden absolute right-2 text-[11px] font-medium text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-2 py-0.5 rounded cursor-pointer">
                             ล้างคำค้น
                         </button>
@@ -417,6 +453,22 @@
                             <button type="button" id="resetAllBillFiltersBtn" onclick="resetAllBillFilters()" class="hidden text-rose-600 hover:underline font-semibold cursor-pointer">
                                 ล้างตัวกรอง
                             </button>
+                        </div>
+                    </div>
+
+                    <!-- แถบปุ่มส่งออก Excel และสำรอง/กู้คืนข้อมูล -->
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-200/80 text-[11px]">
+                        <button type="button" onclick="exportFilteredBillsToExcelCSV()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1 cursor-pointer">
+                            <span>ส่งออก Excel (.csv)</span>
+                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="exportFullBackupJSON()" class="bg-slate-700 hover:bg-slate-600 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer">
+                                สำรองข้อมูล (.json)
+                            </button>
+                            <button type="button" onclick="triggerImportBackupJSON()" class="bg-amber-600 hover:bg-amber-500 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer">
+                                กู้คืนข้อมูล
+                            </button>
+                            <input type="file" id="importBackupFileInput" accept=".json,application/json" onchange="handleImportBackupFile(event)" class="hidden">
                         </div>
                     </div>
                 </div>
@@ -598,6 +650,15 @@
                                 <input type="date" id="docDate" onchange="updateThaiDateFromPicker()" oninput="updateThaiDateFromPicker()" class="no-print absolute right-0 bottom-0 w-6 h-6 opacity-0 pointer-events-none" tabindex="-1">
                             </div>
                         </div>
+                        <div class="mt-1.5 bg-[#F8FAFC] border border-slate-200 rounded-md px-3 py-1 flex items-center justify-between gap-1.5 text-[13px]">
+                            <span class="font-bold text-slate-700 whitespace-nowrap">เลขที่ :</span>
+                            <div class="flex items-center justify-end gap-1 flex-1 min-w-0">
+                                <input type="text" id="docNumberInput" value="INV-256912-001" placeholder="INV-256912-001" class="doc-input text-right font-semibold text-slate-900 text-[13px] py-0 px-1">
+                                <button type="button" onclick="assignNextRunningDocNumber(true)" title="รันเลขที่บิลถัดไปอัตโนมัติ" class="no-print text-[#0B6E3D] hover:text-[#08522D] p-0.5 rounded cursor-pointer flex-shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </header>
 
@@ -669,11 +730,11 @@
 
             <!-- 4. ส่วนท้ายเอกสาร -->
             <footer class="mt-4 space-y-3">
-                <div id="transportSection" class="border border-slate-300 rounded-md overflow-hidden text-[13px]">
-                    <div class="bg-slate-100 px-3 py-1.5 font-bold text-slate-700 border-b border-slate-300 flex justify-between items-center">
-                        <span>ข้อมูลการจัดส่งสินค้า</span>
+                <div id="transportSection" class="border border-slate-300 rounded-md text-[13px]">
+                    <div class="bg-slate-100 px-3 py-1.5 font-bold text-slate-700 border-b border-slate-300 rounded-t-md">
+                        ข้อมูลการจัดส่งสินค้า
                     </div>
-                    <div class="grid grid-cols-12 divide-x divide-slate-200 bg-white">
+                    <div class="grid grid-cols-12 divide-x divide-slate-200 bg-white rounded-b-md">
                         <div class="col-span-4 px-2.5 py-2 flex items-center">
                             <span class="font-bold text-slate-700 whitespace-nowrap mr-1 leading-tight">ทะเบียนรถ :</span>
                             <input type="text" id="truckPlate" value="70-2488/2489 ยโส." placeholder="ระบุทะเบียนรถ" class="doc-input text-[13px] py-0.5">
@@ -950,7 +1011,11 @@
                 }
                 if (rawKeyword) {
                     const itemsText = (bill.items || []).map(it => it.desc || '').join(' ');
+                    const docNumberRaw = String(bill.docNumber || '').toLowerCase();
+                    const docNumberCompact = docNumberRaw.replace(/[-\s]/g, '');
+                    const keywordCompact = rawKeyword.replace(/[-\s]/g, '');
                     const haystack = [
+                        bill.docNumber,
                         bill.customerName,
                         bill.customerAddress,
                         bill.docDateDisplay,
@@ -963,7 +1028,8 @@
                         bill.remarks,
                         itemsText
                     ].join(' ').toLowerCase();
-                    if (!haystack.includes(rawKeyword)) return false;
+                    const matchedDocNoCompact = Boolean(keywordCompact) && docNumberCompact.includes(keywordCompact);
+                    if (!haystack.includes(rawKeyword) && !matchedDocNoCompact) return false;
                 }
                 return true;
             }).sort((a, b) => {
@@ -973,6 +1039,7 @@
                 return String(b.savedAtTime || '').localeCompare(String(a.savedAtTime || ''));
             });
 
+            window.__lastFilteredBills = filteredBills;
             const filteredSum = filteredBills.reduce((acc, b) => acc + parseNumber(b.netTotal), 0);
             if (summaryEl) {
                 summaryEl.textContent = `แสดง ${filteredBills.length} จากทั้งหมด ${savedBillsHistory.length} บิล`;
@@ -1022,6 +1089,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5 flex-wrap">
+                                ${bill.docNumber ? `<span class="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-white">${escapeHtmlAttr(bill.docNumber)}</span>` : ''}
                                 <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded ${companyBadgeClass}">
                                     ${escapeHtmlAttr(companyLabel)}
                                 </span>
@@ -1701,8 +1769,9 @@
                 <td class="text-center">
                     <input type="text" value="${seqVal}" placeholder="${index}" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
                 </td>
-                <td>
-                    <input type="text" value="${descVal}" placeholder="เช่น 46-0-0 กระต่าย..." onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                <td class="relative">
+                    <input type="text" value="${descVal}" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
                 </td>
                 <td>
                     <input type="text" value="${qtyVal}" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
@@ -1715,6 +1784,382 @@
                 </td>
             `;
             return tr;
+        }
+
+        // --- 1. ระบบจำสินค้าและราคาแยกตามแต่ละเจ้า (Autocomplete) ---
+        function normalizeKeyText(str) {
+            return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function buildProductPriceCatalog(currentCustomerName) {
+            const normCust = normalizeKeyText(currentCustomerName);
+            const catalogMap = new Map();
+
+            // เรียงบิลจากใหม่ไปเก่าเพื่อให้ได้ราคาล่าสุดก่อน
+            const sortedBills = [...savedBillsHistory].sort((a, b) => {
+                const diff = getBillSortTimestamp(b) - getBillSortTimestamp(a);
+                if (diff !== 0) return diff;
+                return String(b.id || '').localeCompare(String(a.id || ''));
+            });
+
+            sortedBills.forEach(bill => {
+                const billCustNorm = normalizeKeyText(bill.customerName);
+                const isSameCustomer = Boolean(normCust) && billCustNorm === normCust;
+                const billUnit = bill.unitName !== undefined ? bill.unitName : '';
+
+                (bill.items || []).forEach(it => {
+                    const rawDesc = String(it.desc || '').trim();
+                    const price = parseNumber(it.price);
+                    if (!rawDesc) return;
+                    const key = normalizeKeyText(rawDesc);
+
+                    if (!catalogMap.has(key)) {
+                        catalogMap.set(key, {
+                            desc: rawDesc,
+                            customerPrice: null,
+                            customerUnit: '',
+                            generalPrice: null,
+                            generalUnit: '',
+                            generalCustomerName: ''
+                        });
+                    }
+                    const entry = catalogMap.get(key);
+                    if (isSameCustomer && entry.customerPrice === null && price > 0) {
+                        entry.customerPrice = price;
+                        entry.customerUnit = billUnit;
+                    }
+                    if (entry.generalPrice === null && price > 0) {
+                        entry.generalPrice = price;
+                        entry.generalUnit = billUnit;
+                        entry.generalCustomerName = bill.customerName || '';
+                    }
+                });
+            });
+
+            // เพิ่มสินค้าตัวอย่างตั้งต้นเป็นตัวเลือกสำรองหากยังไม่มีในประวัติ
+            initialSampleItems.forEach(sample => {
+                const key = normalizeKeyText(sample.desc);
+                if (!catalogMap.has(key)) {
+                    catalogMap.set(key, {
+                        desc: sample.desc,
+                        customerPrice: null,
+                        customerUnit: '',
+                        generalPrice: sample.price,
+                        generalUnit: 'ตัน',
+                        generalCustomerName: 'ราคามาตรฐาน'
+                    });
+                }
+            });
+
+            return Array.from(catalogMap.values());
+        }
+
+        function showProductAutocomplete(inputEl) {
+            const cell = inputEl.closest('td');
+            const menu = cell ? cell.querySelector('.product-autocomplete') : null;
+            if (!menu) return;
+
+            const query = normalizeKeyText(inputEl.value);
+            const currentCustomer = document.getElementById('customerName')?.value || '';
+            const catalog = buildProductPriceCatalog(currentCustomer);
+
+            const matches = catalog.filter(item => {
+                if (!query) return true;
+                return normalizeKeyText(item.desc).includes(query);
+            }).slice(0, 8);
+
+            if (matches.length === 0) {
+                menu.classList.add('hidden');
+                return;
+            }
+
+            menu.innerHTML = matches.map(item => {
+                const hasCustPrice = item.customerPrice !== null;
+                const chosenPrice = hasCustPrice ? item.customerPrice : (item.generalPrice || 0);
+                const chosenUnit = hasCustPrice ? item.customerUnit : item.generalUnit;
+                const badgeHtml = hasCustPrice
+                    ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ราคาเฉพาะเจ้านี้</span>`
+                    : `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">ราคากลางล่าสุด</span>`;
+
+                return `
+                    <div class="autocomplete-item" onmousedown="selectProductSuggestion(event, this)"
+                         data-desc="${escapeHtmlAttr(item.desc)}"
+                         data-price="${chosenPrice}"
+                         data-unit="${escapeHtmlAttr(chosenUnit)}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-xs text-slate-900 truncate">${escapeHtmlAttr(item.desc)}</span>
+                            ${badgeHtml}
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-0.5">
+                            <span>หน่วย: ${escapeHtmlAttr(chosenUnit || 'ไม่ระบุ')}</span>
+                            <span class="font-bold text-[#0B6E3D]">${chosenPrice > 0 ? formatMoney(chosenPrice) + ' บาท' : '-'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            menu.classList.remove('hidden');
+        }
+
+        function selectProductSuggestion(event, itemEl) {
+            event.preventDefault();
+            const row = itemEl.closest('tr');
+            const menu = itemEl.closest('.product-autocomplete');
+            if (!row) return;
+
+            const desc = itemEl.getAttribute('data-desc') || '';
+            const price = parseNumber(itemEl.getAttribute('data-price'));
+            const unit = itemEl.getAttribute('data-unit');
+
+            const seqInput = row.querySelector('.item-seq');
+            const descInput = row.querySelector('.item-desc');
+            const priceInput = row.querySelector('.item-price');
+            const qtyInput = row.querySelector('.item-qty');
+
+            if (seqInput && !seqInput.value.trim()) {
+                const tbody = document.getElementById('itemsBody');
+                const rowIdx = tbody ? Array.from(tbody.children).indexOf(row) + 1 : 1;
+                seqInput.value = String(rowIdx);
+            }
+            if (descInput) descInput.value = desc;
+            if (priceInput && price > 0) {
+                priceInput.value = formatMoney(price);
+            }
+            if (unit !== null && unit !== undefined) {
+                applyUnitLabels(unit);
+                const unitSelect = document.getElementById('unitSelect');
+                if (unitSelect) {
+                    const hasOpt = Array.from(unitSelect.options).some(o => o.value === unit);
+                    unitSelect.value = hasOpt ? unit : 'custom';
+                }
+            }
+
+            if (menu) menu.classList.add('hidden');
+            calculateTotals();
+            if (qtyInput) {
+                qtyInput.focus();
+                qtyInput.select();
+            }
+        }
+
+        function handleProductInputBlur(inputEl) {
+            const cell = inputEl.closest('td');
+            const menu = cell ? cell.querySelector('.product-autocomplete') : null;
+            setTimeout(() => {
+                if (menu) menu.classList.add('hidden');
+            }, 150);
+
+            // หากพิมพ์ชื่อสินค้าตรงเป๊ะและช่องราคายังว่างอยู่ ให้ดึงราคาของเจ้านี้ให้อัตโนมัติ
+            const row = inputEl.closest('tr');
+            if (!row) return;
+            const priceInput = row.querySelector('.item-price');
+            if (priceInput && parseNumber(priceInput.value) === 0 && inputEl.value.trim() !== '') {
+                const currentCustomer = document.getElementById('customerName')?.value || '';
+                const catalog = buildProductPriceCatalog(currentCustomer);
+                const exact = catalog.find(it => normalizeKeyText(it.desc) === normalizeKeyText(inputEl.value));
+                if (exact) {
+                    const chosenPrice = exact.customerPrice !== null ? exact.customerPrice : exact.generalPrice;
+                    if (chosenPrice && chosenPrice > 0) {
+                        priceInput.value = formatMoney(chosenPrice);
+                        calculateTotals();
+                    }
+                }
+            }
+        }
+
+        // --- 2. ระบบเลขที่เอกสารอัตโนมัติ (Running Number) ---
+        function generateNextDocNumber() {
+            const dateInput = document.getElementById('docDate');
+            let baseDate = new Date();
+            if (dateInput && dateInput.value && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.value)) {
+                const [y, m, d] = dateInput.value.split('-').map(Number);
+                baseDate = new Date(y, m - 1, d);
+            }
+            const yearBE = baseDate.getFullYear() + 543;
+            const monthStr = String(baseDate.getMonth() + 1).padStart(2, '0');
+            const prefix = `INV-${yearBE}${monthStr}-`;
+
+            let maxSeq = 0;
+            savedBillsHistory.forEach(bill => {
+                const numStr = String(bill.docNumber || '').trim();
+                if (numStr.startsWith(prefix)) {
+                    const tail = numStr.slice(prefix.length);
+                    const seq = parseInt(tail, 10);
+                    if (!isNaN(seq) && seq > maxSeq) {
+                        maxSeq = seq;
+                    }
+                }
+            });
+
+            const nextSeqStr = String(maxSeq + 1).padStart(3, '0');
+            return `${prefix}${nextSeqStr}`;
+        }
+
+        function assignNextRunningDocNumber(notifyUser = false) {
+            const docNumEl = document.getElementById('docNumberInput');
+            if (!docNumEl) return;
+            const nextNo = generateNextDocNumber();
+            docNumEl.value = nextNo;
+            if (notifyUser) {
+                showStatusNotice('สร้างเลขที่เอกสารใหม่แล้ว', `กำหนดเลขที่เอกสารเป็น ${nextNo} เรียบร้อยค่ะ`);
+            }
+        }
+
+        // --- 3. ระบบส่งออก Excel (.csv) และสำรอง/กู้คืนข้อมูล (.json) ---
+        function exportFilteredBillsToExcelCSV() {
+            const billsToExport = Array.isArray(window.__lastFilteredBills) && window.__lastFilteredBills.length > 0
+                ? window.__lastFilteredBills
+                : savedBillsHistory;
+
+            if (!billsToExport || billsToExport.length === 0) {
+                showStatusNotice('ยังไม่มีข้อมูลสำหรับส่งออก', 'กรุณาบันทึกบิลอย่างน้อย 1 รายการก่อนส่งออกเป็นไฟล์ Excel ค่ะ');
+                return;
+            }
+
+            const escapeCsv = (val) => {
+                const str = String(val === null || val === undefined ? '' : val);
+                return `"${str.replace(/"/g, '""')}"`;
+            };
+
+            const headers = [
+                'วันที่เอกสาร',
+                'เลขที่เอกสาร',
+                'หัวบริษัท',
+                'ประเภทเอกสาร',
+                'ชื่อลูกค้า',
+                'ที่อยู่ลูกค้า',
+                'รายการสินค้า',
+                'รวมจำนวน',
+                'หน่วยนับ',
+                'ค่าขนส่ง',
+                'ส่วนลด',
+                'ยอดสุทธิ (บาท)',
+                'ทะเบียนรถ',
+                'พนักงานคนขับ',
+                'เบอร์โทรคนขับ',
+                'หมายเหตุ',
+                'ผู้ทำรายการ'
+            ];
+
+            const rows = billsToExport.map(b => {
+                const itemsSummary = (b.items || [])
+                    .map(it => `${it.desc || ''} (${it.qty || 0} x ${formatMoney(it.price || 0)})`)
+                    .join(' | ');
+                return [
+                    b.docDateDisplay || b.docDate || '',
+                    b.docNumber || '',
+                    getCompanyBadgeText(b),
+                    b.docType || '',
+                    b.customerName || '',
+                    b.customerAddress || '',
+                    itemsSummary,
+                    b.totalTons || '0',
+                    b.unitName || '',
+                    parseNumber(b.shipping).toFixed(2),
+                    parseNumber(b.discount).toFixed(2),
+                    parseNumber(b.netTotal).toFixed(2),
+                    b.truckPlate || '',
+                    b.driverName || '',
+                    b.driverPhone || '',
+                    b.remarks || '',
+                    b.issuerName || ''
+                ].map(escapeCsv).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const todayTag = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `รายงานบิล_${todayTag}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showStatusNotice('ส่งออกไฟล์ Excel เรียบร้อยแล้ว', `ดาวน์โหลดไฟล์ "รายงานบิล_${todayTag}.csv" (${billsToExport.length} รายการ) สำเร็จค่ะ`);
+        }
+
+        function exportFullBackupJSON() {
+            const payload = {
+                app: 'anusorn-invoice-system',
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                bills: savedBillsHistory,
+                quickCustomers: customQuickCustomers,
+                companyProfiles
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const todayTag = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `สำรองข้อมูลบิลทั้งหมด_${todayTag}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showStatusNotice('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว', `บันทึกไฟล์ "สำรองข้อมูลบิลทั้งหมด_${todayTag}.json" (${savedBillsHistory.length} บิล) เรียบร้อยค่ะ`);
+        }
+
+        function triggerImportBackupJSON() {
+            const fileInput = document.getElementById('importBackupFileInput');
+            if (fileInput) {
+                fileInput.value = '';
+                fileInput.click();
+            }
+        }
+
+        function handleImportBackupFile(event) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(String(e.target?.result || ''));
+                    const importedBills = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.bills) ? parsed.bills : null);
+                    if (!importedBills) {
+                        showStatusNotice('ไฟล์สำรองไม่ถูกต้อง', 'ไม่พบรายการบิลในไฟล์ JSON ที่เลือกค่ะ');
+                        return;
+                    }
+
+                    const existingIds = new Set(savedBillsHistory.map(b => b.id));
+                    let addedCount = 0;
+                    importedBills.forEach(bill => {
+                        if (bill && typeof bill.id === 'string' && !existingIds.has(bill.id)) {
+                            savedBillsHistory.push(bill);
+                            existingIds.add(bill.id);
+                            addedCount++;
+                        }
+                    });
+
+                    if (Array.isArray(parsed.quickCustomers)) {
+                        const existingCustNames = new Set(customQuickCustomers.map(c => normalizeKeyText(c.name)));
+                        parsed.quickCustomers.forEach(c => {
+                            if (c && c.name && !existingCustNames.has(normalizeKeyText(c.name))) {
+                                customQuickCustomers.push(c);
+                                existingCustNames.add(normalizeKeyText(c.name));
+                            }
+                        });
+                        persistQuickCustomers();
+                        renderCustomQuickCustomers();
+                    }
+
+                    persistSavedBillsHistory();
+                    renderSavedBillsList();
+
+                    showStatusNotice(
+                        'กู้คืนข้อมูลสำเร็จแล้ว!',
+                        `นำเข้าบิลเพิ่ม ${addedCount} รายการ (รวมทั้งหมดในระบบ ${savedBillsHistory.length} บิล) เรียบร้อยค่ะ`
+                    );
+                } catch (err) {
+                    showStatusNotice('ไม่สามารถอ่านไฟล์สำรองได้', 'ไฟล์ที่เลือกอาจเสียหายหรือไม่ใช่ไฟล์สำรองของระบบค่ะ');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
         }
 
         function handleRowKeydown(event, inputEl) {
@@ -1973,6 +2418,7 @@
             const remarksEl = document.getElementById('remarksInput');
             if (remarksEl) remarksEl.value = '';
             setTodayThaiDate();
+            assignNextRunningDocNumber(false);
             initTable([]);
             closeConfirmReset();
         }
@@ -2005,6 +2451,7 @@
                 totalQtyLabelText: document.getElementById('totalQtyLabelText')?.textContent.trim() || 'รวมจำนวน',
                 docDate: document.getElementById('docDate')?.value || '',
                 docDateDisplay: document.getElementById('docDateDisplay')?.textContent || '',
+                docNumber: (document.getElementById('docNumberInput')?.value || '').trim(),
                 customerName: (document.getElementById('customerName')?.value || '').trim() || 'ไม่ระบุชื่อลูกค้า',
                 customerAddress: document.getElementById('customerAddress')?.value || '',
                 shipping: document.getElementById('shippingInput')?.value || '0.00',
@@ -2028,6 +2475,7 @@
             return (
                 a.companyKey === b.companyKey &&
                 a.docType === b.docType &&
+                a.docNumber === b.docNumber &&
                 a.docDate === b.docDate &&
                 a.docDateDisplay === b.docDateDisplay &&
                 a.customerName === b.customerName &&
@@ -2155,6 +2603,11 @@
                 updateThaiDateFromPicker();
             }
 
+            const docNumEl = document.getElementById('docNumberInput');
+            if (docNumEl) {
+                docNumEl.value = bill.docNumber || '';
+            }
+
             document.getElementById('customerName').value = bill.customerName === 'ไม่ระบุชื่อลูกค้า' ? '' : bill.customerName;
             document.getElementById('customerAddress').value = bill.customerAddress || '';
             document.getElementById('shippingInput').value = bill.shipping || '0.00';
@@ -2261,6 +2714,7 @@
             activeCompanyKey = (selectEl && companyProfiles[selectEl.value]) ? selectEl.value : 'anusorn';
             renderCompanyHeaderVisuals(activeCompanyKey, companyProfiles[activeCompanyKey]);
             setTodayThaiDate();
+            assignNextRunningDocNumber(false);
             initTable(initialSampleItems);
             renderCustomQuickCustomers();
             renderSavedBillsList();
