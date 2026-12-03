@@ -511,9 +511,6 @@
                         </button>
                     </div>
 
-                    <!-- ปุ่มกรองด่วนตามชื่อลูกค้าที่พบบ่อย -->
-                    <div id="historyQuickCustomerChips" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]"></div>
-
                     <!-- ตัวกรองบริษัท ประเภทเอกสาร และเดือน -->
                     <div class="grid grid-cols-3 gap-1.5">
                         <select id="billFilterCompany" onchange="renderSavedBillsList()" class="bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
@@ -529,6 +526,19 @@
                             <option value="quotation">ใบเสนอราคา</option>
                         </select>
                         <select id="billFilterMonth" onchange="renderSavedBillsList()" class="bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer"><option value="all">ทุกเดือน/ปี</option></select>
+                    </div>
+
+                    <!-- ตัวกรองลูกค้าและเลือกเฉพาะวันที่ -->
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <select id="billFilterCustomer" onchange="onBillCustomerDropdownChange()" class="bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
+                            <option value="">ลูกค้าทั้งหมด</option>
+                        </select>
+                        <div class="flex items-center justify-between gap-1 bg-white border border-slate-300 rounded-lg px-2 py-1">
+                            <input type="date" id="billFilterDate" title="เลือกดูเฉพาะวันที่" onchange="renderSavedBillsList()" class="w-full text-[11px] font-medium text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+                            <button type="button" id="clearBillDateBtn" onclick="clearBillDateFilter()" class="hidden text-[10px] font-medium text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-1.5 py-0.5 rounded whitespace-nowrap cursor-pointer">
+                                ล้าง
+                            </button>
+                        </div>
                     </div>
 
                     <!-- แถบสรุปผลการค้นหาและยอดรวม -->
@@ -1466,8 +1476,8 @@
         }
 
         function updateHistoryFilterControls() {
-            const chipsEl = document.getElementById('historyQuickCustomerChips');
-            if (chipsEl) {
+            const customerSelect = document.getElementById('billFilterCustomer');
+            if (customerSelect) {
                 const freqMap = new Map();
                 savedBillsHistory.forEach(b => {
                     const name = String(b.customerName || '').trim();
@@ -1475,21 +1485,19 @@
                     freqMap.set(name, (freqMap.get(name) || 0) + 1);
                 });
 
-                const topCustomers = Array.from(freqMap.entries())
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 6)
-                    .map(entry => entry[0]);
+                const sortedCustomers = Array.from(freqMap.entries())
+                    .sort((a, b) => b[1] - a[1]);
 
-                if (topCustomers.length === 0) {
-                    chipsEl.innerHTML = '';
+                const currentVal = activeHistoryCustomerFilter || '';
+                customerSelect.innerHTML = `<option value="">ลูกค้าทั้งหมด (${sortedCustomers.length})</option>` + sortedCustomers.map(([name, count]) =>
+                    `<option value="${escapeHtmlAttr(name)}">${escapeHtmlAttr(name)} (${count} บิล)</option>`
+                ).join('');
+
+                if (Array.from(customerSelect.options).some(opt => opt.value === currentVal)) {
+                    customerSelect.value = currentVal;
                 } else {
-                    chipsEl.innerHTML = `<span class="text-slate-400 flex-shrink-0">ลูกค้าบ่อย:</span>` + topCustomers.map(name => {
-                        const isSelected = activeHistoryCustomerFilter === name;
-                        const activeCls = isSelected
-                            ? 'bg-[#0B6E3D] text-white border-[#0B6E3D]'
-                            : 'bg-white text-slate-700 border-slate-300 hover:border-[#0B6E3D]';
-                        return `<button type="button" onclick="toggleHistoryCustomerFilter('${escapeHtmlAttr(name)}')" class="flex-shrink-0 px-2 py-0.5 rounded-full border font-medium transition cursor-pointer ${activeCls}">${escapeHtmlAttr(name)}</button>`;
-                    }).join('');
+                    customerSelect.value = '';
+                    activeHistoryCustomerFilter = '';
                 }
             }
 
@@ -1517,6 +1525,12 @@
             }
         }
 
+        function onBillCustomerDropdownChange() {
+            const customerSelect = document.getElementById('billFilterCustomer');
+            activeHistoryCustomerFilter = customerSelect ? customerSelect.value : '';
+            renderSavedBillsList();
+        }
+
         function toggleHistoryCustomerFilter(name) {
             activeHistoryCustomerFilter = (activeHistoryCustomerFilter === name) ? '' : name;
             renderSavedBillsList();
@@ -1531,17 +1545,61 @@
             renderSavedBillsList();
         }
 
+        function clearBillDateFilter() {
+            const dateInput = document.getElementById('billFilterDate');
+            if (dateInput) {
+                dateInput.value = '';
+            }
+            renderSavedBillsList();
+        }
+
+        function extractBillIsoDate(bill) {
+            if (bill.docDate && /^\d{4}-\d{2}-\d{2}$/.test(bill.docDate)) {
+                return bill.docDate;
+            }
+            const thaiMonths = [
+                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+            ];
+            const disp = String(bill.docDateDisplay || '').trim();
+            for (let i = 0; i < thaiMonths.length; i++) {
+                if (disp.includes(thaiMonths[i])) {
+                    const dayMatch = disp.match(/^(\d{1,2})\s/);
+                    const yearMatch = disp.match(/(25\d{2})/);
+                    if (dayMatch && yearMatch) {
+                        const d = String(Number(dayMatch[1])).padStart(2, '0');
+                        const m = String(i + 1).padStart(2, '0');
+                        const yAD = Number(yearMatch[1]) - 543;
+                        return `${yAD}-${m}-${d}`;
+                    }
+                }
+            }
+            const shortMatch = disp.match(/^(\d{1,2})\/(\d{2})\/(\d{2})$/);
+            if (shortMatch) {
+                const d = String(Number(shortMatch[1])).padStart(2, '0');
+                const m = shortMatch[2];
+                const yy = Number(shortMatch[3]);
+                const yAD = (yy >= 60 ? 2500 + yy : 2600 + yy) - 543;
+                return `${yAD}-${m}-${d}`;
+            }
+            return '';
+        }
+
         function resetAllBillFilters() {
             activeHistoryCustomerFilter = '';
             const searchInput = document.getElementById('billSearchInput');
             const compSelect = document.getElementById('billFilterCompany');
             const docSelect = document.getElementById('billFilterDocType');
             const monthSelect = document.getElementById('billFilterMonth');
+            const customerSelect = document.getElementById('billFilterCustomer');
+            const dateInput = document.getElementById('billFilterDate');
 
             if (searchInput) searchInput.value = '';
             if (compSelect) compSelect.value = 'all';
             if (docSelect) docSelect.value = 'all';
             if (monthSelect) monthSelect.value = 'all';
+            if (customerSelect) customerSelect.value = '';
+            if (dateInput) dateInput.value = '';
 
             renderSavedBillsList();
         }
@@ -1881,9 +1939,14 @@
             const companyFilter = document.getElementById('billFilterCompany')?.value || 'all';
             const docTypeFilter = document.getElementById('billFilterDocType')?.value || 'all';
             const monthFilter = document.getElementById('billFilterMonth')?.value || 'all';
+            const dateFilter = document.getElementById('billFilterDate')?.value || '';
+            const clearDateBtn = document.getElementById('clearBillDateBtn');
 
             if (clearSearchBtn) {
                 clearSearchBtn.classList.toggle('hidden', rawKeyword.length === 0);
+            }
+            if (clearDateBtn) {
+                clearDateBtn.classList.toggle('hidden', dateFilter.length === 0);
             }
 
             const hasActiveFilter = Boolean(
@@ -1891,7 +1954,8 @@
                 activeHistoryCustomerFilter ||
                 companyFilter !== 'all' ||
                 docTypeFilter !== 'all' ||
-                monthFilter !== 'all'
+                monthFilter !== 'all' ||
+                dateFilter !== ''
             );
 
             if (resetAllBtn) {
@@ -1919,6 +1983,10 @@
                 if (monthFilter !== 'all') {
                     const mg = extractBillMonthGroup(bill);
                     if (!mg || mg.key !== monthFilter) return false;
+                }
+                if (dateFilter) {
+                    const billIso = extractBillIsoDate(bill);
+                    if (billIso !== dateFilter) return false;
                 }
                 if (rawKeyword) {
                     const itemsText = (bill.items || []).map(it => it.desc || '').join(' ');
