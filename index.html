@@ -110,6 +110,77 @@
             background-color: #F0F7F4;
         }
 
+        /* แบบฟอร์มเฉพาะสำหรับ "ใบส่งของ/ใบเสร็จรับเงิน" ตามรูปตัวอย่าง */
+        .vip-combo-sheet {
+            justify-content: flex-start;
+            gap: 8px;
+            color: #111827;
+        }
+
+        .combo-box {
+            border: 1.5px solid #374151;
+            border-radius: 10px;
+            background: #FFFFFF;
+        }
+
+        .combo-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.5px solid #374151;
+        }
+
+        .combo-table th {
+            background-color: #DCEAF2 !important;
+            color: #111827 !important;
+            font-weight: 600;
+            font-size: 12px;
+            line-height: 1.25;
+            padding: 5px 4px;
+            border: 1px solid #374151;
+            text-align: center;
+        }
+
+        .combo-table td {
+            border-left: 1px solid #374151;
+            border-right: 1px solid #374151;
+            border-top: none;
+            border-bottom: none;
+            padding: 2px 5px;
+            height: 24px;
+            font-size: 12.5px;
+            line-height: 1.3;
+            vertical-align: middle;
+        }
+
+        .combo-table tbody tr.combo-filler-row td {
+            color: transparent;
+            user-select: none;
+        }
+
+        .combo-input {
+            background: transparent;
+            border: 1px dashed transparent;
+            border-radius: 3px;
+            padding: 1px 4px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 12.5px;
+            line-height: 1.3;
+            color: #111827;
+            width: 100%;
+        }
+
+        .combo-input:hover {
+            border-color: #94A3B8;
+            background-color: #F8FAFC;
+        }
+
+        .combo-input:focus {
+            outline: none;
+            border: 1px solid #0284C7;
+            background-color: #F0F9FF;
+        }
+
         /* กล่องแนะนำอัตโนมัติ (Autocomplete Dropdown) */
         .autocomplete-dropdown {
             position: absolute;
@@ -194,6 +265,16 @@
                 color: transparent !important;
             }
 
+            .combo-input {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 2px !important;
+            }
+
+            .combo-input::placeholder {
+                color: transparent !important;
+            }
+
             .invoice-table tbody tr:hover {
                 background-color: transparent !important;
             }
@@ -209,7 +290,7 @@
             }
         }
     </style>
-</head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-0{bottom:0px}.bottom-5{bottom:1.25rem}.left-2\.5{left:0.625rem}.right-0{right:0px}.right-2{right:0.5rem}.right-5{right:1.25rem}.top-0{top:0px}.z-50{z-index:50}.col-span-3{grid-column:span 3 / span 3}.col-span-4{grid-column:span 4 / span 4}.col-span-5{grid-column:span 5 / span 5}.col-span-7{grid-column:span 7 / span 7}.col-span-8{grid-column:span 8 / span 8}.-mx-1{margin-left:-0.25rem;margin-right:-0.25rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.ml-1{margin-left:0.25rem}.ml-3{margin-left:0.75rem}.mr-1{margin-right:0.25rem}.mr-2{margin-right:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.mt-3\.5{margin-top:0.875rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-2{height:0.5rem}.h-24{height:6rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-\[2px\]{height:2px}.h-auto{height:auto}.h-full{height:100%}.h-16{height:4rem}.max-h-\[90vh\]{max-height:90vh}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-20{width:5rem}.w-24{width:6rem}.w-28{width:7rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-60{width:15rem}.w-64{width:16rem}.w-full{width:100%}.w-16{width:4rem}.min-w-0{min-width:0px}.max-w-6xl{max-width:72rem}.max-w-\[260px\]{max-width:260px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.cursor-text{cursor:text}.select-none{-webkit-user-select:none;user-select:none}.list-decimal{list-style-type:decimal}.grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-around{justify-content:space-around}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.divide-x > :not([hidden]) ~ :not([hidden]){--tw-divide-x-reverse:0;border-right-width:calc(1px * var(--tw-divide-x-reverse));border-left-width:calc(1px * calc(1 - var(--tw-divide-x-reverse)))}.divide-slate-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-none{border-radius:0px}.rounded-b-md{border-bottom-right-radius:0.375rem;border-bottom-left-radius:0.375rem}.rounded-t-md{border-top-left-radius:0.375rem;border-top-right-radius:0.375rem}.border{border-width:1px}.border-0{border-width:0px}.border-x{border-left-width:1px;border-right-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-l{border-left-width:1px}.border-dashed{border-style:dashed}.border-dotted{border-style:dotted}.border-\[\#0B6E3D\]{--tw-border-opacity:1;border-color:rgb(11 110 61 / var(--tw-border-opacity, 1))}.border-\[\#374151\]{--tw-border-opacity:1;border-color:rgb(55 65 81 / var(--tw-border-opacity, 1))}.border-\[\#64748B\]{--tw-border-opacity:1;border-color:rgb(100 116 139 / var(--tw-border-opacity, 1))}.border-\[\#7CA6C2\]{--tw-border-opacity:1;border-color:rgb(124 166 194 / var(--tw-border-opacity, 1))}.border-\[\#CBE3D6\]{--tw-border-opacity:1;border-color:rgb(203 227 214 / var(--tw-border-opacity, 1))}.border-\[\#DCECE4\]{--tw-border-opacity:1;border-color:rgb(220 236 228 / var(--tw-border-opacity, 1))}.border-\[\#FED7AA\]{--tw-border-opacity:1;border-color:rgb(254 215 170 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-700\/50{border-color:rgb(4 120 87 / 0.5)}.border-emerald-700\/60{border-color:rgb(4 120 87 / 0.6)}.border-indigo-500\/50{border-color:rgb(99 102 241 / 0.5)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-teal-500\/40{border-color:rgb(20 184 166 / 0.4)}.bg-\[\#0B6E3D\]{--tw-bg-opacity:1;background-color:rgb(11 110 61 / var(--tw-bg-opacity, 1))}.bg-\[\#0E3822\]{--tw-bg-opacity:1;background-color:rgb(14 56 34 / var(--tw-bg-opacity, 1))}.bg-\[\#B4E33D\]{--tw-bg-opacity:1;background-color:rgb(180 227 61 / var(--tw-bg-opacity, 1))}.bg-\[\#CFE2EE\]{--tw-bg-opacity:1;background-color:rgb(207 226 238 / var(--tw-bg-opacity, 1))}.bg-\[\#DCEAF2\]{--tw-bg-opacity:1;background-color:rgb(220 234 242 / var(--tw-bg-opacity, 1))}.bg-\[\#F0F7F4\]{--tw-bg-opacity:1;background-color:rgb(240 247 244 / var(--tw-bg-opacity, 1))}.bg-\[\#F8FAFC\]{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-\[\#FFF7ED\]{--tw-bg-opacity:1;background-color:rgb(255 247 237 / var(--tw-bg-opacity, 1))}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.bg-emerald-900\/70{background-color:rgb(6 78 59 / 0.7)}.bg-emerald-950\/80{background-color:rgb(2 44 34 / 0.8)}.bg-indigo-400{--tw-bg-opacity:1;background-color:rgb(129 140 248 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-950\/90{background-color:rgb(30 27 75 / 0.9)}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-teal-700{--tw-bg-opacity:1;background-color:rgb(15 118 110 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-0\.5{padding:0.125rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-0{padding-left:0px;padding-right:0px}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0{padding-top:0px;padding-bottom:0px}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-0\.5{padding-bottom:0.125rem}.pb-1{padding-bottom:0.25rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pl-4{padding-left:1rem}.pl-8{padding-left:2rem}.pr-1\.5{padding-right:0.375rem}.pr-16{padding-right:4rem}.pr-2{padding-right:0.5rem}.pr-2\.5{padding-right:0.625rem}.pr-3{padding-right:0.75rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-1\.5{padding-top:0.375rem}.pt-2\.5{padding-top:0.625rem}.pt-3{padding-top:0.75rem}.pt-6{padding-top:1.5rem}.pl-2{padding-left:0.5rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[11px\]{font-size:11px}.text-\[12\.5px\]{font-size:12.5px}.text-\[12px\]{font-size:12px}.text-\[13\.5px\]{font-size:13.5px}.text-\[13px\]{font-size:13px}.text-\[14px\]{font-size:14px}.text-\[15\.5px\]{font-size:15.5px}.text-\[17px\]{font-size:17px}.text-\[20px\]{font-size:20px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-\[\#0284C7\]{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.text-\[\#0B6E3D\]{--tw-text-opacity:1;color:rgb(11 110 61 / var(--tw-text-opacity, 1))}.text-\[\#0E3822\]{--tw-text-opacity:1;color:rgb(14 56 34 / var(--tw-text-opacity, 1))}.text-\[\#111827\]{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.text-\[\#1F2937\]{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-\[\#374151\]{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-\[\#9A3412\]{--tw-text-opacity:1;color:rgb(154 52 18 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-\[\#0B6E3D\]:hover{--tw-border-opacity:1;border-color:rgb(11 110 61 / var(--tw-border-opacity, 1))}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-50\/70:hover{background-color:rgb(236 253 245 / 0.7)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-800\/80:hover{background-color:rgb(6 95 70 / 0.8)}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-500:hover{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-teal-600:hover{--tw-bg-opacity:1;background-color:rgb(13 148 136 / var(--tw-bg-opacity, 1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:text-\[\#0369A1\]:hover{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.hover\:text-\[\#08522D\]:hover{--tw-text-opacity:1;color:rgb(8 82 45 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-rose-700:hover{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-\[\#0B6E3D\]:focus{--tw-border-opacity:1;border-color:rgb(11 110 61 / var(--tw-border-opacity, 1))}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.focus\:border-emerald-500:focus{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.focus\:border-sky-400:focus{--tw-border-opacity:1;border-color:rgb(56 189 248 / var(--tw-border-opacity, 1))}.focus\:bg-emerald-100:focus{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.focus\:bg-emerald-50:focus{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.focus\:bg-emerald-900:focus{--tw-bg-opacity:1;background-color:rgb(6 78 59 / var(--tw-bg-opacity, 1))}.focus\:bg-slate-50:focus{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-0:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}@media (min-width: 640px){.sm\:inline{display:inline}}</style></head>
 <body>
 
     <!-- แถบเครื่องมือควบคุมด้านบน -->
@@ -222,9 +303,9 @@
                     </span>
                     <label for="docTypeSelect" class="text-sm text-slate-300 hidden sm:inline">ประเภทเอกสาร:</label>
                     <select id="docTypeSelect" onchange="updateDocType()" class="bg-slate-800 text-white text-sm font-medium rounded-lg px-3 py-2 border border-slate-600 focus:outline-none focus:border-emerald-500 cursor-pointer">
-                        <option value="ใบเสร็จรับเงิน (ขายสด)" selected="">ใบเสร็จรับเงิน (ขายสด)</option>
+                        <option value="ใบส่งของ/ใบเสร็จรับเงิน" selected="">ใบส่งของ/ใบเสร็จรับเงิน</option>
+                        <option value="ใบเสร็จรับเงิน (ขายสด)">ใบเสร็จรับเงิน (ขายสด)</option>
                         <option value="ใบเสนอราคา">ใบเสนอราคา</option>
-                        <option value="ใบส่งของ / ใบแจ้งหนี้">ใบส่งของ / ใบแจ้งหนี้</option>
                         <option value="ใบเสร็จรับเงิน / ใบกำกับภาษี">ใบเสร็จรับเงิน / ใบกำกับภาษี</option>
                     </select>
                     <label for="companyProfileSelect" class="text-sm text-slate-300 hidden sm:inline ml-1">บริษัท:</label>
@@ -436,13 +517,11 @@
                         </select>
                         <select id="billFilterDocType" onchange="renderSavedBillsList()" class="bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
                             <option value="all">ทุกประเภทบิล</option>
-                            <option value="ใบเสร็จรับเงิน">ใบเสร็จรับเงิน</option>
-                            <option value="ใบส่งของ">ใบส่งของ / แจ้งหนี้</option>
-                            <option value="ใบเสนอราคา">ใบเสนอราคา</option>
+                            <option value="cash_receipt">ใบเสร็จเงินสด</option>
+                            <option value="delivery_note">ใบส่งของ</option>
+                            <option value="quotation">ใบเสนอราคา</option>
                         </select>
-                        <select id="billFilterMonth" onchange="renderSavedBillsList()" class="bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
-                            <option value="all">ทุกเดือน/ปี</option>
-                        </select>
+                        <select id="billFilterMonth" onchange="renderSavedBillsList()" class="bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer"><option value="all">ทุกเดือน/ปี</option></select>
                     </div>
 
                     <!-- แถบสรุปผลการค้นหาและยอดรวม -->
@@ -475,11 +554,11 @@
             </div>
 
             <div id="savedBillsList" class="flex-1 overflow-y-auto py-3 space-y-2.5">
-                <div class="text-center py-12 px-4 border border-dashed border-slate-300 rounded-xl bg-slate-50">
-                    <p class="text-sm font-medium text-slate-600">ยังไม่มีรายการบิลที่บันทึกไว้</p>
-                    <p class="text-xs text-slate-400 mt-1">เมื่อกด "พิมพ์ / บันทึก PDF" ระบบจะเก็บบิลไว้ให้อัตโนมัติค่ะ</p>
+                    <div class="text-center py-12 px-4 border border-dashed border-slate-300 rounded-xl bg-slate-50">
+                        <p class="text-sm font-medium text-slate-600">ยังไม่มีรายการบิลที่บันทึกไว้</p>
+                        <p class="text-xs text-slate-400 mt-1">เมื่อกด "พิมพ์ / บันทึก PDF" ระบบจะเก็บบิลไว้ให้อัตโนมัติค่ะ</p>
+                    </div>
                 </div>
-            </div>
 
             <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
                 <button type="button" onclick="clearAllSavedBills()" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-lg transition cursor-pointer">
@@ -505,13 +584,14 @@
 
     <!-- พื้นที่เอกสารขนาด A4 -->
     <div class="sheet-wrapper">
-        <div class="a4-sheet" id="invoiceSheet">
+        <!-- แบบฟอร์มมาตรฐานเดิม -->
+        <div class="a4-sheet hidden" id="invoiceSheet">
             <div>
                 <!-- 1. ส่วนหัวเอกสาร -->
                 <header class="flex justify-between items-start gap-4 pb-4 border-b-2 border-[#0B6E3D]">
                     <div id="companyHeaderLeft" class="flex items-start gap-3.5">
                         <div id="companyLogoWrapper" class="flex-shrink-0 w-28 pt-0.5">
-                            <svg id="anusornLogoSvg" viewBox="0 0 360 220" class="w-full h-auto" role="img" aria-label="โลโก้อนุสรณ์การเกษตร ANUSORN AGRICULTURE" xmlns="http://www.w3.org/2000/svg">
+                            <svg id="anusornLogoSvg" viewBox="0 0 360 220" class="w-full h-auto hidden" role="img" aria-label="โลโก้อนุสรณ์การเกษตร ANUSORN AGRICULTURE" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="anusornGearGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                         <stop offset="0%" stop-color="#FF1E00"></stop>
@@ -563,7 +643,7 @@
                             </svg>
 
                             <!-- โลโก้บริษัทที่ 2: บจก.วีไอพี การเกษตร -->
-                            <svg id="vipLogoSvg" viewBox="0 0 220 220" class="w-24 h-24 mx-auto hidden" role="img" aria-label="โลโก้ บจก.วีไอพี การเกษตร" xmlns="http://www.w3.org/2000/svg">
+                            <svg id="vipLogoSvg" viewBox="0 0 220 220" class="w-24 h-24 mx-auto" role="img" aria-label="โลโก้ บจก.วีไอพี การเกษตร" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="vipGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                         <stop offset="0%" stop-color="#F7E396"></stop>
@@ -622,15 +702,15 @@
                         </div>
 
                         <div>
-                            <h1 id="companyNameDisplay" contenteditable="true" onblur="saveCurrentProfileEdits()" title="คลิกเพื่อแก้ไขชื่อบริษัทได้" class="font-heading text-xl font-bold tracking-tight leading-snug rounded px-1 -mx-1 hover:bg-emerald-50/70 focus:bg-emerald-50 focus:outline-none text-[#0B6E3D]">บริษัท อนุสรณ์การเกษตร จำกัด</h1>
-                            <div id="companyNameUnderline" class="h-[2px] bg-[#0E3822] w-full max-w-[260px] mt-1 mb-1 hidden"></div>
-                            <p id="companyAddressDisplay" contenteditable="true" onblur="saveCurrentProfileEdits()" title="คลิกเพื่อแก้ไขที่อยู่บริษัทได้" class="text-[13.5px] mt-1 leading-relaxed rounded px-1 -mx-1 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none text-slate-700">60/3 ม.6 ต.นางแก้ว อ.โพธาราม จ.ราชบุรี 70120</p>
-                            <p id="companyTaxIdDisplay" contenteditable="true" onblur="saveCurrentProfileEdits()" title="คลิกเพื่อแก้ไขเลขประจำตัวผู้เสียภาษีได้" class="text-[13.5px] font-semibold text-[#0E3822] mt-0.5 leading-relaxed rounded px-1 -mx-1 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none hidden"></p>
+                            <h1 id="companyNameDisplay" contenteditable="true" onblur="saveCurrentProfileEdits()" title="คลิกเพื่อแก้ไขชื่อบริษัทได้" class="font-heading text-xl font-bold tracking-tight leading-snug rounded px-1 -mx-1 hover:bg-emerald-50/70 focus:bg-emerald-50 focus:outline-none text-[#0E3822]">บริษัท วีไอพี การเกษตร จำกัด</h1>
+                            <div id="companyNameUnderline" class="h-[2px] bg-[#0E3822] w-full max-w-[260px] mt-1 mb-1"></div>
+                            <p id="companyAddressDisplay" contenteditable="true" onblur="saveCurrentProfileEdits()" title="คลิกเพื่อแก้ไขที่อยู่บริษัทได้" class="text-[13.5px] mt-1 leading-relaxed rounded px-1 -mx-1 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none font-semibold text-[#0E3822]">125/3 หมู่ที่ 2 ต.หลุมดิน อ.เมืองราชบุรี จ.ราชบุรี 70000</p>
+                            <p id="companyTaxIdDisplay" contenteditable="true" onblur="saveCurrentProfileEdits()" title="คลิกเพื่อแก้ไขเลขประจำตัวผู้เสียภาษีได้" class="text-[13.5px] font-semibold text-[#0E3822] mt-0.5 leading-relaxed rounded px-1 -mx-1 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none">เลขประจำตัวผู้เสียภาษี 0705569002026</p>
                             <div id="companyPhoneRow" class="flex items-center gap-1.5 mt-0.5">
-                                <span id="companyPhoneBadge" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#B4E33D] text-[#0E3822] flex-shrink-0 hidden">
+                                <span id="companyPhoneBadge" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#B4E33D] text-[#0E3822] flex-shrink-0">
                                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"></path></svg>
                                 </span>
-                                <p id="companyPhoneDisplay" contenteditable="true" onblur="saveCurrentProfileEdits()" title="คลิกเพื่อแก้ไขเบอร์โทรบริษัทได้" class="text-[13.5px] leading-relaxed rounded px-1 -mx-1 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none text-slate-700">โทร. 092-2813302 / 092-2813304</p>
+                                <p id="companyPhoneDisplay" contenteditable="true" onblur="saveCurrentProfileEdits()" title="คลิกเพื่อแก้ไขเบอร์โทรบริษัทได้" class="text-[13.5px] leading-relaxed rounded px-1 -mx-1 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none font-bold text-[#0E3822]">089-054-5542</p>
                             </div>
                         </div>
                     </div>
@@ -638,12 +718,12 @@
                     <!-- กล่องหัวข้อเอกสารด้านขวาบน -->
                     <div class="text-right flex-shrink-0 w-60">
                         <div class="bg-[#0B6E3D] text-white font-heading font-bold text-[15.5px] py-2 px-3 rounded-md text-center shadow-sm">
-                            <span id="docTitleDisplay">ใบเสร็จรับเงิน (ขายสด)</span>
+                            <span id="docTitleDisplay">ใบส่งของ/ใบเสร็จรับเงิน</span>
                         </div>
                         <div onclick="openDatePicker()" title="คลิกเพื่อเลือกวันที่" class="mt-2 bg-[#F8FAFC] hover:bg-emerald-50/70 border border-slate-200 hover:border-[#0B6E3D] rounded-md px-3 py-1.5 flex items-center justify-between gap-2 text-[13.5px] cursor-pointer transition">
                             <span class="font-bold text-slate-700 whitespace-nowrap">วันที่ :</span>
                             <div class="relative flex items-center justify-end gap-1.5 flex-1">
-                                <span id="docDateDisplay" contenteditable="true" onclick="event.stopPropagation()" class="font-semibold text-slate-900 px-1 rounded hover:bg-white focus:bg-white focus:outline-none cursor-text">28 พฤศจิกายน 2569</span>
+                                <span id="docDateDisplay" contenteditable="true" onclick="event.stopPropagation()" class="font-semibold text-slate-900 px-1 rounded hover:bg-white focus:bg-white focus:outline-none cursor-text">3 ธันวาคม 2569</span>
                                 <button type="button" onclick="event.stopPropagation(); openDatePicker();" title="เลือกวันที่จากปฏิทิน" class="no-print text-[#0B6E3D] hover:text-[#08522D] p-0.5 rounded cursor-pointer flex-shrink-0">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                                 </button>
@@ -686,17 +766,137 @@
                                 <th style="width: 18%;">จำนวนเงิน (บาท)</th>
                             </tr>
                         </thead>
-                        <tbody id="itemsBody"></tbody>
+                        <tbody id="itemsBody"><tr>
+                <td class="text-center">
+                    <input type="text" value="1" placeholder="1" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
+                </td>
+                <td class="relative">
+                    <input type="text" value="46-0-0 กระต่าย" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="10" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                </td>
+                <td>
+                    <input type="text" value="18,100.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
+                </td>
+                <td class="text-right pr-2 font-semibold text-slate-900 item-amount">181,000.00</td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="2" placeholder="2" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
+                </td>
+                <td class="relative">
+                    <input type="text" value="16-8-8 เหลือง พ.2" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="7.5" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                </td>
+                <td>
+                    <input type="text" value="17,700.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
+                </td>
+                <td class="text-right pr-2 font-semibold text-slate-900 item-amount">132,750.00</td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="3" placeholder="3" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
+                </td>
+                <td class="relative">
+                    <input type="text" value="16-20-0 หัววัว" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="8.5" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                </td>
+                <td>
+                    <input type="text" value="19,700.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
+                </td>
+                <td class="text-right pr-2 font-semibold text-slate-900 item-amount">167,450.00</td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="4" placeholder="4" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
+                </td>
+                <td class="relative">
+                    <input type="text" value="16-20-0 กระต่าย" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="8" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                </td>
+                <td>
+                    <input type="text" value="20,200.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
+                </td>
+                <td class="text-right pr-2 font-semibold text-slate-900 item-amount">161,600.00</td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="" placeholder="5" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
+                </td>
+                <td class="relative">
+                    <input type="text" value="" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
+                </td>
+                <td class="text-right pr-2 font-semibold text-slate-900 item-amount"></td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="" placeholder="6" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
+                </td>
+                <td class="relative">
+                    <input type="text" value="" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
+                </td>
+                <td class="text-right pr-2 font-semibold text-slate-900 item-amount"></td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="" placeholder="7" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
+                </td>
+                <td class="relative">
+                    <input type="text" value="" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
+                </td>
+                <td class="text-right pr-2 font-semibold text-slate-900 item-amount"></td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="" placeholder="8" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
+                </td>
+                <td class="relative">
+                    <input type="text" value="" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
+                </td>
+                <td class="text-right pr-2 font-semibold text-slate-900 item-amount"></td>
+            </tr></tbody>
                         <tfoot>
                             <tr class="bg-[#F0F7F4] font-semibold text-[14px]">
                                 <td colspan="2" class="text-right pr-3 py-2 border border-slate-300 text-[#0B6E3D]">
                                     <span id="totalQtyLabelText" contenteditable="true" title="คลิกเพื่อแก้ไขข้อความรวมจำนวนได้เอง" class="inline-block px-1 rounded hover:bg-emerald-100 focus:bg-emerald-100 focus:outline-none cursor-text">รวมจำนวน (ตัน)</span>
                                 </td>
-                                <td id="totalTonsDisplay" class="text-center py-2 border border-slate-300 font-bold text-[#0B6E3D]">0</td>
+                                <td id="totalTonsDisplay" class="text-center py-2 border border-slate-300 font-bold text-[#0B6E3D]">34</td>
                                 <td class="text-right pr-2 py-2 border border-slate-300 text-slate-700 bg-white">
                                     รวมราคาสินค้า
                                 </td>
-                                <td id="subtotalDisplay" class="text-right pr-2 py-2 border border-slate-300 font-bold text-slate-900 bg-white">0.00</td>
+                                <td id="subtotalDisplay" class="text-right pr-2 py-2 border border-slate-300 font-bold text-slate-900 bg-white">642,800.00</td>
                             </tr>
                             <tr id="shippingRow" class="text-[14px]">
                                 <td colspan="2" class="border-0 bg-transparent"></td>
@@ -721,7 +921,7 @@
                                 <td colspan="2" class="text-right pr-3 py-2.5 bg-[#0B6E3D] text-white font-heading font-bold text-[15.5px] border border-[#0B6E3D]">
                                     ยอดสุทธิ
                                 </td>
-                                <td id="netTotalDisplay" class="text-right pr-2.5 py-2.5 bg-[#0B6E3D] text-white font-heading font-bold text-[15.5px] border border-[#0B6E3D]">0.00</td>
+                                <td id="netTotalDisplay" class="text-right pr-2.5 py-2.5 bg-[#0B6E3D] text-white font-heading font-bold text-[15.5px] border border-[#0B6E3D]">642,800.00</td>
                             </tr>
                         </tfoot>
                     </table>
@@ -774,21 +974,365 @@
                 </div>
             </footer>
         </div>
+
+        <!-- แบบฟอร์มเฉพาะสำหรับ "ใบส่งของ/ใบเสร็จรับเงิน" ตามรูปตัวอย่าง -->
+        <div class="a4-sheet vip-combo-sheet" id="comboReceiptSheet">
+            <!-- ส่วนหัวบริษัท และป้ายชื่อเอกสารด้านขวา -->
+            <div class="flex justify-between items-start gap-4">
+                <div id="comboCompanyLeft" class="flex-1 min-w-0 pt-0.5">
+                    <h2 id="comboCompanyName" contenteditable="true" onblur="syncComboCompanyEdits()" class="font-heading text-[20px] font-bold text-[#111827] leading-tight">บริษัท วีไอพี การเกษตร จำกัด</h2>
+                    <p id="comboCompanyAddress" contenteditable="true" onblur="syncComboCompanyEdits()" class="text-[12.5px] text-[#1F2937] mt-1 leading-snug">125/3 หมู่ที่ 2 ต.หลุมดิน อ.เมืองราชบุรี จ.ราชบุรี 70000</p>
+                    <div class="flex flex-wrap items-center gap-6 text-[12px] text-[#1F2937] mt-1.5">
+                        <div>
+                            <span>เลขประจำตัวผู้เสียภาษี/ Tax ID</span>
+                            <span id="comboCompanyTaxId" contenteditable="true" onblur="syncComboCompanyEdits()" class="ml-3 font-medium">เลขประจำตัวผู้เสียภาษี 0705569002026<br><br></span>
+                        </div>
+                        <span id="comboCompanyBranch" contenteditable="true" onblur="syncComboCompanyEdits()"><br></span>
+                    </div>
+                </div>
+
+                <div class="w-60 flex-shrink-0 text-center">
+                    <div class="mt-1 bg-[#CFE2EE] border border-[#7CA6C2] rounded-xl py-1.5 px-3 font-heading font-bold text-[17px] text-[#111827] leading-tight">
+                        ใบส่งของ/ใบเสร็จรับเงิน
+                    </div>
+                    <p class="text-[12.5px] font-semibold text-[#111827] mt-1 leading-tight">ต้นฉบับ</p>
+                </div>
+            </div>
+
+            <!-- กล่องข้อมูลลูกค้า (ซ้าย) และเลขที่/วันที่/เงื่อนไข (ขวา) -->
+            <div class="grid grid-cols-12 gap-2.5">
+                <div class="col-span-7 combo-box px-3 py-2 text-[12px] leading-snug flex flex-col justify-between space-y-1">
+                    <div>
+                        <input type="text" id="comboCustomerName" value="ห้างหุ้นส่วนจำกัด อ.โภคทรัพย์ (สำนักงานใหญ่)" oninput="syncFromComboToMain('customerName', this.value)" placeholder="ชื่อลูกค้า / บริษัท..." class="combo-input font-semibold text-[12.5px] px-0">
+                    </div>
+                    <div>
+                        <input type="text" id="comboCustomerAddress" value="เลขที่ 67 ถนนราชทัณฑ์ ตำบลในเมือง อำเภอเมือง จังหวัดนครพนม 48000" oninput="syncFromComboToMain('customerAddress', this.value)" placeholder="ที่อยู่ลูกค้า..." class="combo-input px-0">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="whitespace-nowrap">โทร.</span>
+                        <input type="text" id="comboCustomerPhone" placeholder="" class="combo-input px-1">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="whitespace-nowrap leading-tight">เลขประจำตัวผู้เสียภาษี<br><span class="text-[10.5px] text-slate-600">Tax ID</span></span>
+                        <input type="text" id="comboCustomerTaxId" value="0483551000260" placeholder="" class="combo-input px-1 font-medium">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="whitespace-nowrap leading-tight">อ้างอิง<br><span class="text-[10.5px] text-slate-600">Reference</span></span>
+                        <input type="text" id="comboReference" placeholder="" class="combo-input px-1">
+                    </div>
+                </div>
+
+                <div class="col-span-5 combo-box px-3 py-2 text-[11.5px] leading-tight space-y-1">
+                    <div class="grid grid-cols-12 items-center">
+                        <span class="col-span-4 font-semibold">เลขที่<br><span class="text-[10px] font-normal text-slate-600">No.</span></span>
+                        <div class="col-span-8 flex items-center gap-1">
+                            <input type="text" id="comboDocNumber" value="IVV6912-0301" oninput="syncFromComboToMain('docNumberInput', this.value)" class="combo-input font-semibold px-1 flex-1 min-w-0">
+                            <button type="button" onclick="assignNextRunningDocNumber(true)" title="รันเลขที่บิลถัดไปอัตโนมัติ" class="no-print text-[#0284C7] hover:text-[#0369A1] p-0.5 rounded cursor-pointer flex-shrink-0">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-12 items-center">
+                        <span class="col-span-4 font-semibold">วันที่<br><span class="text-[10px] font-normal text-slate-600">Date</span></span>
+                        <div class="col-span-8 flex items-center gap-1">
+                            <input type="text" id="comboDateShort" value="" placeholder="dd/mm/yy" class="combo-input font-semibold px-1 flex-1 min-w-0">
+                            <button type="button" onclick="openDatePicker()" title="เลือกวันที่จากปฏิทิน" class="no-print text-[#0284C7] hover:text-[#0369A1] p-0.5 rounded cursor-pointer flex-shrink-0">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-12 items-center">
+                        <span class="col-span-4 leading-tight">เลขที่ใบสั่งขาย<br><span class="text-[10px] text-slate-600">Sales Order No.</span></span>
+                        <input type="text" id="comboSalesOrderNo" placeholder="" class="col-span-8 combo-input px-1">
+                    </div>
+                    <div class="grid grid-cols-12 items-center">
+                        <span class="col-span-4 leading-tight">พนักงานขาย<br><span class="text-[10px] text-slate-600">Salesman</span></span>
+                        <input type="text" id="comboSalesman" value="-" class="combo-input px-1">
+                    </div>
+                    <div class="grid grid-cols-12 items-center">
+                        <span class="col-span-4 leading-tight">เขตการขาย<br><span class="text-[10px] text-slate-600">Territory</span></span>
+                        <input type="text" id="comboTerritory" placeholder="" class="combo-input px-1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ตารางรายการสินค้า -->
+            <table class="combo-table" id="comboItemsTable">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">ลำดับ<br><span class="text-[10px] font-normal">No.</span></th>
+                        <th style="width: 43%;">รหัสสินค้า/รายละเอียด<br><span class="text-[10px] font-normal">Code/ Descriptions</span></th>
+                        <th style="width: 13%;">จำนวน<br><span class="text-[10px] font-normal">Quantity</span></th>
+                        <th style="width: 12%;">หน่วยละ<br><span class="text-[10px] font-normal">Unit Price</span></th>
+                        <th style="width: 10%;">ส่วนลด<br><span class="text-[10px] font-normal">Discount</span></th>
+                        <th style="width: 14%;">จำนวนเงิน<br><span class="text-[10px] font-normal">Amount</span></th>
+                    </tr>
+                </thead>
+                <tbody id="comboItemsBody"><tr>
+                <td class="text-center">
+                    <input type="text" value="1" placeholder="1" class="combo-input combo-seq text-center">
+                </td>
+                <td class="relative">
+                    <input type="text" value="46-0-0 กระต่าย" placeholder="รหัสสินค้า/รายละเอียด..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" class="combo-input combo-desc font-medium">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="10.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="this.value = parseNumber(this.value) &gt; 0 ? parseNumber(this.value).toFixed(2) : ''; calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-qty text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="18,100.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this); calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-price text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="" onfocus="unformatInput(this)" onblur="if(this.value.trim()!==''){formatCurrencyInput(this);}calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-disc text-right">
+                </td>
+                <td class="text-right font-semibold combo-amount">181,000.00</td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="2" placeholder="2" class="combo-input combo-seq text-center">
+                </td>
+                <td class="relative">
+                    <input type="text" value="16-8-8 เหลือง พ.2" placeholder="รหัสสินค้า/รายละเอียด..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" class="combo-input combo-desc font-medium">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="7.50" placeholder="0.00" onfocus="unformatInput(this)" onblur="this.value = parseNumber(this.value) &gt; 0 ? parseNumber(this.value).toFixed(2) : ''; calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-qty text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="17,700.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this); calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-price text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="" onfocus="unformatInput(this)" onblur="if(this.value.trim()!==''){formatCurrencyInput(this);}calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-disc text-right">
+                </td>
+                <td class="text-right font-semibold combo-amount">132,750.00</td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="3" placeholder="3" class="combo-input combo-seq text-center">
+                </td>
+                <td class="relative">
+                    <input type="text" value="16-20-0 หัววัว" placeholder="รหัสสินค้า/รายละเอียด..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" class="combo-input combo-desc font-medium">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="8.50" placeholder="0.00" onfocus="unformatInput(this)" onblur="this.value = parseNumber(this.value) &gt; 0 ? parseNumber(this.value).toFixed(2) : ''; calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-qty text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="19,700.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this); calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-price text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="" onfocus="unformatInput(this)" onblur="if(this.value.trim()!==''){formatCurrencyInput(this);}calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-disc text-right">
+                </td>
+                <td class="text-right font-semibold combo-amount">167,450.00</td>
+            </tr><tr>
+                <td class="text-center">
+                    <input type="text" value="4" placeholder="4" class="combo-input combo-seq text-center">
+                </td>
+                <td class="relative">
+                    <input type="text" value="16-20-0 กระต่าย" placeholder="รหัสสินค้า/รายละเอียด..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" class="combo-input combo-desc font-medium">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="8.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="this.value = parseNumber(this.value) &gt; 0 ? parseNumber(this.value).toFixed(2) : ''; calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-qty text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="20,200.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this); calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-price text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="" placeholder="" onfocus="unformatInput(this)" onblur="if(this.value.trim()!==''){formatCurrencyInput(this);}calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-disc text-right">
+                </td>
+                <td class="text-right font-semibold combo-amount">161,600.00</td>
+            </tr><tr class="combo-filler-row">
+                    <td class="text-center">5</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr><tr class="combo-filler-row">
+                    <td class="text-center">6</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr><tr class="combo-filler-row">
+                    <td class="text-center">7</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr><tr class="combo-filler-row">
+                    <td class="text-center">8</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr><tr class="combo-filler-row">
+                    <td class="text-center">9</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr><tr class="combo-filler-row">
+                    <td class="text-center">10</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr><tr class="combo-filler-row">
+                    <td class="text-center">11</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr><tr class="combo-filler-row">
+                    <td class="text-center">12</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr><tr class="combo-filler-row">
+                    <td class="text-center">13</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr><tr class="combo-filler-row">
+                    <td class="text-center">14</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                </tr></tbody>
+            </table>
+
+            <!-- ส่วนสรุปยอดเงินและข้อความรับรองใบเสร็จ -->
+            <div class="grid grid-cols-12 border-x border-b border-[#374151] bg-white">
+                <div class="col-span-7 flex flex-col justify-between p-2 border-r border-[#374151]">
+                    <p class="text-[10.5px] text-[#1F2937] leading-tight">
+                        ใบเสร็จรับเงินฉบับนี้จะสมบูรณ์ต่อเมื่อมีลายเซ็นผู้รับมอบอำนาจและลงนามเซ็นผู้รับเงิน และได้เรียกเก็บเงินตามเช็คเรียบร้อยแล้ว
+                    </p>
+                    <div id="comboThaiBahtText" class="bg-[#DCEAF2] border border-[#64748B] rounded-md py-1 px-2 text-center font-semibold text-[12px] text-[#111827] mt-1">(หกแสนสี่หมื่นสองพันแปดร้อยบาทถ้วน).</div>
+                </div>
+
+                <div class="col-span-5 text-[11.5px]">
+                    <div class="grid grid-cols-12 items-center px-2 py-1 border-b border-slate-200">
+                        <span class="col-span-7 font-semibold text-[#111827]">รวมเป็นเงิน</span>
+                        <span id="comboSubtotalDisplay" class="col-span-5 text-right font-medium text-[#111827]">642,800.00</span>
+                    </div>
+                    <div class="grid grid-cols-12 items-center px-2 py-1 border-b border-slate-200">
+                        <span class="col-span-7 text-[#1F2937]">หักส่วนลด</span>
+                        <span id="comboDiscountDisplay" class="col-span-5 text-right text-[#1F2937]">0.00</span>
+                    </div>
+                    <div class="grid grid-cols-12 items-center px-2 py-1 border-b border-slate-200">
+                        <span class="col-span-7 text-[#1F2937]">ยอดหลังหักส่วนลด</span>
+                        <span id="comboAfterDiscountDisplay" class="col-span-5 text-right text-[#1F2937]">642,800.00</span>
+                    </div>
+                    <div class="grid grid-cols-12 items-center px-2 py-1 border-b border-[#374151]">
+                        <span class="col-span-5 text-[#1F2937]">จำนวนภาษีมูลค่าเพิ่ม</span>
+                        <span class="col-span-3 text-center text-[11px]"><input type="text" id="comboVatRate" value="0.00" oninput="calculateComboTotals()" class="combo-input w-10 inline text-center px-0"> %</span>
+                        <span id="comboVatAmountDisplay" class="col-span-4 text-right text-[#1F2937]">0.00</span>
+                    </div>
+                    <div class="grid grid-cols-12 items-center px-2 py-1.5 bg-[#DCEAF2] font-bold text-[12px] text-[#111827]">
+                        <span class="col-span-7">จำนวนเงินรวมทั้งสิ้น</span>
+                        <span id="comboGrandTotalDisplay" class="col-span-5 text-right">642,800.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ส่วนท้ายกล่องลายเซ็นและการชำระเงิน -->
+            <div class="grid grid-cols-12 combo-box px-3 py-2 text-[11px] leading-snug gap-2 items-stretch">
+                <div class="col-span-4 flex flex-col justify-between pr-2 border-r border-slate-300">
+                    <p class="font-semibold text-[#111827] text-center">ได้ตรวจรับมอบงานตามรายการถูกต้องแล้ว</p>
+                    <div class="pt-10 pb-0.5 flex items-end justify-between gap-2 px-1">
+                        <div class="flex-1 text-center">
+                            <div class="border-b border-slate-600 h-4 w-full"></div>
+                            <p class="mt-1 font-medium text-[#111827]">ผู้รับมอบงาน</p>
+                        </div>
+                        <div class="w-24 text-center flex-shrink-0">
+                            <p class="text-[#1F2937] tracking-wider leading-4 h-4">____/____/____</p>
+                            <p class="mt-1 font-medium text-[#111827]">วันที่/ Date</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-4 px-1 flex flex-col justify-between space-y-1">
+                    <div class="flex items-center gap-3 font-semibold text-[#111827]">
+                        <span>ชำระเงิน โดย</span>
+                        <label class="inline-flex items-center gap-1 font-normal cursor-pointer">
+                            <input type="checkbox" id="comboPayCash" checked="" class="w-3.5 h-3.5">
+                            <span>เงินสด</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1 font-normal cursor-pointer">
+                            <input type="checkbox" id="comboPayCheque" class="w-3.5 h-3.5">
+                            <span>เช็ค</span>
+                        </label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="whitespace-nowrap">เช็คธนาคาร</span>
+                        <input type="text" id="comboChequeBank" class="combo-input border-b border-slate-400 rounded-none px-1 flex-1">
+                        <span class="whitespace-nowrap">สาขา</span>
+                        <input type="text" id="comboChequeBranch" class="combo-input border-b border-slate-400 rounded-none px-1 w-16">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="whitespace-nowrap">เลขที่</span>
+                        <input type="text" id="comboChequeNo" class="combo-input border-b border-slate-400 rounded-none px-1 w-20">
+                        <span class="whitespace-nowrap">วันที่</span>
+                        <input type="text" id="comboChequeDate" placeholder="____/____/____" class="combo-input border-b border-slate-400 rounded-none px-1 flex-1 text-center">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="whitespace-nowrap">จำนวนเงิน</span>
+                        <input type="text" id="comboChequeAmount" class="combo-input border-b border-slate-400 rounded-none px-1 flex-1 text-right">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="whitespace-nowrap">ภาษีหัก ณ ที่จ่าย</span>
+                        <input type="text" id="comboWithholdingTax" class="combo-input border-b border-slate-400 rounded-none px-1 flex-1 text-right">
+                    </div>
+                    <div class="pt-1 pb-0.5 flex items-end justify-between gap-2 px-1">
+                        <div class="flex-1 text-center">
+                            <div class="border-b border-slate-600 h-4 w-full"></div>
+                            <p class="mt-1 font-medium text-[#111827]">ผู้รับเงิน/ Collector</p>
+                        </div>
+                        <div class="w-24 text-center flex-shrink-0">
+                            <p class="text-[#1F2937] tracking-wider leading-4 h-4">____/____/____</p>
+                            <p class="mt-1 font-medium text-[#111827]">วันที่/ Date</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-4 pl-2 border-l border-slate-300 flex flex-col justify-between items-center text-center relative">
+                    <div class="w-full">
+                        <p class="text-[10.5px] text-slate-700">ในนาม</p>
+                        <p id="comboSignCompanyName" class="font-heading font-bold text-[12.5px] text-[#111827]">บริษัท วีไอพีการเกษตร จำกัด</p>
+                    </div>
+                    <div class="h-16"></div>
+                    <p class="font-medium text-[#111827] w-full border-t border-dotted border-slate-400 pt-1">
+                        ผู้รับมอบอำนาจ/ Authorized Signature
+                    </p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
-        const DEFAULT_ROW_COUNT = 1;
-        const QUICK_CUSTOMERS_STORAGE_KEY = 'anusorn_invoice_quick_customers_v1';
-        const SAVED_BILLS_STORAGE_KEY = 'anusorn_invoice_saved_bills_v1';
-        const CLOUD_SYNC_CONFIG_KEY = 'anusorn_invoice_cloud_sync_v1';
+        const DEFAULT_ROW_COUNT = 8;
+        const SAVED_BILLS_STORAGE_KEY = 'anusorn_saved_bills_history_v1';
+        const QUICK_CUSTOMERS_STORAGE_KEY = 'anusorn_custom_quick_customers_v1';
+        const CLOUD_SYNC_CONFIG_KEY = 'anusorn_cloud_sync_config_v1';
         const DEFAULT_FIREBASE_CONFIG = {
-            apiKey: "AIzaSyB9XmS9ezBm-jmnXMhqdPruhw3ksL9fSVE",
-            authDomain: "anusorn-bill.firebaseapp.com",
-            projectId: "anusorn-bill",
-            storageBucket: "anusorn-bill.firebasestorage.app",
-            messagingSenderId: "69267811026",
-            appId: "1:69267811026:web:a8350cb39576c7a53d1b0b",
-            measurementId: "G-CK10ZT0309"
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
         };
 
         let savedBillsHistory = [];
@@ -799,50 +1343,27 @@
             connected: false,
             config: null,
             roomId: 'anusorn-main',
+            db: null,
+            docRef: null,
+            setDoc: null,
             unsubscribe: null
         };
-// ... existing code ... -->
+
         function toggleHistoryDrawer(forceOpen) {
             const drawer = document.getElementById('savedBillsDrawer');
             if (!drawer) return;
-            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : drawer.classList.contains('hidden');
+            const shouldOpen = typeof forceOpen === 'boolean'
+                ? forceOpen
+                : drawer.classList.contains('hidden');
+
             if (shouldOpen) {
                 renderSavedBillsList();
                 drawer.classList.remove('hidden');
                 drawer.classList.add('flex');
-                const searchInput = document.getElementById('billSearchInput');
-                if (searchInput) setTimeout(() => searchInput.focus(), 40);
             } else {
                 drawer.classList.add('hidden');
                 drawer.classList.remove('flex');
             }
-        }
-
-        function clearBillSearchText() {
-            const input = document.getElementById('billSearchInput');
-            if (input) {
-                input.value = '';
-                input.focus();
-            }
-            renderSavedBillsList();
-        }
-
-        function selectHistoryCustomerChip(customerName) {
-            activeHistoryCustomerFilter = (activeHistoryCustomerFilter === customerName) ? '' : customerName;
-            renderSavedBillsList();
-        }
-
-        function resetAllBillFilters() {
-            activeHistoryCustomerFilter = '';
-            const searchInput = document.getElementById('billSearchInput');
-            const companySelect = document.getElementById('billFilterCompany');
-            const docTypeSelect = document.getElementById('billFilterDocType');
-            const monthSelect = document.getElementById('billFilterMonth');
-            if (searchInput) searchInput.value = '';
-            if (companySelect) companySelect.value = 'all';
-            if (docTypeSelect) docTypeSelect.value = 'all';
-            if (monthSelect) monthSelect.value = 'all';
-            renderSavedBillsList();
         }
 
         function extractBillMonthGroup(bill) {
@@ -850,63 +1371,82 @@
                 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
                 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
             ];
+
             if (bill.docDate && /^\d{4}-\d{2}-\d{2}$/.test(bill.docDate)) {
-                const parts = bill.docDate.split('-');
-                const mIdx = Number(parts[1]) - 1;
-                const yearBE = Number(parts[0]) + 543;
-                if (mIdx >= 0 && mIdx < 12) {
-                    return { key: `${parts[0]}-${parts[1]}`, label: `${thaiMonths[mIdx]} ${yearBE}` };
+                const [y, m] = bill.docDate.split('-').map(Number);
+                if (y && m >= 1 && m <= 12) {
+                    const yearBE = y + 543;
+                    const monthStr = String(m).padStart(2, '0');
+                    return {
+                        key: `${yearBE}-${monthStr}`,
+                        label: `${thaiMonths[m - 1]} ${yearBE}`
+                    };
                 }
             }
+
             const disp = String(bill.docDateDisplay || '').trim();
             for (let i = 0; i < thaiMonths.length; i++) {
                 if (disp.includes(thaiMonths[i])) {
-                    const yMatch = disp.match(/(25\d{2})/);
-                    const yLabel = yMatch ? yMatch[1] : '';
-                    const key = `${yLabel || '0000'}-${String(i + 1).padStart(2, '0')}`;
-                    return { key, label: `${thaiMonths[i]} ${yLabel}`.trim() };
+                    const yearMatch = disp.match(/(25\d{2})/);
+                    if (yearMatch) {
+                        const yearBE = Number(yearMatch[1]);
+                        const monthStr = String(i + 1).padStart(2, '0');
+                        return {
+                            key: `${yearBE}-${monthStr}`,
+                            label: `${thaiMonths[i]} ${yearBE}`
+                        };
+                    }
                 }
             }
+
+            const shortMatch = disp.match(/\d{1,2}\/(\d{2})\/(\d{2})/);
+            if (shortMatch) {
+                const m = Number(shortMatch[1]);
+                const yy = Number(shortMatch[2]);
+                if (m >= 1 && m <= 12) {
+                    const yearBE = yy >= 60 ? 2500 + yy : 2600 + yy;
+                    const monthStr = String(m).padStart(2, '0');
+                    return {
+                        key: `${yearBE}-${monthStr}`,
+                        label: `${thaiMonths[m - 1]} ${yearBE}`
+                    };
+                }
+            }
+
             return null;
         }
 
         function updateHistoryFilterControls() {
-            const chipsContainer = document.getElementById('historyQuickCustomerChips');
-            const monthSelect = document.getElementById('billFilterMonth');
-
-            // 1. สร้างปุ่มชื่อลูกค้าที่พบบ่อยอัตโนมัติจากประวัติบิล
-            if (chipsContainer) {
+            const chipsEl = document.getElementById('historyQuickCustomerChips');
+            if (chipsEl) {
                 const freqMap = new Map();
                 savedBillsHistory.forEach(b => {
-                    const cname = String(b.customerName || '').trim();
-                    if (cname && cname !== 'ไม่ระบุชื่อลูกค้า') {
-                        freqMap.set(cname, (freqMap.get(cname) || 0) + 1);
-                    }
+                    const name = String(b.customerName || '').trim();
+                    if (!name || name === 'ไม่ระบุชื่อลูกค้า') return;
+                    freqMap.set(name, (freqMap.get(name) || 0) + 1);
                 });
 
                 const topCustomers = Array.from(freqMap.entries())
                     .sort((a, b) => b[1] - a[1])
-                    .slice(0, 6);
+                    .slice(0, 6)
+                    .map(entry => entry[0]);
 
                 if (topCustomers.length === 0) {
-                    chipsContainer.innerHTML = '';
-                    chipsContainer.classList.add('hidden');
+                    chipsEl.innerHTML = '';
                 } else {
-                    chipsContainer.classList.remove('hidden');
-                    const allActive = !activeHistoryCustomerFilter;
-                    const allBtn = `<button type="button" onclick="selectHistoryCustomerChip('')" class="px-2.5 py-1 rounded-full font-semibold whitespace-nowrap border transition cursor-pointer ${allActive ? 'bg-[#0B6E3D] text-white border-[#0B6E3D]' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">ทั้งหมด</button>`;
-                    const customerBtns = topCustomers.map(([name, count]) => {
+                    chipsEl.innerHTML = `<span class="text-slate-400 flex-shrink-0">ลูกค้าบ่อย:</span>` + topCustomers.map(name => {
                         const isSelected = activeHistoryCustomerFilter === name;
-                        const safeAttr = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                        return `<button type="button" onclick="selectHistoryCustomerChip('${safeAttr}')" class="px-2.5 py-1 rounded-full font-medium whitespace-nowrap border transition cursor-pointer ${isSelected ? 'bg-[#0B6E3D] text-white border-[#0B6E3D]' : 'bg-white text-slate-700 border-slate-300 hover:border-[#0B6E3D]'}">${escapeHtmlAttr(name)} (${count})</button>`;
+                        const activeCls = isSelected
+                            ? 'bg-[#0B6E3D] text-white border-[#0B6E3D]'
+                            : 'bg-white text-slate-700 border-slate-300 hover:border-[#0B6E3D]';
+                        return `<button type="button" onclick="toggleHistoryCustomerFilter('${escapeHtmlAttr(name)}')" class="flex-shrink-0 px-2 py-0.5 rounded-full border font-medium transition cursor-pointer ${activeCls}">${escapeHtmlAttr(name)}</button>`;
                     }).join('');
-                    chipsContainer.innerHTML = allBtn + customerBtns;
                 }
             }
 
-            // 2. อัปเดตตัวเลือกเดือน/ปีที่มีอยู่ในบิล
+            const monthSelect = document.getElementById('billFilterMonth');
             if (monthSelect) {
-                const currentVal = monthSelect.value || 'all';
+                const prevVal = monthSelect.value || 'all';
                 const monthMap = new Map();
                 savedBillsHistory.forEach(b => {
                     const mg = extractBillMonthGroup(b);
@@ -914,13 +1454,320 @@
                         monthMap.set(mg.key, mg.label);
                     }
                 });
+
                 const sortedMonths = Array.from(monthMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-                monthSelect.innerHTML = '<option value="all">ทุกเดือน/ปี</option>' +
-                    sortedMonths.map(([key, label]) => `<option value="${escapeHtmlAttr(key)}">${escapeHtmlAttr(label)}</option>`).join('');
-                if (sortedMonths.some(([k]) => k === currentVal)) {
-                    monthSelect.value = currentVal;
+                monthSelect.innerHTML = `<option value="all">ทุกเดือน/ปี</option>` + sortedMonths.map(([key, label]) =>
+                    `<option value="${escapeHtmlAttr(key)}">${escapeHtmlAttr(label)}</option>`
+                ).join('');
+
+                if (Array.from(monthSelect.options).some(opt => opt.value === prevVal)) {
+                    monthSelect.value = prevVal;
                 } else {
                     monthSelect.value = 'all';
+                }
+            }
+        }
+
+        function toggleHistoryCustomerFilter(name) {
+            activeHistoryCustomerFilter = (activeHistoryCustomerFilter === name) ? '' : name;
+            renderSavedBillsList();
+        }
+
+        function clearBillSearchText() {
+            const searchInput = document.getElementById('billSearchInput');
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            renderSavedBillsList();
+        }
+
+        function resetAllBillFilters() {
+            activeHistoryCustomerFilter = '';
+            const searchInput = document.getElementById('billSearchInput');
+            const compSelect = document.getElementById('billFilterCompany');
+            const docSelect = document.getElementById('billFilterDocType');
+            const monthSelect = document.getElementById('billFilterMonth');
+
+            if (searchInput) searchInput.value = '';
+            if (compSelect) compSelect.value = 'all';
+            if (docSelect) docSelect.value = 'all';
+            if (monthSelect) monthSelect.value = 'all';
+
+            renderSavedBillsList();
+        }
+
+        function isComboReceiptMode() {
+            const sel = document.getElementById('docTypeSelect');
+            return sel && sel.value === 'ใบส่งของ/ใบเสร็จรับเงิน';
+        }
+
+        function syncComboCompanyHeader() {
+            const prof = companyProfiles[activeCompanyKey] || companyProfiles.partner;
+            const leftEl = document.getElementById('comboCompanyLeft');
+            const nameEl = document.getElementById('comboCompanyName');
+            const addrEl = document.getElementById('comboCompanyAddress');
+            const taxEl = document.getElementById('comboCompanyTaxId');
+            const signNameEl = document.getElementById('comboSignCompanyName');
+
+            if (activeCompanyKey === 'none') {
+                if (leftEl) leftEl.classList.add('invisible');
+                if (signNameEl) signNameEl.textContent = '';
+                return;
+            }
+            if (leftEl) leftEl.classList.remove('invisible');
+
+            const displayProf = activeCompanyKey === 'anusorn'
+                ? prof
+                : {
+                    name: prof.name || 'บริษัท วีไอพี การเกษตร จำกัด',
+                    address: prof.address || '125/3 หมู่ที่ 2 ตำบลหลุมดิน อำเภอเมืองราชบุรี จังหวัดราชบุรี 70000',
+                    taxId: prof.taxId || '0705569002026'
+                };
+
+            if (nameEl) nameEl.textContent = displayProf.name;
+            if (addrEl) addrEl.textContent = displayProf.address;
+            if (taxEl) taxEl.textContent = displayProf.taxId;
+            if (signNameEl) {
+                signNameEl.textContent = activeCompanyKey === 'partner' ? 'บริษัท วีไอพีการเกษตร จำกัด' : displayProf.name;
+            }
+        }
+
+        function syncComboCompanyEdits() {
+            if (activeCompanyKey === 'none') return;
+            const prof = companyProfiles[activeCompanyKey];
+            if (!prof) return;
+            const nameEl = document.getElementById('comboCompanyName');
+            const addrEl = document.getElementById('comboCompanyAddress');
+            const taxEl = document.getElementById('comboCompanyTaxId');
+            const signNameEl = document.getElementById('comboSignCompanyName');
+
+            if (nameEl && nameEl.textContent.trim()) {
+                prof.name = nameEl.textContent.trim();
+                if (signNameEl) {
+                    signNameEl.textContent = activeCompanyKey === 'partner' ? 'บริษัท วีไอพีการเกษตร จำกัด' : prof.name;
+                }
+            }
+            if (addrEl) prof.address = addrEl.textContent.trim();
+            if (taxEl) prof.taxId = taxEl.textContent.trim();
+        }
+
+        function syncFromComboToMain(targetId, val) {
+            const el = document.getElementById(targetId);
+            if (el && el.value !== val) {
+                el.value = val;
+            }
+        }
+
+        function formatShortThaiDate(dateStr) {
+            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+            const [y, m, d] = dateStr.split('-');
+            const yy = String((Number(y) + 543) % 100).padStart(2, '0');
+            return `${d}/${m}/${yy}`;
+        }
+
+        function numberToThaiBahtText(amount) {
+            const num = Math.round(Math.abs(parseNumber(amount)) * 100) / 100;
+            const baht = Math.floor(num + 1e-9);
+            const satang = Math.round((num - baht) * 100);
+            const digits = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+            const places = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+
+            function readIntThai(n) {
+                if (n === 0) return 'ศูนย์';
+                const s = String(n);
+                let out = '';
+                const len = s.length;
+                for (let i = 0; i < len; i++) {
+                    const d = Number(s[i]);
+                    const pos = len - i - 1;
+                    if (d === 0) continue;
+                    if (pos === 1 && d === 1) {
+                        out += 'สิบ';
+                    } else if (pos === 1 && d === 2) {
+                        out += 'ยี่สิบ';
+                    } else if (pos === 0 && d === 1 && len > 1 && Number(s[i - 1]) !== 0) {
+                        out += 'เอ็ด';
+                    } else {
+                        out += digits[d] + places[pos];
+                    }
+                }
+                return out;
+            }
+
+            const bahtText = readIntThai(baht) + 'บาท';
+            if (satang === 0) {
+                return `(${bahtText}ถ้วน).`;
+            }
+            return `(${bahtText}${readIntThai(satang)}สตางค์).`;
+        }
+
+        function createComboRowElement(index, item = {}, isFiller = false) {
+            const tr = document.createElement('tr');
+            if (isFiller) {
+                tr.className = 'combo-filler-row';
+                tr.innerHTML = `
+                    <td class="text-center">${index}</td>
+                    <td>.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                    <td class="text-right">.</td>
+                `;
+                return tr;
+            }
+
+            const seqVal = item.seq !== undefined && item.seq !== '' ? item.seq : (item.desc || item.qty || item.price ? String(index) : '');
+            const descVal = item.desc || '';
+            const qtyNum = parseNumber(item.qty);
+            const priceNum = parseNumber(item.price);
+            const discNum = parseNumber(item.discount);
+            const gross = qtyNum * priceNum;
+            const netRow = Math.max(0, gross - discNum);
+
+            tr.innerHTML = `
+                <td class="text-center">
+                    <input type="text" value="${escapeHtmlAttr(seqVal)}" placeholder="${index}" class="combo-input combo-seq text-center">
+                </td>
+                <td class="relative">
+                    <input type="text" value="${escapeHtmlAttr(descVal)}" placeholder="รหัสสินค้า/รายละเอียด..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" class="combo-input combo-desc font-medium">
+                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
+                </td>
+                <td>
+                    <input type="text" value="${qtyNum > 0 ? qtyNum.toFixed(2) : ''}" placeholder="0.00" onfocus="unformatInput(this)" onblur="this.value = parseNumber(this.value) > 0 ? parseNumber(this.value).toFixed(2) : ''; calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-qty text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="${priceNum > 0 ? formatMoney(priceNum) : ''}" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this); calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-price text-right font-medium">
+                </td>
+                <td>
+                    <input type="text" value="${discNum > 0 ? formatMoney(discNum) : ''}" placeholder="" onfocus="unformatInput(this)" onblur="if(this.value.trim()!==''){formatCurrencyInput(this);}calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-disc text-right">
+                </td>
+                <td class="text-right font-semibold combo-amount">
+                    ${netRow > 0 ? formatMoney(netRow) : ''}
+                </td>
+            `;
+            return tr;
+        }
+
+        function initComboTable(items = []) {
+            const tbody = document.getElementById('comboItemsBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const nonEmptyItems = (items || []).filter(it => it && (it.desc || parseNumber(it.qty) > 0 || parseNumber(it.price) > 0));
+            const minRows = 14;
+            const totalRows = Math.max(minRows, nonEmptyItems.length);
+
+            for (let i = 0; i < totalRows; i++) {
+                if (i < nonEmptyItems.length) {
+                    tbody.appendChild(createComboRowElement(i + 1, nonEmptyItems[i], false));
+                } else {
+                    tbody.appendChild(createComboRowElement(i + 1, {}, true));
+                }
+            }
+            calculateComboTotals();
+        }
+
+        function calculateComboTotals() {
+            const rows = document.querySelectorAll('#comboItemsBody tr:not(.combo-filler-row)');
+            let grossSum = 0;
+            let rowDiscountSum = 0;
+            let totalQty = 0;
+
+            rows.forEach(row => {
+                const qty = parseNumber(row.querySelector('.combo-qty')?.value);
+                const price = parseNumber(row.querySelector('.combo-price')?.value);
+                const disc = parseNumber(row.querySelector('.combo-disc')?.value);
+                const amtCell = row.querySelector('.combo-amount');
+
+                const lineGross = qty * price;
+                const lineNet = Math.max(0, lineGross - disc);
+                if (amtCell) {
+                    amtCell.textContent = (qty > 0 || price > 0) ? formatMoney(lineNet) : '';
+                }
+                grossSum += lineGross;
+                rowDiscountSum += disc;
+                totalQty += qty;
+            });
+
+            const headerDisc = parseNumber(document.getElementById('discountInput')?.value);
+            const totalDiscount = rowDiscountSum + headerDisc;
+            const afterDiscount = Math.max(0, grossSum - totalDiscount);
+            const vatRate = parseNumber(document.getElementById('comboVatRate')?.value);
+            const vatAmount = afterDiscount * (vatRate / 100);
+            const grandTotal = afterDiscount + vatAmount;
+
+            const subEl = document.getElementById('comboSubtotalDisplay');
+            const discEl = document.getElementById('comboDiscountDisplay');
+            const afterDiscEl = document.getElementById('comboAfterDiscountDisplay');
+            const vatAmtEl = document.getElementById('comboVatAmountDisplay');
+            const grandEl = document.getElementById('comboGrandTotalDisplay');
+            const bahtEl = document.getElementById('comboThaiBahtText');
+
+            if (subEl) subEl.textContent = formatMoney(grossSum);
+            if (discEl) discEl.textContent = formatMoney(totalDiscount);
+            if (afterDiscEl) afterDiscEl.textContent = formatMoney(afterDiscount);
+            if (vatAmtEl) vatAmtEl.textContent = formatMoney(vatAmount);
+            if (grandEl) grandEl.textContent = formatMoney(grandTotal);
+            if (bahtEl) bahtEl.textContent = numberToThaiBahtText(grandTotal);
+
+            // ซิงค์ยอดสุทธิและรวมจำนวนกลับไปที่ตัวแปรหลักด้วย
+            const mainTotalTons = document.getElementById('totalTonsDisplay');
+            const mainSubtotal = document.getElementById('subtotalDisplay');
+            const mainNetTotal = document.getElementById('netTotalDisplay');
+            if (mainTotalTons) mainTotalTons.textContent = totalQty > 0 ? formatQty(totalQty) : '0';
+            if (mainSubtotal) mainSubtotal.textContent = formatMoney(grossSum);
+            if (mainNetTotal) mainNetTotal.textContent = formatMoney(grandTotal);
+        }
+
+        function syncMainToComboForm() {
+            syncComboCompanyHeader();
+            const custName = document.getElementById('customerName')?.value || '';
+            const custAddr = document.getElementById('customerAddress')?.value || '';
+            const docNo = document.getElementById('docNumberInput')?.value || '';
+            const docDate = document.getElementById('docDate')?.value || '';
+
+            const cName = document.getElementById('comboCustomerName');
+            const cAddr = document.getElementById('comboCustomerAddress');
+            const cDocNo = document.getElementById('comboDocNumber');
+            const cDateShort = document.getElementById('comboDateShort');
+            const cDueDate = document.getElementById('comboDueDate');
+
+            if (cName) cName.value = custName;
+            if (cAddr) cAddr.value = custAddr;
+            if (cDocNo) cDocNo.value = docNo;
+            const shortDate = formatShortThaiDate(docDate);
+            if (cDateShort && shortDate) cDateShort.value = shortDate;
+            if (cDueDate && shortDate) cDueDate.value = shortDate;
+
+            const currentItems = [];
+            document.querySelectorAll('#itemsBody tr').forEach((row, idx) => {
+                const seq = row.querySelector('.item-seq')?.value.trim() || String(idx + 1);
+                const desc = row.querySelector('.item-desc')?.value.trim() || '';
+                const qty = parseNumber(row.querySelector('.item-qty')?.value);
+                const price = parseNumber(row.querySelector('.item-price')?.value);
+                if (desc || qty > 0 || price > 0) {
+                    currentItems.push({ seq, desc, qty, price });
+                }
+            });
+            initComboTable(currentItems);
+        }
+
+        function updateDocType() {
+            const select = document.getElementById('docTypeSelect');
+            const display = document.getElementById('docTitleDisplay');
+            const mainSheet = document.getElementById('invoiceSheet');
+            const comboSheet = document.getElementById('comboReceiptSheet');
+            if (select && display) {
+                display.textContent = select.value;
+            }
+
+            const comboMode = isComboReceiptMode();
+            if (mainSheet) mainSheet.classList.toggle('hidden', comboMode);
+            if (comboSheet) {
+                comboSheet.classList.toggle('hidden', !comboMode);
+                if (comboMode) {
+                    syncMainToComboForm();
                 }
             }
         }
@@ -1003,7 +1850,14 @@
                     if (bComp !== companyFilter) return false;
                 }
                 if (docTypeFilter !== 'all') {
-                    if (!String(bill.docType || '').includes(docTypeFilter)) return false;
+                    const bDocType = String(bill.docType || '');
+                    const isDeliveryNote = bDocType.includes('ใบส่งของ');
+                    const isQuotation = bDocType.includes('ใบเสนอราคา');
+                    const isCashReceipt = !isDeliveryNote && !isQuotation && bDocType.includes('ใบเสร็จรับเงิน');
+
+                    if (docTypeFilter === 'cash_receipt' && !isCashReceipt) return false;
+                    if (docTypeFilter === 'delivery_note' && !isDeliveryNote) return false;
+                    if (docTypeFilter === 'quotation' && !isQuotation) return false;
                 }
                 if (monthFilter !== 'all') {
                     const mg = extractBillMonthGroup(bill);
@@ -1439,8 +2293,8 @@
                 issuer: 'สิริเมษา เนียมวรนุช'
             },
             partner: {
-                name: 'บจก.วีไอพี การเกษตร',
-                address: '125/3 ม.2 ต.หลุมดิน อ.เมืองราชบุรี จ.ราชบุรี 70000',
+                name: 'บริษัท วีไอพี การเกษตร จำกัด',
+                address: '125/3 หมู่ที่ 2 ต.หลุมดิน อ.เมืองราชบุรี จ.ราชบุรี 70000',
                 taxId: 'เลขประจำตัวผู้เสียภาษี 0705569002026',
                 phone: '089-054-5542',
                 issuer: ''
@@ -1592,6 +2446,7 @@
             const prof = companyProfiles[activeCompanyKey];
 
             renderCompanyHeaderVisuals(activeCompanyKey, prof);
+            syncComboCompanyHeader();
 
             const issuerEl = document.getElementById('issuerName');
             if (issuerEl && activeCompanyKey === 'partner' && issuerEl.value === 'สิริเมษา เนียมวรนุช') {
@@ -1628,14 +2483,6 @@
             return Number(parseFloat(Number(num).toFixed(4))).toLocaleString('en-US', {
                 maximumFractionDigits: 4
             });
-        }
-
-        function updateDocType() {
-            const select = document.getElementById('docTypeSelect');
-            const display = document.getElementById('docTitleDisplay');
-            if (select && display) {
-                display.textContent = select.value;
-            }
         }
 
         function setCustomer(name, address) {
@@ -1997,9 +2844,14 @@
 
         function assignNextRunningDocNumber(notifyUser = false) {
             const docNumEl = document.getElementById('docNumberInput');
-            if (!docNumEl) return;
+            const comboDocNumEl = document.getElementById('comboDocNumber');
             const nextNo = generateNextDocNumber();
-            docNumEl.value = nextNo;
+            if (docNumEl) {
+                docNumEl.value = nextNo;
+            }
+            if (comboDocNumEl) {
+                comboDocNumEl.value = nextNo;
+            }
             if (notifyUser) {
                 showStatusNotice('สร้างเลขที่เอกสารใหม่แล้ว', `กำหนดเลขที่เอกสารเป็น ${nextNo} เรียบร้อยค่ะ`);
             }
@@ -2272,6 +3124,19 @@
         }
 
         function addRow() {
+            if (isComboReceiptMode()) {
+                const tbody = document.getElementById('comboItemsBody');
+                if (!tbody) return;
+                const filler = tbody.querySelector('tr.combo-filler-row');
+                const currentCount = tbody.querySelectorAll('tr:not(.combo-filler-row)').length;
+                const newRow = createComboRowElement(currentCount + 1, { seq: String(currentCount + 1) }, false);
+                if (filler) {
+                    tbody.insertBefore(newRow, filler);
+                } else {
+                    tbody.appendChild(newRow);
+                }
+                return;
+            }
             const tbody = document.getElementById('itemsBody');
             const nextIndex = tbody.children.length + 1;
             tbody.appendChild(createRowElement(nextIndex));
@@ -2353,16 +3218,21 @@
         function updateThaiDateFromPicker() {
             const dateInput = document.getElementById('docDate');
             const displayEl = document.getElementById('docDateDisplay');
+            const comboDateShortEl = document.getElementById('comboDateShort');
             if (!dateInput || !displayEl) return;
 
             if (!dateInput.value) {
                 displayEl.textContent = '';
+                if (comboDateShortEl) comboDateShortEl.value = '';
                 return;
             }
             const parts = dateInput.value.split('-');
             if (parts.length === 3) {
                 const parsed = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
                 displayEl.textContent = formatDateToThaiBE(parsed);
+                if (comboDateShortEl) {
+                    comboDateShortEl.value = formatShortThaiDate(dateInput.value);
+                }
             }
         }
 
@@ -2424,6 +3294,59 @@
         }
 
         function buildCurrentBillSnapshot() {
+            if (isComboReceiptMode()) {
+                calculateComboTotals();
+                const items = [];
+                document.querySelectorAll('#comboItemsBody tr:not(.combo-filler-row)').forEach((row, idx) => {
+                    const seq = row.querySelector('.combo-seq')?.value.trim() || String(idx + 1);
+                    const desc = row.querySelector('.combo-desc')?.value.trim() || '';
+                    const qty = parseNumber(row.querySelector('.combo-qty')?.value);
+                    const price = parseNumber(row.querySelector('.combo-price')?.value);
+                    const disc = parseNumber(row.querySelector('.combo-disc')?.value);
+                    if (desc || qty > 0 || price > 0) {
+                        items.push({ seq, desc, qty, price, discount: disc });
+                    }
+                });
+
+                const custVal = (document.getElementById('comboCustomerName')?.value || document.getElementById('customerName')?.value || '').trim() || 'ไม่ระบุชื่อลูกค้า';
+                const addrVal = document.getElementById('comboCustomerAddress')?.value || document.getElementById('customerAddress')?.value || '';
+                const docNoVal = (document.getElementById('comboDocNumber')?.value || document.getElementById('docNumberInput')?.value || '').trim();
+                const netVal = document.getElementById('comboGrandTotalDisplay')?.textContent || '0.00';
+
+                return {
+                    id: 'bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    savedAtTime: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+                    companyKey: activeCompanyKey,
+                    companyName: document.getElementById('comboCompanyName')?.textContent.trim() || '',
+                    companyAddress: document.getElementById('comboCompanyAddress')?.textContent.trim() || '',
+                    companyTaxId: document.getElementById('comboCompanyTaxId')?.textContent.trim() || '',
+                    companyPhone: '',
+                    docType: 'ใบส่งของ/ใบเสร็จรับเงิน',
+                    unitName: currentUnitName || 'ตัน',
+                    qtyHeaderText: 'จำนวน',
+                    priceHeaderText: 'หน่วยละ',
+                    totalQtyLabelText: 'รวมจำนวน',
+                    docDate: document.getElementById('docDate')?.value || '',
+                    docDateDisplay: document.getElementById('comboDateShort')?.value || document.getElementById('docDateDisplay')?.textContent || '',
+                    docNumber: docNoVal,
+                    customerName: custVal,
+                    customerAddress: addrVal,
+                    shipping: '0.00',
+                    discount: document.getElementById('comboDiscountDisplay')?.textContent || '0.00',
+                    truckPlate: '',
+                    driverName: '',
+                    driverPhone: '',
+                    remarks: '',
+                    issuerName: document.getElementById('issuerName')?.value || '',
+                    showShipping: true,
+                    showTransport: true,
+                    showSignatures: true,
+                    totalTons: document.getElementById('totalTonsDisplay')?.textContent || '0',
+                    netTotal: netVal,
+                    items
+                };
+            }
+
             calculateTotals();
             const items = [];
             document.querySelectorAll('#itemsBody tr').forEach(row => {
@@ -2575,7 +3498,10 @@
 
             const docTypeSelect = document.getElementById('docTypeSelect');
             if (docTypeSelect) {
-                docTypeSelect.value = bill.docType;
+                const normalizedDocType = bill.docType === 'ใบส่งของ / ใบแจ้งหนี้'
+                    ? 'ใบส่งของ/ใบเสร็จรับเงิน'
+                    : bill.docType;
+                docTypeSelect.value = normalizedDocType;
                 updateDocType();
             }
 
@@ -2670,7 +3596,8 @@
 
         function syncFormAttributesForExport() {
             saveCurrentProfileEdits();
-            const fields = document.querySelectorAll('.doc-input, input[type="date"], select');
+            syncComboCompanyEdits();
+            const fields = document.querySelectorAll('.doc-input, .combo-input, input[type="date"], select');
             fields.forEach(el => {
                 if (el.tagName === 'SELECT') {
                     Array.from(el.options).forEach(opt => {
@@ -2680,6 +3607,9 @@
                             opt.removeAttribute('selected');
                         }
                     });
+                } else if (el.type === 'checkbox') {
+                    if (el.checked) el.setAttribute('checked', 'checked');
+                    else el.removeAttribute('checked');
                 } else {
                     el.setAttribute('value', el.value);
                 }
@@ -2719,6 +3649,7 @@
             renderCustomQuickCustomers();
             renderSavedBillsList();
             initSavedCloudSync();
+            updateDocType();
         });
     </script>
 
