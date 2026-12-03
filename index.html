@@ -2638,8 +2638,29 @@
             return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
         }
 
+        function getCurrentDocCategoryKey() {
+            const docTypeVal = String(document.getElementById('docTypeSelect')?.value || '');
+            if (docTypeVal.includes('ใบส่งของ')) return 'delivery_note';
+            if (docTypeVal.includes('ใบเสนอราคา')) return 'quotation';
+            return 'cash_receipt';
+        }
+
+        function getBillCategoryKey(docTypeStr) {
+            const val = String(docTypeStr || '');
+            if (val.includes('ใบส่งของ')) return 'delivery_note';
+            if (val.includes('ใบเสนอราคา')) return 'quotation';
+            return 'cash_receipt';
+        }
+
+        function getCategoryThaiLabel(catKey) {
+            if (catKey === 'delivery_note') return 'ใบส่งของ';
+            if (catKey === 'quotation') return 'ใบเสนอราคา';
+            return 'ขายสด';
+        }
+
         function buildProductPriceCatalog(currentCustomerName) {
             const normCust = normalizeKeyText(currentCustomerName);
+            const currentCat = getCurrentDocCategoryKey();
             const catalogMap = new Map();
 
             // เรียงบิลจากใหม่ไปเก่าเพื่อให้ได้ราคาล่าสุดก่อน
@@ -2652,6 +2673,8 @@
             sortedBills.forEach(bill => {
                 const billCustNorm = normalizeKeyText(bill.customerName);
                 const isSameCustomer = Boolean(normCust) && billCustNorm === normCust;
+                const billCat = getBillCategoryKey(bill.docType);
+                const isSameCategory = billCat === currentCat;
                 const billUnit = bill.unitName !== undefined ? bill.unitName : '';
 
                 (bill.items || []).forEach(it => {
@@ -2663,22 +2686,37 @@
                     if (!catalogMap.has(key)) {
                         catalogMap.set(key, {
                             desc: rawDesc,
-                            customerPrice: null,
-                            customerUnit: '',
+                            customerCategoryPrice: null,
+                            customerCategoryUnit: '',
+                            customerAnyPrice: null,
+                            customerAnyUnit: '',
+                            categoryGeneralPrice: null,
+                            categoryGeneralUnit: '',
                             generalPrice: null,
-                            generalUnit: '',
-                            generalCustomerName: ''
+                            generalUnit: ''
                         });
                     }
                     const entry = catalogMap.get(key);
-                    if (isSameCustomer && entry.customerPrice === null && price > 0) {
-                        entry.customerPrice = price;
-                        entry.customerUnit = billUnit;
+
+                    // ลำดับ 1: ลูกค้าเจ้านเดียวกัน + หมวดบิลเดียวกัน (เช่น ใบส่งของของเจ้านี้ / ขายสดของเจ้านี้)
+                    if (isSameCustomer && isSameCategory && entry.customerCategoryPrice === null && price > 0) {
+                        entry.customerCategoryPrice = price;
+                        entry.customerCategoryUnit = billUnit;
                     }
+                    // ลำดับ 2: ลูกค้าเจ้านเดียวกัน (หมวดอื่นเผื่อไว้)
+                    if (isSameCustomer && entry.customerAnyPrice === null && price > 0) {
+                        entry.customerAnyPrice = price;
+                        entry.customerAnyUnit = billUnit;
+                    }
+                    // ลำดับ 3: ราคากลางล่าสุดในหมวดบิลเดียวกัน
+                    if (isSameCategory && entry.categoryGeneralPrice === null && price > 0) {
+                        entry.categoryGeneralPrice = price;
+                        entry.categoryGeneralUnit = billUnit;
+                    }
+                    // ลำดับ 4: ราคากลางล่าสุดรวมทุกหมวด
                     if (entry.generalPrice === null && price > 0) {
                         entry.generalPrice = price;
                         entry.generalUnit = billUnit;
-                        entry.generalCustomerName = bill.customerName || '';
                     }
                 });
             });
@@ -2689,16 +2727,53 @@
                 if (!catalogMap.has(key)) {
                     catalogMap.set(key, {
                         desc: sample.desc,
-                        customerPrice: null,
-                        customerUnit: '',
+                        customerCategoryPrice: null,
+                        customerCategoryUnit: '',
+                        customerAnyPrice: null,
+                        customerAnyUnit: '',
+                        categoryGeneralPrice: null,
+                        categoryGeneralUnit: '',
                         generalPrice: sample.price,
-                        generalUnit: 'ตัน',
-                        generalCustomerName: 'ราคามาตรฐาน'
+                        generalUnit: 'ตัน'
                     });
                 }
             });
 
             return Array.from(catalogMap.values());
+        }
+
+        function resolveSuggestedPriceEntry(item) {
+            if (!item) return { price: 0, unit: '', label: 'ราคากลางล่าสุด', isSpecific: false };
+            if (item.customerCategoryPrice !== null) {
+                return {
+                    price: item.customerCategoryPrice,
+                    unit: item.customerCategoryUnit,
+                    label: `ราคา${getCategoryThaiLabel(getCurrentDocCategoryKey())}เจ้านี้`,
+                    isSpecific: true
+                };
+            }
+            if (item.categoryGeneralPrice !== null) {
+                return {
+                    price: item.categoryGeneralPrice,
+                    unit: item.categoryGeneralUnit,
+                    label: `ราคากลาง${getCategoryThaiLabel(getCurrentDocCategoryKey())}`,
+                    isSpecific: false
+                };
+            }
+            if (item.customerAnyPrice !== null) {
+                return {
+                    price: item.customerAnyPrice,
+                    unit: item.customerAnyUnit,
+                    label: 'ราคาเจ้านี้ (บิลอื่น)',
+                    isSpecific: true
+                };
+            }
+            return {
+                price: item.generalPrice || 0,
+                unit: item.generalUnit || '',
+                label: 'ราคากลางล่าสุด',
+                isSpecific: false
+            };
         }
 
         function showProductAutocomplete(inputEl) {
@@ -2721,12 +2796,12 @@
             }
 
             menu.innerHTML = matches.map(item => {
-                const hasCustPrice = item.customerPrice !== null;
-                const chosenPrice = hasCustPrice ? item.customerPrice : (item.generalPrice || 0);
-                const chosenUnit = hasCustPrice ? item.customerUnit : item.generalUnit;
-                const badgeHtml = hasCustPrice
-                    ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ราคาเฉพาะเจ้านี้</span>`
-                    : `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">ราคากลางล่าสุด</span>`;
+                const suggested = resolveSuggestedPriceEntry(item);
+                const chosenPrice = suggested.price;
+                const chosenUnit = suggested.unit;
+                const badgeHtml = suggested.isSpecific
+                    ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">${escapeHtmlAttr(suggested.label)}</span>`
+                    : `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtmlAttr(suggested.label)}</span>`;
 
                 return `
                     <div class="autocomplete-item" onmousedown="selectProductSuggestion(event, this)"
@@ -2757,6 +2832,31 @@
             const desc = itemEl.getAttribute('data-desc') || '';
             const price = parseNumber(itemEl.getAttribute('data-price'));
             const unit = itemEl.getAttribute('data-unit');
+
+            if (row.classList.contains('combo-mode-row') || itemEl.closest('#comboItemsTable')) {
+                const seqInput = row.querySelector('.combo-seq');
+                const descInput = row.querySelector('.combo-desc');
+                const priceInput = row.querySelector('.combo-price');
+                const qtyInput = row.querySelector('.combo-qty');
+
+                if (seqInput && !seqInput.value.trim()) {
+                    const tbody = document.getElementById('comboItemsBody');
+                    const nonFillerRows = tbody ? Array.from(tbody.querySelectorAll('tr:not(.combo-filler-row)')) : [];
+                    const rowIdx = nonFillerRows.indexOf(row) + 1;
+                    seqInput.value = String(rowIdx > 0 ? rowIdx : 1);
+                }
+                if (descInput) descInput.value = desc;
+                if (priceInput && price > 0) {
+                    priceInput.value = formatMoney(price);
+                }
+                if (menu) menu.classList.add('hidden');
+                calculateComboTotals();
+                if (qtyInput) {
+                    qtyInput.focus();
+                    qtyInput.select();
+                }
+                return;
+            }
 
             const seqInput = row.querySelector('.item-seq');
             const descInput = row.querySelector('.item-desc');
@@ -2796,19 +2896,21 @@
                 if (menu) menu.classList.add('hidden');
             }, 150);
 
-            // หากพิมพ์ชื่อสินค้าตรงเป๊ะและช่องราคายังว่างอยู่ ให้ดึงราคาของเจ้านี้ให้อัตโนมัติ
+            // หากพิมพ์ชื่อสินค้าตรงเป๊ะและช่องราคายังว่างอยู่ ให้ดึงราคาตามหมวดบิลและลูกค้าให้อัตโนมัติ
             const row = inputEl.closest('tr');
             if (!row) return;
-            const priceInput = row.querySelector('.item-price');
+            const isComboRow = Boolean(inputEl.closest('#comboItemsTable'));
+            const priceInput = isComboRow ? row.querySelector('.combo-price') : row.querySelector('.item-price');
             if (priceInput && parseNumber(priceInput.value) === 0 && inputEl.value.trim() !== '') {
-                const currentCustomer = document.getElementById('customerName')?.value || '';
+                const currentCustomer = (document.getElementById('comboCustomerName')?.value || document.getElementById('customerName')?.value || '');
                 const catalog = buildProductPriceCatalog(currentCustomer);
                 const exact = catalog.find(it => normalizeKeyText(it.desc) === normalizeKeyText(inputEl.value));
                 if (exact) {
-                    const chosenPrice = exact.customerPrice !== null ? exact.customerPrice : exact.generalPrice;
-                    if (chosenPrice && chosenPrice > 0) {
-                        priceInput.value = formatMoney(chosenPrice);
-                        calculateTotals();
+                    const suggested = resolveSuggestedPriceEntry(exact);
+                    if (suggested.price && suggested.price > 0) {
+                        priceInput.value = formatMoney(suggested.price);
+                        if (isComboRow) calculateComboTotals();
+                        else calculateTotals();
                     }
                 }
             }
