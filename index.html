@@ -311,7 +311,7 @@
                     <label for="companyProfileSelect" class="text-sm text-slate-300 hidden sm:inline ml-1">บริษัท:</label>
                     <select id="companyProfileSelect" onchange="applyCompanyProfile()" class="bg-slate-800 text-amber-300 text-sm font-medium rounded-lg px-3 py-2 border border-slate-600 focus:outline-none focus:border-amber-400 cursor-pointer">
                         <option value="anusorn" selected="">อนุสรณ์การเกษตร</option>
-                        <option value="partner">บจก.วีไอพี การเกษตร</option>
+                        <option value="partner">บริษัท วีไอพี การเกษตร จำกัด</option>
                         <option value="none">ไม่ใส่หัวบริษัท (บิลเปล่า)</option>
                     </select>
                     <label for="unitSelect" class="text-sm text-slate-300 hidden sm:inline ml-1">หน่วยนับ:</label>
@@ -334,6 +334,9 @@
                     <button type="button" onclick="removeRow()" class="bg-slate-700 hover:bg-rose-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
                         <span>- ลดรายการ</span>
                     </button>
+                    <button type="button" onclick="saveCurrentBillToHistory()" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                        <span>บันทึกบิล</span>
+                    </button>
                     <button type="button" onclick="toggleHistoryDrawer()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
                         <span>บิลที่บันทึก (<span id="savedBillsCount">0</span>)</span>
                     </button>
@@ -341,8 +344,8 @@
                         <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
                         <span id="cloudSyncLabel">ซิงค์มือถือ</span>
                     </button>
-                    <button type="button" onclick="showConfirmReset()" class="bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
-                        <span>ล้างรายการ (บิลใหม่)</span>
+                    <button type="button" onclick="startNewBill()" class="bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                        <span>+ เปิดบิลใหม่</span>
                     </button>
                     <button type="button" onclick="triggerPrintDocument()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-md transition flex items-center gap-1.5 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
@@ -417,15 +420,16 @@
 
                 <div>
                     <label for="firebaseConfigInput" class="block font-semibold text-slate-800 mb-1">1. วางรหัสเชื่อมต่อ Firebase Config *</label>
-                    <textarea id="firebaseConfigInput" rows="5" placeholder="วางส่วน firebaseConfig เช่น:
+                    <textarea id="firebaseConfigInput" rows="5" placeholder="วางโค้ด firebaseConfig ที่คัดลอกจาก Firebase Console เช่น:
 {
   apiKey: &quot;AIzaSy...&quot;,
-  authDomain: &quot;xxx.firebaseapp.com&quot;,
-  projectId: &quot;xxx&quot;,
-  storageBucket: &quot;xxx.appspot.com&quot;,
-  messagingSenderId: &quot;123456&quot;,
-  appId: &quot;1:123456:web:abc&quot;
+  authDomain: &quot;project-id.firebaseapp.com&quot;,
+  projectId: &quot;project-id&quot;,
+  storageBucket: &quot;project-id.appspot.com&quot;,
+  messagingSenderId: &quot;1234567890&quot;,
+  appId: &quot;1:1234567890:web:abcdef&quot;
 }" class="w-full font-mono text-xs text-slate-900 border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:border-[#0B6E3D]"></textarea>
+                    <p class="text-[11px] text-slate-500 mt-1">หมายเหตุ: ต้องสร้างโปรเจกต์ใน Firebase ของคุณเอง แล้วนำค่าจริงมาวาง (ห้ามใช้ค่าตัวอย่างที่เป็น xxx)</p>
                 </div>
 
                 <div>
@@ -1330,18 +1334,60 @@
         const QUICK_CUSTOMERS_STORAGE_KEY = 'anusorn_custom_quick_customers_v1';
         const CLOUD_SYNC_CONFIG_KEY = 'anusorn_cloud_sync_config_v1';
         const DEFAULT_FIREBASE_CONFIG = {
-            apiKey: "",
-            authDomain: "",
-            projectId: "",
-            storageBucket: "",
-            messagingSenderId: "",
-            appId: ""
+            apiKey: "AIzaSyB9XmS9ezBm-jmnXMhqdPruhw3ksL9fSVE",
+            authDomain: "anusorn-bill.firebaseapp.com",
+            projectId: "anusorn-bill",
+            storageBucket: "anusorn-bill.firebasestorage.app",
+            messagingSenderId: "69267811026",
+            appId: "1:69267811026:web:a8350cb39576c7a53d1b0b",
+            measurementId: "G-CK10ZT8389"
         };
 
         let savedBillsHistory = [];
         let customQuickCustomers = [];
         let editingBillId = null;
         let activeHistoryCustomerFilter = '';
+        let activeCompanyKey = 'anusorn';
+        let currentUnitName = 'ตัน';
+        const companyProfiles = {
+            anusorn: {
+                name: 'บริษัท อนุสรณ์การเกษตร จำกัด',
+                address: 'ที่อยู่สำนักงานใหญ่ บริษัท อนุสรณ์การเกษตร จำกัด',
+                taxId: '',
+                phone: '089-054-5542',
+                issuer: 'สิริเมษา เนียมวรนุช'
+            },
+            partner: {
+                name: 'บริษัท วีไอพี การเกษตร จำกัด',
+                address: '125/3 หมู่ที่ 2 ต.หลุมดิน อ.เมืองราชบุรี จ.ราชบุรี 70000',
+                taxId: 'เลขประจำตัวผู้เสียภาษี 0705569002026',
+                phone: '089-054-5542',
+                issuer: 'สิริเมษา เนียมวรนุช'
+            },
+            none: {
+                name: '',
+                address: '',
+                taxId: '',
+                phone: '',
+                issuer: ''
+            }
+        };
+
+        function applyUnitLabels(unitStr) {
+            currentUnitName = String(unitStr || '').trim();
+            const qtyHeaderEl = document.getElementById('qtyHeaderText');
+            const priceHeaderEl = document.getElementById('priceHeaderText');
+            const totalLabelEl = document.getElementById('totalQtyLabelText');
+            if (qtyHeaderEl) {
+                qtyHeaderEl.textContent = currentUnitName ? `จำนวน (${currentUnitName})` : 'จำนวน';
+            }
+            if (priceHeaderEl) {
+                priceHeaderEl.textContent = currentUnitName ? `ราคาขาย/${currentUnitName} (บาท)` : 'ราคาขาย (บาท)';
+            }
+            if (totalLabelEl) {
+                totalLabelEl.textContent = currentUnitName ? `รวมจำนวน (${currentUnitName})` : 'รวมจำนวน';
+            }
+        }
         let cloudSyncState = {
             connected: false,
             config: null,
@@ -1765,6 +1811,14 @@
                 display.textContent = select.value;
             }
 
+            if (editingBillId && select) {
+                const editingBill = savedBillsHistory.find(b => b.id === editingBillId);
+                if (editingBill && getBillCategoryKey(editingBill.docType) !== getBillCategoryKey(select.value)) {
+                    setEditingBillState(null);
+                    assignNextRunningDocNumber(false);
+                }
+            }
+
             const comboMode = isComboReceiptMode();
             if (mainSheet) mainSheet.classList.toggle('hidden', comboMode);
             if (comboSheet) {
@@ -1776,7 +1830,7 @@
         }
 
         function getCompanyBadgeText(bill) {
-            if (bill.companyKey === 'partner') return 'บจก.วีไอพี การเกษตร';
+            if (bill.companyKey === 'partner') return 'บริษัท วีไอพี การเกษตร จำกัด';
             if (bill.companyKey === 'none') return 'บิลเปล่า';
             return 'อนุสรณ์การเกษตร';
         }
@@ -2048,7 +2102,7 @@
             const text = String(rawText || '').trim();
             if (!text) return null;
 
-            const configAssignMatch = text.match(/firebaseConfig\s*=\s*(\{[\s\S]*?\})\s*;/);
+            const configAssignMatch = text.match(/(?:const|let|var)?\s*firebaseConfig\s*=\s*(\{[\s\S]*?\})\s*;?/);
             const candidate = configAssignMatch ? configAssignMatch[1] : (() => {
                 const startIdx = text.indexOf('{');
                 const endIdx = text.lastIndexOf('}');
@@ -2064,7 +2118,10 @@
                 try {
                     const cleanedLines = candidate
                         .split('\n')
-                        .map(line => line.replace(/\/\/.*$/, '').trim())
+                        .map(line => {
+                            // ลบ // เฉพาะที่ไม่ได้อยู่หลังโปรโตคอล http:// หรือ https://
+                            return line.replace(/(^|[^:])\/\/.*$/, '$1').trim();
+                        })
                         .filter(Boolean)
                         .join('\n');
                     const normalized = cleanedLines
@@ -2115,8 +2172,9 @@
             if (!modal) return;
 
             if (errEl) errEl.classList.add('hidden');
-            if (cloudSyncState.config && configInput) {
-                configInput.value = JSON.stringify(cloudSyncState.config, null, 2);
+            if (configInput) {
+                const activeCfg = cloudSyncState.config || DEFAULT_FIREBASE_CONFIG;
+                configInput.value = JSON.stringify(activeCfg, null, 2);
             }
             if (roomInput) {
                 roomInput.value = cloudSyncState.roomId || 'anusorn-main';
@@ -2140,18 +2198,23 @@
             if (!configInput || !roomInput) return;
 
             const rawConfigText = String(configInput.value || '').trim();
-            let parsedConfig = rawConfigText
-                ? parseFirebaseConfigInput(rawConfigText)
-                : { ...DEFAULT_FIREBASE_CONFIG };
+            const parsedConfig = rawConfigText ? parseFirebaseConfigInput(rawConfigText) : null;
             const roomId = roomInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'anusorn-main';
 
-            if (!parsedConfig && rawConfigText) {
-                parsedConfig = { ...DEFAULT_FIREBASE_CONFIG };
-            }
+            const hasPlaceholder = Boolean(
+                parsedConfig &&
+                (
+                    String(parsedConfig.apiKey || '').trim().toLowerCase().startsWith('aizasy...') ||
+                    String(parsedConfig.projectId || '').trim().toLowerCase() === 'xxx' ||
+                    String(parsedConfig.authDomain || '').trim().toLowerCase().includes('xxx.')
+                )
+            );
 
-            if (!parsedConfig || !parsedConfig.apiKey || !parsedConfig.projectId) {
+            if (!parsedConfig || !parsedConfig.apiKey || !parsedConfig.projectId || hasPlaceholder) {
                 if (errEl) {
-                    errEl.textContent = 'รูปแบบ Firebase Config ไม่ถูกต้อง กรุณาลบให้ว่างเพื่อใช้ค่าเริ่มต้นของ anusorn-bill หรือคัดลอกส่วน { apiKey: "...", projectId: "..." } มาวางให้ครบค่ะ';
+                    errEl.textContent = hasPlaceholder
+                        ? 'พบค่าตัวอย่าง ("xxx") อยู่ค่ะ กรุณานำรหัส Firebase Config จริงจากโปรเจกต์ของคุณใน console.firebase.google.com มาวางแทนนะคะ'
+                        : 'กรุณาวางรหัส Firebase Config ให้ครบถ้วน (ต้องมีอย่างน้อย apiKey และ projectId) ก่อนกดบันทึกค่ะ';
                     errEl.classList.remove('hidden');
                 }
                 return;
@@ -2234,7 +2297,9 @@
                     if (!snapshot.exists()) return;
                     const data = snapshot.data() || {};
                     if (Array.isArray(data.bills)) {
-                        savedBillsHistory = data.bills;
+                        const cloudIds = new Set(data.bills.map(b => b && b.id).filter(Boolean));
+                        const localOnly = savedBillsHistory.filter(b => b && b.id && !cloudIds.has(b.id));
+                        savedBillsHistory = [...data.bills, ...localOnly];
                         try {
                             window.localStorage.setItem(SAVED_BILLS_STORAGE_KEY, JSON.stringify(savedBillsHistory));
                         } catch (e) {}
@@ -2279,55 +2344,18 @@
         async function initSavedCloudSync() {
             try {
                 const raw = window.localStorage.getItem(CLOUD_SYNC_CONFIG_KEY);
-                if (!raw) return;
-                const saved = JSON.parse(raw);
-                if (saved && saved.config && saved.roomId) {
-                    await connectFirebaseSync(saved.config, saved.roomId, false);
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    if (saved && saved.config && saved.roomId) {
+                        await connectFirebaseSync(saved.config, saved.roomId, false);
+                        return;
+                    }
                 }
             } catch (e) {}
-        }
 
-        const companyProfiles = {
-            anusorn: {
-                name: 'บริษัท อนุสรณ์การเกษตร จำกัด',
-                address: '60/3 ม.6 ต.นางแก้ว อ.โพธาราม จ.ราชบุรี 70120',
-                taxId: '',
-                phone: 'โทร. 092-2813302 / 092-2813304',
-                issuer: 'สิริเมษา เนียมวรนุช'
-            },
-            partner: {
-                name: 'บริษัท วีไอพี การเกษตร จำกัด',
-                address: '125/3 หมู่ที่ 2 ต.หลุมดิน อ.เมืองราชบุรี จ.ราชบุรี 70000',
-                taxId: 'เลขประจำตัวผู้เสียภาษี 0705569002026',
-                phone: '089-054-5542',
-                issuer: ''
-            },
-            none: {
-                name: '',
-                address: '',
-                taxId: '',
-                phone: '',
-                issuer: ''
-            }
-        };
-
-        let activeCompanyKey = 'anusorn';
-        let currentUnitName = 'ตัน';
-
-        function applyUnitLabels(unitStr) {
-            currentUnitName = String(unitStr || '').trim();
-            const qtyHeaderEl = document.getElementById('qtyHeaderText');
-            const priceHeaderEl = document.getElementById('priceHeaderText');
-            const totalLabelEl = document.getElementById('totalQtyLabelText');
-
-            if (currentUnitName) {
-                if (qtyHeaderEl) qtyHeaderEl.textContent = `จำนวน (${currentUnitName})`;
-                if (priceHeaderEl) priceHeaderEl.textContent = `ราคาขาย/${currentUnitName} (บาท)`;
-                if (totalLabelEl) totalLabelEl.textContent = `รวมจำนวน (${currentUnitName})`;
-            } else {
-                if (qtyHeaderEl) qtyHeaderEl.textContent = 'จำนวน';
-                if (priceHeaderEl) priceHeaderEl.textContent = 'ราคาขาย (บาท)';
-                if (totalLabelEl) totalLabelEl.textContent = 'รวมจำนวน';
+            // เชื่อมต่อซิงค์ห้องหลักให้อัตโนมัติทันทีทั้งบนคอมและมือถือ
+            if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
+                await connectFirebaseSync(DEFAULT_FIREBASE_CONFIG, 'anusorn-main', false);
             }
         }
 
@@ -3217,10 +3245,10 @@
             }
         }
 
-        function initTable(items = []) {
+        function initTable(items = [], minRows = DEFAULT_ROW_COUNT) {
             const tbody = document.getElementById('itemsBody');
             tbody.innerHTML = '';
-            const totalRows = Math.max(DEFAULT_ROW_COUNT, items.length);
+            const totalRows = Math.max(minRows, items.length);
             for (let i = 0; i < totalRows; i++) {
                 const itemData = items[i] || { seq: '', desc: '', qty: '', price: '' };
                 tbody.appendChild(createRowElement(i + 1, itemData));
@@ -3415,6 +3443,11 @@
             modal.classList.remove('flex');
         }
 
+        function startNewBill() {
+            resetForm();
+            showStatusNotice('เปิดบิลใหม่พร้อมใช้งานแล้ว', 'ล้างรายการหน้าแบบฟอร์มและรันเลขที่เอกสารใบใหม่เรียบร้อยค่ะ (บิลเก่าที่บันทึกไว้ยังอยู่ครบ)');
+        }
+
         function resetForm() {
             setEditingBillState(null);
             document.getElementById('customerName').value = '';
@@ -3426,9 +3459,40 @@
             document.getElementById('driverPhone').value = '';
             const remarksEl = document.getElementById('remarksInput');
             if (remarksEl) remarksEl.value = '';
+
+            // ล้างช่องกรอกในฟอร์มใบส่งของ/ใบเสร็จรับเงินให้พร้อมเริ่มบิลใหม่
+            const comboFieldsToClear = [
+                'comboCustomerName',
+                'comboCustomerAddress',
+                'comboCustomerPhone',
+                'comboCustomerTaxId',
+                'comboReference',
+                'comboSalesOrderNo',
+                'comboTerritory',
+                'comboChequeBank',
+                'comboChequeBranch',
+                'comboChequeNo',
+                'comboChequeDate',
+                'comboChequeAmount',
+                'comboWithholdingTax'
+            ];
+            comboFieldsToClear.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const comboSalesmanEl = document.getElementById('comboSalesman');
+            if (comboSalesmanEl) comboSalesmanEl.value = '-';
+            const comboVatEl = document.getElementById('comboVatRate');
+            if (comboVatEl) comboVatEl.value = '0.00';
+            const comboPayCashEl = document.getElementById('comboPayCash');
+            if (comboPayCashEl) comboPayCashEl.checked = true;
+            const comboPayChequeEl = document.getElementById('comboPayCheque');
+            if (comboPayChequeEl) comboPayChequeEl.checked = false;
+
             setTodayThaiDate();
             assignNextRunningDocNumber(false);
             initTable([]);
+            initComboTable([]);
             closeConfirmReset();
         }
 
@@ -3470,6 +3534,21 @@
                     docNumber: docNoVal,
                     customerName: custVal,
                     customerAddress: addrVal,
+                    customerPhone: document.getElementById('comboCustomerPhone')?.value || '',
+                    customerTaxId: document.getElementById('comboCustomerTaxId')?.value || '',
+                    reference: document.getElementById('comboReference')?.value || '',
+                    salesOrderNo: document.getElementById('comboSalesOrderNo')?.value || '',
+                    salesman: document.getElementById('comboSalesman')?.value || '',
+                    territory: document.getElementById('comboTerritory')?.value || '',
+                    vatRate: document.getElementById('comboVatRate')?.value || '0.00',
+                    payCash: !!document.getElementById('comboPayCash')?.checked,
+                    payCheque: !!document.getElementById('comboPayCheque')?.checked,
+                    chequeBank: document.getElementById('comboChequeBank')?.value || '',
+                    chequeBranch: document.getElementById('comboChequeBranch')?.value || '',
+                    chequeNo: document.getElementById('comboChequeNo')?.value || '',
+                    chequeDate: document.getElementById('comboChequeDate')?.value || '',
+                    chequeAmount: document.getElementById('comboChequeAmount')?.value || '',
+                    withholdingTax: document.getElementById('comboWithholdingTax')?.value || '',
                     shipping: '0.00',
                     discount: document.getElementById('comboDiscountDisplay')?.textContent || '0.00',
                     truckPlate: '',
@@ -3553,15 +3632,21 @@
         }
 
         function upsertBillRecord(record) {
-            // 1. หากกำลังเปิดบิลเก่าขึ้นมาแก้ไข ให้อัปเดตทับบิลใบเดิม
+            // 1. หากกำลังเปิดบิลเก่าขึ้นมาแก้ไข ให้อัปเดตทับเฉพาะเมื่อเป็นหมวดเอกสารเดียวกันเท่านั้น
             if (editingBillId) {
                 const editIdx = savedBillsHistory.findIndex(b => b.id === editingBillId);
                 if (editIdx !== -1) {
-                    const updated = { ...record, id: editingBillId };
-                    savedBillsHistory.splice(editIdx, 1);
-                    savedBillsHistory.unshift(updated);
-                    setEditingBillState(editingBillId, `${updated.customerName} (${updated.netTotal} บาท)`);
-                    return { action: 'updated', bill: updated };
+                    const existingBill = savedBillsHistory[editIdx];
+                    const sameCategory = getBillCategoryKey(existingBill.docType) === getBillCategoryKey(record.docType);
+                    if (sameCategory) {
+                        const updated = { ...record, id: editingBillId };
+                        savedBillsHistory.splice(editIdx, 1);
+                        savedBillsHistory.unshift(updated);
+                        setEditingBillState(editingBillId, `${updated.customerName} (${updated.netTotal} บาท)`);
+                        return { action: 'updated', bill: updated };
+                    } else {
+                        setEditingBillState(null);
+                    }
                 }
             }
 
@@ -3620,137 +3705,200 @@
         }
 
         function loadSavedBill(billId) {
-            const bill = savedBillsHistory.find(item => item.id === billId);
-            if (!bill) return;
-
-            const companySelect = document.getElementById('companyProfileSelect');
-            if (bill.companyKey && companyProfiles[bill.companyKey]) {
-                activeCompanyKey = bill.companyKey;
-                if (companySelect) companySelect.value = bill.companyKey;
-            }
-            const activeProf = companyProfiles[activeCompanyKey];
-            if (bill.companyName) activeProf.name = bill.companyName;
-            if (bill.companyAddress !== undefined) activeProf.address = bill.companyAddress;
-            if (bill.companyTaxId !== undefined) activeProf.taxId = bill.companyTaxId;
-            if (bill.companyPhone !== undefined) activeProf.phone = bill.companyPhone;
-            renderCompanyHeaderVisuals(activeCompanyKey, activeProf);
-
-            const docTypeSelect = document.getElementById('docTypeSelect');
-            if (docTypeSelect) {
-                const normalizedDocType = bill.docType === 'ใบส่งของ / ใบแจ้งหนี้'
-                    ? 'ใบส่งของ/ใบเสร็จรับเงิน'
-                    : bill.docType;
-                docTypeSelect.value = normalizedDocType;
-                updateDocType();
-            }
-
-            if (bill.unitName !== undefined) {
-                applyUnitLabels(bill.unitName);
-                const unitSelect = document.getElementById('unitSelect');
-                if (unitSelect) {
-                    const hasOpt = Array.from(unitSelect.options).some(o => o.value === bill.unitName);
-                    unitSelect.value = hasOpt ? bill.unitName : 'custom';
+            try {
+                const bill = savedBillsHistory.find(item => item.id === billId);
+                if (!bill) {
+                    showStatusNotice('ไม่พบข้อมูลบิล', 'ไม่พบบิลรายการนี้ในระบบแล้วค่ะ');
+                    return;
                 }
+
+                const companySelect = document.getElementById('companyProfileSelect');
+                if (bill.companyKey && companyProfiles[bill.companyKey]) {
+                    activeCompanyKey = bill.companyKey;
+                    if (companySelect) companySelect.value = bill.companyKey;
+                }
+                const activeProf = companyProfiles[activeCompanyKey] || companyProfiles.anusorn;
+                if (bill.companyName) activeProf.name = bill.companyName;
+                if (bill.companyAddress !== undefined) activeProf.address = bill.companyAddress;
+                if (bill.companyTaxId !== undefined) activeProf.taxId = bill.companyTaxId;
+                if (bill.companyPhone !== undefined) activeProf.phone = bill.companyPhone;
+                renderCompanyHeaderVisuals(activeCompanyKey, activeProf);
+
+                const docTypeSelect = document.getElementById('docTypeSelect');
+                if (docTypeSelect) {
+                    const normalizedDocType = bill.docType === 'ใบส่งของ / ใบแจ้งหนี้'
+                        ? 'ใบส่งของ/ใบเสร็จรับเงิน'
+                        : (bill.docType || 'ใบส่งของ/ใบเสร็จรับเงิน');
+                    docTypeSelect.value = normalizedDocType;
+                    updateDocType();
+                }
+
+                if (bill.unitName !== undefined) {
+                    applyUnitLabels(bill.unitName);
+                    const unitSelect = document.getElementById('unitSelect');
+                    if (unitSelect) {
+                        const hasOpt = Array.from(unitSelect.options).some(o => o.value === bill.unitName);
+                        unitSelect.value = hasOpt ? bill.unitName : 'custom';
+                    }
+                }
+                if (bill.qtyHeaderText && document.getElementById('qtyHeaderText')) {
+                    document.getElementById('qtyHeaderText').textContent = bill.qtyHeaderText;
+                }
+                if (bill.priceHeaderText && document.getElementById('priceHeaderText')) {
+                    document.getElementById('priceHeaderText').textContent = bill.priceHeaderText;
+                }
+                if (bill.totalQtyLabelText && document.getElementById('totalQtyLabelText')) {
+                    document.getElementById('totalQtyLabelText').textContent = bill.totalQtyLabelText;
+                }
+
+                const dateInput = document.getElementById('docDate');
+                if (dateInput) {
+                    dateInput.value = bill.docDate || '';
+                    updateThaiDateFromPicker();
+                }
+
+                const docNumEl = document.getElementById('docNumberInput');
+                if (docNumEl) {
+                    docNumEl.value = bill.docNumber || '';
+                }
+
+                document.getElementById('customerName').value = bill.customerName === 'ไม่ระบุชื่อลูกค้า' ? '' : (bill.customerName || '');
+                document.getElementById('customerAddress').value = bill.customerAddress || '';
+                document.getElementById('shippingInput').value = bill.shipping || '0.00';
+                document.getElementById('discountInput').value = bill.discount || '0.00';
+                document.getElementById('truckPlate').value = bill.truckPlate || '';
+                document.getElementById('driverName').value = bill.driverName || '';
+                document.getElementById('driverPhone').value = bill.driverPhone || '';
+
+                const remarksEl = document.getElementById('remarksInput');
+                if (remarksEl) remarksEl.value = bill.remarks || '';
+
+                const issuerEl = document.getElementById('issuerName');
+                if (issuerEl && bill.issuerName) issuerEl.value = bill.issuerName;
+
+                document.getElementById('toggleShipping').checked = bill.showShipping !== false;
+                document.getElementById('toggleTransport').checked = bill.showTransport !== false;
+                document.getElementById('toggleSignatures').checked = bill.showSignatures !== false;
+
+                const loadedItems = Array.isArray(bill.items) ? bill.items : [];
+                const targetMinRows = loadedItems.length > 0 ? loadedItems.length : 1;
+                initTable(loadedItems, targetMinRows);
+                if (isComboReceiptMode()) {
+                    syncMainToComboForm();
+                    if (bill.customerPhone !== undefined && document.getElementById('comboCustomerPhone')) {
+                        document.getElementById('comboCustomerPhone').value = bill.customerPhone;
+                    }
+                    if (bill.customerTaxId !== undefined && document.getElementById('comboCustomerTaxId')) {
+                        document.getElementById('comboCustomerTaxId').value = bill.customerTaxId;
+                    }
+                    if (bill.reference !== undefined && document.getElementById('comboReference')) {
+                        document.getElementById('comboReference').value = bill.reference;
+                    }
+                    if (bill.salesOrderNo !== undefined && document.getElementById('comboSalesOrderNo')) {
+                        document.getElementById('comboSalesOrderNo').value = bill.salesOrderNo;
+                    }
+                    if (bill.salesman !== undefined && document.getElementById('comboSalesman')) {
+                        document.getElementById('comboSalesman').value = bill.salesman;
+                    }
+                    if (bill.territory !== undefined && document.getElementById('comboTerritory')) {
+                        document.getElementById('comboTerritory').value = bill.territory;
+                    }
+                    if (bill.vatRate !== undefined && document.getElementById('comboVatRate')) {
+                        document.getElementById('comboVatRate').value = bill.vatRate;
+                    }
+                    if (document.getElementById('comboPayCash')) {
+                        document.getElementById('comboPayCash').checked = bill.payCash !== false;
+                    }
+                    if (document.getElementById('comboPayCheque')) {
+                        document.getElementById('comboPayCheque').checked = Boolean(bill.payCheque);
+                    }
+                    if (bill.chequeBank !== undefined && document.getElementById('comboChequeBank')) {
+                        document.getElementById('comboChequeBank').value = bill.chequeBank;
+                    }
+                    if (bill.chequeBranch !== undefined && document.getElementById('comboChequeBranch')) {
+                        document.getElementById('comboChequeBranch').value = bill.chequeBranch;
+                    }
+                    if (bill.chequeNo !== undefined && document.getElementById('comboChequeNo')) {
+                        document.getElementById('comboChequeNo').value = bill.chequeNo;
+                    }
+                    if (bill.chequeDate !== undefined && document.getElementById('comboChequeDate')) {
+                        document.getElementById('comboChequeDate').value = bill.chequeDate;
+                    }
+                    if (bill.chequeAmount !== undefined && document.getElementById('comboChequeAmount')) {
+                        document.getElementById('comboChequeAmount').value = bill.chequeAmount;
+                    }
+                    if (bill.withholdingTax !== undefined && document.getElementById('comboWithholdingTax')) {
+                        document.getElementById('comboWithholdingTax').value = bill.withholdingTax;
+                    }
+                    calculateComboTotals();
+                }
+                toggleExtras();
+                setEditingBillState(bill.id, `${bill.customerName} (${bill.netTotal} บาท)`);
+                toggleHistoryDrawer(false);
+
+                showStatusNotice(
+                    'เปิดบิลที่บันทึกไว้แล้ว',
+                    `โหลดข้อมูลบิลของ ${bill.customerName} กลับมาบนแบบฟอร์มเรียบร้อยค่ะ หากแก้ไขแล้วสั่งพิมพ์จะอัปเดตทับบิลเดิมให้ทันที`
+                );
+            } catch (err) {
+                console.error('loadSavedBill error:', err);
+                showStatusNotice('เกิดข้อผิดพลาดขณะเปิดบิล', String(err.message || err));
             }
-            if (bill.qtyHeaderText && document.getElementById('qtyHeaderText')) {
-                document.getElementById('qtyHeaderText').textContent = bill.qtyHeaderText;
-            }
-            if (bill.priceHeaderText && document.getElementById('priceHeaderText')) {
-                document.getElementById('priceHeaderText').textContent = bill.priceHeaderText;
-            }
-            if (bill.totalQtyLabelText && document.getElementById('totalQtyLabelText')) {
-                document.getElementById('totalQtyLabelText').textContent = bill.totalQtyLabelText;
-            }
-
-            const dateInput = document.getElementById('docDate');
-            if (dateInput) {
-                dateInput.value = bill.docDate || '';
-                updateThaiDateFromPicker();
-            }
-
-            const docNumEl = document.getElementById('docNumberInput');
-            if (docNumEl) {
-                docNumEl.value = bill.docNumber || '';
-            }
-
-            document.getElementById('customerName').value = bill.customerName === 'ไม่ระบุชื่อลูกค้า' ? '' : bill.customerName;
-            document.getElementById('customerAddress').value = bill.customerAddress || '';
-            document.getElementById('shippingInput').value = bill.shipping || '0.00';
-            document.getElementById('discountInput').value = bill.discount || '0.00';
-            document.getElementById('truckPlate').value = bill.truckPlate || '';
-            document.getElementById('driverName').value = bill.driverName || '';
-            document.getElementById('driverPhone').value = bill.driverPhone || '';
-
-            const remarksEl = document.getElementById('remarksInput');
-            if (remarksEl) remarksEl.value = bill.remarks || '';
-
-            const issuerEl = document.getElementById('issuerName');
-            if (issuerEl && bill.issuerName) issuerEl.value = bill.issuerName;
-
-            document.getElementById('toggleShipping').checked = bill.showShipping !== false;
-            document.getElementById('toggleTransport').checked = bill.showTransport !== false;
-            document.getElementById('toggleSignatures').checked = bill.showSignatures !== false;
-
-            initTable(bill.items && bill.items.length > 0 ? bill.items : []);
-            toggleExtras();
-            setEditingBillState(bill.id, `${bill.customerName} (${bill.netTotal} บาท)`);
-            toggleHistoryDrawer(false);
-
-            showStatusNotice(
-                'เปิดบิลที่บันทึกไว้แล้ว',
-                `โหลดข้อมูลบิลของ ${bill.customerName} กลับมาบนแบบฟอร์มเรียบร้อยค่ะ หากแก้ไขแล้วสั่งพิมพ์จะอัปเดตทับบิลเดิมให้ทันที`
-            );
         }
 
-        function deleteSavedBill(billId) {
-            if (editingBillId === billId) {
-                setEditingBillState(null);
-            }
-            savedBillsHistory = savedBillsHistory.filter(item => item.id !== billId);
-            persistSavedBillsHistory();
-            renderSavedBillsList();
-        }
-
-        function clearAllSavedBills() {
-            setEditingBillState(null);
-            savedBillsHistory = [];
-            persistSavedBillsHistory();
-            renderSavedBillsList();
-        }
+        let statusNoticeTimer = null;
 
         function showStatusNotice(title, body) {
             const box = document.getElementById('statusNotice');
             const titleEl = document.getElementById('statusNoticeTitle');
             const bodyEl = document.getElementById('statusNoticeBody');
             if (!box || !titleEl || !bodyEl) return;
-            titleEl.textContent = title;
-            bodyEl.textContent = body;
+
+            titleEl.textContent = title || '';
+            bodyEl.textContent = body || '';
             box.classList.remove('hidden');
+
+            if (statusNoticeTimer) clearTimeout(statusNoticeTimer);
+            statusNoticeTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 4500);
         }
 
         function closeStatusNotice() {
             const box = document.getElementById('statusNotice');
             if (box) box.classList.add('hidden');
+            if (statusNoticeTimer) clearTimeout(statusNoticeTimer);
+        }
+
+        function deleteSavedBill(billId) {
+            const beforeLen = savedBillsHistory.length;
+            savedBillsHistory = savedBillsHistory.filter(b => b.id !== billId);
+            if (savedBillsHistory.length === beforeLen) return;
+
+            if (editingBillId === billId) {
+                setEditingBillState(null);
+            }
+            persistSavedBillsHistory();
+            renderSavedBillsList();
+            showStatusNotice('ลบบิลเรียบร้อยแล้ว', 'ลบรายการบิลที่เลือกออกจากประวัติแล้วค่ะ');
+        }
+
+        function clearAllSavedBills() {
+            if (savedBillsHistory.length === 0) return;
+            savedBillsHistory = [];
+            setEditingBillState(null);
+            persistSavedBillsHistory();
+            renderSavedBillsList();
+            showStatusNotice('ล้างประวัติบิลทั้งหมดแล้ว', 'ลบบิลที่เก็บไว้ทั้งหมดเรียบร้อยค่ะ');
         }
 
         function syncFormAttributesForExport() {
-            saveCurrentProfileEdits();
-            syncComboCompanyEdits();
-            const fields = document.querySelectorAll('.doc-input, .combo-input, input[type="date"], select');
-            fields.forEach(el => {
-                if (el.tagName === 'SELECT') {
-                    Array.from(el.options).forEach(opt => {
-                        if (opt.value === el.value) {
-                            opt.setAttribute('selected', 'selected');
-                        } else {
-                            opt.removeAttribute('selected');
-                        }
-                    });
-                } else if (el.type === 'checkbox') {
-                    if (el.checked) el.setAttribute('checked', 'checked');
-                    else el.removeAttribute('checked');
+            document.querySelectorAll('input').forEach(inp => {
+                if (inp.type === 'checkbox' || inp.type === 'radio') {
+                    if (inp.checked) inp.setAttribute('checked', 'checked');
+                    else inp.removeAttribute('checked');
                 } else {
-                    el.setAttribute('value', el.value);
+                    inp.setAttribute('value', inp.value || '');
                 }
             });
         }
@@ -3759,15 +3907,10 @@
             try {
                 syncFormAttributesForExport();
                 autoArchiveCurrentBillIfNeeded();
-                if (typeof window.focus === 'function') {
-                    window.focus();
-                }
                 window.print();
             } catch (err) {
-                showStatusNotice(
-                    'หน้าต่าง Preview อาจจำกัดคำสั่งพิมพ์',
-                    'ลองคลิกภายในกระดาษเอกสารแล้วกด Ctrl+P (หรือ Cmd+P บน Mac) และเลือก "Save as PDF" ในหน้าต่างพิมพ์ได้เลยค่ะ'
-                );
+                console.error('triggerPrintDocument error:', err);
+                showStatusNotice('เกิดข้อผิดพลาดขณะสั่งพิมพ์', String(err.message || err));
             }
         }
 
