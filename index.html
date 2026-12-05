@@ -554,9 +554,14 @@
 
                     <!-- แถบปุ่มส่งออก Excel และสำรอง/กู้คืนข้อมูล -->
                     <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-200/80 text-[11px]">
-                        <button type="button" onclick="exportFilteredBillsToExcelCSV()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1 cursor-pointer">
-                            <span>ส่งออก Excel (.csv)</span>
-                        </button>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button type="button" onclick="exportFilteredBillsToExcelCSV()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1 cursor-pointer">
+                                <span>ส่งออก Excel (.csv)</span>
+                            </button>
+                            <button type="button" onclick="openGoogleSheetsExportModal()" class="bg-sky-700 hover:bg-sky-600 text-white font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1 cursor-pointer">
+                                <span>ส่งออก Google Sheets</span>
+                            </button>
+                        </div>
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="exportFullBackupJSON()" class="bg-slate-700 hover:bg-slate-600 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer">
                                 สำรองข้อมูล (.json)
@@ -583,6 +588,59 @@
                 </button>
                 <button type="button" onclick="saveCurrentBillToHistory()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
                     + เก็บบิลปัจจุบันเพิ่ม
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าต่างส่งออกประวัติบิลไป Google Sheets (แยกลูกค้าแต่ละคนเป็นคนละชีต) -->
+    <div id="googleSheetsExportModal" class="no-print fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div>
+                    <h3 class="font-heading text-lg font-bold text-slate-900">ส่งออกประวัติบิลไป Google Sheets (แยกลูกค้าแต่ละชีต)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">จัดกลุ่มประวัติบิลทั้งหมดและสร้าง/อัปเดตแท็บชีตแยกตามชื่อลูกค้าแต่ละคนให้อัตโนมัติ</p>
+                </div>
+                <button type="button" onclick="closeGoogleSheetsExportModal()" class="text-slate-400 hover:text-slate-700 text-sm font-medium px-2 py-1 rounded-lg hover:bg-slate-100 cursor-pointer">
+                    ปิด
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-3 text-xs text-slate-700">
+                <div class="bg-sky-50 border border-sky-200 rounded-lg p-3 leading-relaxed">
+                    <p class="font-bold text-sky-900 mb-1">วิธีเชื่อมต่อ Google Sheets ครั้งเดียว (~2 นาที):</p>
+                    <ol class="list-decimal pl-4 space-y-1 text-sky-800">
+                        <li>เปิด Google Sheet ที่ต้องการเก็บข้อมูล แล้วไปที่เมนู <strong>Extensions → Apps Script</strong></li>
+                        <li>ลบโค้ดเดิมออกให้หมด แล้วกดปุ่ม <strong>คัดลอกโค้ด Apps Script</strong> ด้านล่างมาวางทับ</li>
+                        <li>กด <strong>Deploy → New deployment</strong> เลือกประเภท <strong>Web app</strong> ตั้ง <strong>Execute as: Me</strong> และ <strong>Who has access: Anyone</strong> แล้วกด Deploy</li>
+                        <li>นำ <strong>Web app URL</strong> ที่ได้มาวางในช่องด้านล่าง แล้วกด <strong>ส่งข้อมูลขึ้น Google Sheets</strong> ได้เลยค่ะ</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <label for="googleSheetsWebAppUrl" class="block font-semibold text-slate-800 mb-1">ลิงก์ Google Apps Script Web App URL *</label>
+                    <input type="url" id="googleSheetsWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full text-xs text-slate-900 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-sky-600">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="googleAppsScriptCodeArea" class="font-semibold text-slate-800">โค้ดสำหรับวางใน Google Apps Script (แยกลูกค้าแต่ละชีต)</label>
+                        <button type="button" onclick="copyGoogleAppsScriptCode()" class="text-[11px] font-semibold text-sky-700 hover:text-sky-800 bg-sky-100 hover:bg-sky-200 px-2.5 py-1 rounded transition cursor-pointer">
+                            คัดลอกโค้ด Apps Script
+                        </button>
+                    </div>
+                    <textarea id="googleAppsScriptCodeArea" rows="8" readonly="" class="w-full font-mono text-[11px] text-slate-800 bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:outline-none"></textarea>
+                </div>
+
+                <p id="googleSheetsExportStatus" class="text-xs hidden"></p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-200">
+                <button type="button" onclick="closeGoogleSheetsExportModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button type="button" onclick="exportBillsToGoogleSheetsByCustomer()" id="confirmExportGoogleSheetsBtn" class="px-4 py-2 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-600 rounded-lg transition cursor-pointer">
+                    ส่งข้อมูลขึ้น Google Sheets
                 </button>
             </div>
         </div>
@@ -765,9 +823,9 @@
                         <span class="font-bold text-[#0B6E3D] w-20 flex-shrink-0">ชื่อลูกค้า :</span>
                         <input type="text" id="customerName" value="คุณเจน" placeholder="ระบุชื่อลูกค้า..." class="doc-input font-semibold text-slate-900 text-[14px]">
                     </div>
-                    <div class="flex items-center mt-1 pt-1 border-t border-[#DCECE4]">
-                        <span class="font-bold text-[#0B6E3D] w-20 flex-shrink-0">ที่อยู่ :</span>
-                        <input type="text" id="customerAddress" value="" placeholder="ระบุที่อยู่ลูกค้า (ถ้ามี)..." class="doc-input text-slate-800 text-[14px]">
+                    <div class="flex items-start mt-1 pt-1 border-t border-[#DCECE4]">
+                        <span class="font-bold text-[#0B6E3D] w-20 flex-shrink-0 pt-0.5">ที่อยู่ :</span>
+                        <textarea id="customerAddress" rows="1" oninput="autoResizeTextarea(this)" placeholder="ระบุที่อยู่ลูกค้า (กด Enter เพื่อขึ้นบรรทัดใหม่ได้)..." class="doc-input text-slate-800 text-[14px] resize-none overflow-hidden leading-snug"></textarea>
                     </div>
                 </section>
 
@@ -1023,7 +1081,7 @@
                         <input type="text" id="comboCustomerName" value="ห้างหุ้นส่วนจำกัด อ.โภคทรัพย์ (สำนักงานใหญ่)" oninput="syncFromComboToMain('customerName', this.value)" placeholder="ชื่อลูกค้า / บริษัท..." class="combo-input font-semibold text-[12.5px] px-0">
                     </div>
                     <div>
-                        <input type="text" id="comboCustomerAddress" value="เลขที่ 67 ถนนราชทัณฑ์ ตำบลในเมือง อำเภอเมือง จังหวัดนครพนม 48000" oninput="syncFromComboToMain('customerAddress', this.value)" placeholder="ที่อยู่ลูกค้า..." class="combo-input px-0">
+                        <textarea id="comboCustomerAddress" rows="2" oninput="autoResizeTextarea(this); syncFromComboToMain('customerAddress', this.value)" placeholder="ที่อยู่ลูกค้า (กด Enter เพื่อขึ้นบรรทัดใหม่ได้)..." class="combo-input px-0 resize-none overflow-hidden leading-snug">เลขที่ 67 ถนนราชทัณฑ์ ตำบลในเมือง อำเภอเมือง จังหวัดนครพนม 48000</textarea>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="whitespace-nowrap">โทร.</span>
@@ -1343,6 +1401,7 @@
         const SAVED_BILLS_STORAGE_KEY = 'anusorn_saved_bills_history_v1';
         const QUICK_CUSTOMERS_STORAGE_KEY = 'anusorn_custom_quick_customers_v1';
         const CLOUD_SYNC_CONFIG_KEY = 'anusorn_cloud_sync_config_v1';
+        const GOOGLE_SHEETS_WEBHOOK_KEY = 'anusorn_google_sheets_webhook_url_v1';
         const DEFAULT_FIREBASE_CONFIG = {
             apiKey: "AIzaSyB9XmS9ezBm-jmnXMhqdPruhw3ksL9fSVE",
             authDomain: "anusorn-bill.firebaseapp.com",
@@ -1663,7 +1722,16 @@
             const el = document.getElementById(targetId);
             if (el && el.value !== val) {
                 el.value = val;
+                if (el.tagName === 'TEXTAREA') {
+                    autoResizeTextarea(el);
+                }
             }
+        }
+
+        function autoResizeTextarea(el) {
+            if (!el) return;
+            el.style.height = 'auto';
+            el.style.height = el.scrollHeight + 'px';
         }
 
         function formatShortThaiDate(dateStr) {
@@ -1841,7 +1909,10 @@
             const cDueDate = document.getElementById('comboDueDate');
 
             if (cName) cName.value = custName;
-            if (cAddr) cAddr.value = custAddr;
+            if (cAddr) {
+                cAddr.value = custAddr;
+                autoResizeTextarea(cAddr);
+            }
             if (cDocNo) cDocNo.value = docNo;
             const shortDate = formatShortThaiDate(docDate);
             if (cDateShort && shortDate) cDateShort.value = shortDate;
@@ -2588,7 +2659,17 @@
             const nameEl = document.getElementById('customerName');
             const addrEl = document.getElementById('customerAddress');
             if (nameEl) nameEl.value = name;
-            if (addrEl) addrEl.value = address;
+            if (addrEl) {
+                addrEl.value = address;
+                autoResizeTextarea(addrEl);
+            }
+            const comboNameEl = document.getElementById('comboCustomerName');
+            const comboAddrEl = document.getElementById('comboCustomerAddress');
+            if (comboNameEl) comboNameEl.value = name;
+            if (comboAddrEl) {
+                comboAddrEl.value = address;
+                autoResizeTextarea(comboAddrEl);
+            }
         }
 
         function openAddQuickCustomerModal() {
@@ -2596,18 +2677,17 @@
             const nameInput = document.getElementById('newQuickCustomerName');
             const addrInput = document.getElementById('newQuickCustomerAddress');
             const errEl = document.getElementById('quickCustomerError');
-            if (!modal || !nameInput || !addrInput) return;
+            if (!modal) return;
 
-            nameInput.value = (document.getElementById('customerName')?.value || '').trim();
-            addrInput.value = (document.getElementById('customerAddress')?.value || '').trim();
+            if (nameInput) nameInput.value = '';
+            if (addrInput) addrInput.value = '';
             if (errEl) errEl.classList.add('hidden');
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            setTimeout(() => {
-                nameInput.focus();
-                nameInput.select();
-            }, 20);
+            if (nameInput) {
+                setTimeout(() => nameInput.focus(), 50);
+            }
         }
 
         function closeAddQuickCustomerModal() {
@@ -2622,6 +2702,7 @@
                 event.preventDefault();
                 saveQuickCustomer();
             } else if (event.key === 'Escape') {
+                event.preventDefault();
                 closeAddQuickCustomerModal();
             }
         }
@@ -3134,6 +3215,239 @@
             showStatusNotice('ส่งออกไฟล์ Excel เรียบร้อยแล้ว', `ดาวน์โหลดไฟล์ "รายงานบิล_${todayTag}.csv" (${billsToExport.length} รายการ) สำเร็จค่ะ`);
         }
 
+        function getGoogleAppsScriptTemplate() {
+            return `function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, message: 'พร้อมรับข้อมูลประวัติบิลแล้วค่ะ' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var payload = JSON.parse(rawBody);
+    var bills = Array.isArray(payload.bills) ? payload.bills : [];
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (!ss) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: false, error: 'ไม่พบไฟล์ Google Sheet ที่ผูกกับสคริปต์นี้ (กรุณาเปิด Apps Script จากเมนู ส่วนขยาย ของไฟล์ Google Sheet)' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // จัดกลุ่มบิลแยกตามชื่อลูกค้าแต่ละคน
+    var groupedByCustomer = {};
+    bills.forEach(function(bill) {
+      var rawCustomer = String(bill.customerName || 'ไม่ระบุชื่อลูกค้า').trim() || 'ไม่ระบุชื่อลูกค้า';
+      if (!groupedByCustomer[rawCustomer]) {
+        groupedByCustomer[rawCustomer] = [];
+      }
+      groupedByCustomer[rawCustomer].push(bill);
+    });
+
+    var headers = [
+      'วันที่เอกสาร',
+      'เลขที่เอกสาร',
+      'หัวบริษัท',
+      'ประเภทเอกสาร',
+      'ชื่อลูกค้า',
+      'ที่อยู่ลูกค้า',
+      'รายการสินค้า',
+      'รวมจำนวน',
+      'หน่วยนับ',
+      'ค่าขนส่ง',
+      'ส่วนลด',
+      'ยอดสุทธิ (บาท)',
+      'ทะเบียนรถ',
+      'พนักงานคนขับ',
+      'เบอร์โทรคนขับ',
+      'หมายเหตุ',
+      'ผู้ทำรายการ'
+    var customerNames = Object.keys(groupedByCustomer).sort(function(a, b) {
+      return a.localeCompare(b, 'th');
+    });
+    customerNames.forEach(function(customerName) {
+      // ชื่อแท็บชีตใน Google Sheets ห้ามยาวเกิน 100 ตัวอักษร และห้ามมีอักขระต้องห้าม
+      var safeSheetName = customerName.replace(/[\\\\/?*\\[\\]:]/g, ' ').trim().slice(0, 95) || 'ไม่ระบุชื่อลูกค้า';
+      var sheet = ss.getSheetByName(safeSheetName);
+      if (!sheet) {
+        sheet = ss.insertSheet(safeSheetName);
+      } else {
+        sheet.clearContents();
+      }
+
+      var customerBills = groupedByCustomer[customerName];
+      var totalNet = 0;
+
+      var rows = customerBills.map(function(b) {
+        var netNum = Number(String(b.netTotal || 0).replace(/,/g, '')) || 0;
+        totalNet += netNum;
+        var itemsSummary = (b.items || []).map(function(it) {
+          return (it.desc || '') + ' (' + (it.qty || 0) + ' x ' + (it.price || 0) + ')';
+        }).join(' | ');
+
+        return [
+          b.docDateDisplay || b.docDate || '',
+          b.docNumber || '',
+          b.companyLabel || b.companyName || '',
+          b.docType || '',
+          customerName,
+          b.customerAddress || '',
+          itemsSummary,
+          b.totalTons || '0',
+          b.unitName || '',
+          Number(String(b.shipping || 0).replace(/,/g, '')) || 0,
+          Number(String(b.discount || 0).replace(/,/g, '')) || 0,
+          netNum,
+          b.truckPlate || '',
+          b.driverName || '',
+          b.driverPhone || '',
+          b.remarks || '',
+          b.issuerName || ''
+        ];
+      });
+
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+      if (rows.length > 0) {
+        sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+        var summaryRowIndex = rows.length + 2;
+        sheet.getRange(summaryRowIndex, 11).setValue('รวมยอดสุทธิ').setFontWeight('bold');
+        sheet.getRange(summaryRowIndex, 12).setValue(totalNet).setFontWeight('bold');
+      }
+      sheet.autoResizeColumns(1, headers.length);
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, sheetsUpdated: customerNames.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+        }
+
+        function openGoogleSheetsExportModal() {
+            const modal = document.getElementById('googleSheetsExportModal');
+            const urlInput = document.getElementById('googleSheetsWebAppUrl');
+            const codeArea = document.getElementById('googleAppsScriptCodeArea');
+            const statusEl = document.getElementById('googleSheetsExportStatus');
+            if (!modal) return;
+
+            if (statusEl) {
+                statusEl.classList.add('hidden');
+                statusEl.textContent = '';
+            }
+            if (codeArea && !codeArea.value) {
+                codeArea.value = getGoogleAppsScriptTemplate();
+            }
+            if (urlInput) {
+                try {
+                    const savedUrl = window.localStorage.getItem(GOOGLE_SHEETS_WEBHOOK_KEY) || '';
+                    if (savedUrl) urlInput.value = savedUrl;
+                } catch (e) {}
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGoogleSheetsExportModal() {
+            const modal = document.getElementById('googleSheetsExportModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyGoogleAppsScriptCode() {
+            const codeArea = document.getElementById('googleAppsScriptCodeArea');
+            if (!codeArea) return;
+            codeArea.value = getGoogleAppsScriptTemplate();
+            codeArea.focus();
+            codeArea.select();
+            try {
+                document.execCommand('copy');
+                showStatusNotice('คัดลอกโค้ด Apps Script แล้ว', 'นำไปวางในหน้า Extensions → Apps Script ของ Google Sheet ได้เลยค่ะ');
+            } catch (e) {
+                showStatusNotice('เลือกโค้ดไว้ให้แล้ว', 'กด Ctrl+C หรือ Cmd+C เพื่อคัดลอกโค้ดได้เลยค่ะ');
+            }
+        }
+
+        async function exportBillsToGoogleSheetsByCustomer() {
+            const urlInput = document.getElementById('googleSheetsWebAppUrl');
+            const statusEl = document.getElementById('googleSheetsExportStatus');
+            const btnEl = document.getElementById('confirmExportGoogleSheetsBtn');
+            const webhookUrl = String(urlInput?.value || '').trim();
+
+            if (!webhookUrl || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(webhookUrl)) {
+                if (statusEl) {
+                    statusEl.textContent = 'กรุณาวางลิงก์ Google Apps Script Web App URL (ที่ลงท้ายด้วย /exec) ให้ถูกต้องก่อนค่ะ';
+                    statusEl.className = 'text-xs text-rose-600 block';
+                }
+                return;
+            }
+
+            const billsToExport = Array.isArray(window.__lastFilteredBills) && window.__lastFilteredBills.length > 0
+                ? window.__lastFilteredBills
+                : savedBillsHistory;
+
+            if (!billsToExport || billsToExport.length === 0) {
+                if (statusEl) {
+                    statusEl.textContent = 'ยังไม่มีประวัติบิลให้ส่งออกค่ะ';
+                    statusEl.className = 'text-xs text-rose-600 block';
+                }
+                return;
+            }
+
+            try {
+                window.localStorage.setItem(GOOGLE_SHEETS_WEBHOOK_KEY, webhookUrl);
+            } catch (e) {}
+
+            const enrichedBills = billsToExport.map(b => ({
+                ...b,
+                companyLabel: getCompanyBadgeText(b)
+            }));
+
+            const uniqueCustomers = new Set(
+                enrichedBills.map(b => String(b.customerName || 'ไม่ระบุชื่อลูกค้า').trim() || 'ไม่ระบุชื่อลูกค้า')
+            );
+
+            if (btnEl) btnEl.disabled = true;
+            if (statusEl) {
+                statusEl.textContent = `กำลังส่ง ${enrichedBills.length} บิล แยกเป็น ${uniqueCustomers.size} ชีตลูกค้าไปยัง Google Sheets...`;
+                statusEl.className = 'text-xs text-sky-700 font-medium block';
+            }
+
+            try {
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        exportedAt: new Date().toISOString(),
+                        bills: enrichedBills
+                    })
+                });
+
+                if (statusEl) {
+                    statusEl.innerHTML = `ส่งข้อมูลสำเร็จแล้ว! สร้าง/อัปเดต <strong>${uniqueCustomers.size} ชีตลูกค้า</strong> (${enrichedBills.length} บิล) เรียบร้อย — เปิดแท็บชื่อลูกค้าที่แถบด้านล่างของ Google Sheet เพื่อดูข้อมูลได้เลยค่ะ`;
+                    statusEl.className = 'text-xs text-emerald-700 font-medium block leading-relaxed';
+                }
+                showStatusNotice(
+                    'ส่งข้อมูลไปยัง Google Sheets แล้ว',
+                    `กำลังสร้าง/อัปเดต ${uniqueCustomers.size} ชีตลูกค้าใน Google Sheet ของคุณค่ะ`
+                );
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.textContent = 'ส่งข้อมูลไม่สำเร็จ: ' + (err.message || err);
+                    statusEl.className = 'text-xs text-rose-600 block';
+                }
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
         function exportFullBackupJSON() {
             const payload = {
                 app: 'anusorn-invoice-system',
@@ -3519,7 +3833,11 @@
         function resetForm() {
             setEditingBillState(null);
             document.getElementById('customerName').value = '';
-            document.getElementById('customerAddress').value = '';
+            const mainAddrEl = document.getElementById('customerAddress');
+            if (mainAddrEl) {
+                mainAddrEl.value = '';
+                autoResizeTextarea(mainAddrEl);
+            }
             document.getElementById('shippingInput').value = '0.00';
             document.getElementById('discountInput').value = '0.00';
             document.getElementById('truckPlate').value = '';
@@ -3546,7 +3864,10 @@
             ];
             comboFieldsToClear.forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.value = '';
+                if (el) {
+                    el.value = '';
+                    if (el.tagName === 'TEXTAREA') autoResizeTextarea(el);
+                }
             });
             const comboSalesmanEl = document.getElementById('comboSalesman');
             if (comboSalesmanEl) comboSalesmanEl.value = '-';
@@ -3831,7 +4152,11 @@
                 }
 
                 document.getElementById('customerName').value = bill.customerName === 'ไม่ระบุชื่อลูกค้า' ? '' : (bill.customerName || '');
-                document.getElementById('customerAddress').value = bill.customerAddress || '';
+                const loadedAddrEl = document.getElementById('customerAddress');
+                if (loadedAddrEl) {
+                    loadedAddrEl.value = bill.customerAddress || '';
+                    autoResizeTextarea(loadedAddrEl);
+                }
                 document.getElementById('shippingInput').value = bill.shipping || '0.00';
                 document.getElementById('discountInput').value = bill.discount || '0.00';
                 document.getElementById('truckPlate').value = bill.truckPlate || '';
@@ -3969,6 +4294,9 @@
                     inp.setAttribute('value', inp.value || '');
                 }
             });
+            document.querySelectorAll('textarea').forEach(ta => {
+                ta.textContent = ta.value || '';
+            });
         }
 
         function triggerPrintDocument() {
@@ -4000,6 +4328,8 @@
             renderSavedBillsList();
             initSavedCloudSync();
             updateDocType();
+            autoResizeTextarea(document.getElementById('customerAddress'));
+            autoResizeTextarea(document.getElementById('comboCustomerAddress'));
         });
     </script>
 
