@@ -303,10 +303,10 @@
                     </span>
                     <label for="docTypeSelect" class="text-sm text-slate-300 hidden sm:inline">ประเภทเอกสาร:</label>
                     <select id="docTypeSelect" onchange="updateDocType()" class="bg-slate-800 text-white text-sm font-medium rounded-lg px-3 py-2 border border-slate-600 focus:outline-none focus:border-emerald-500 cursor-pointer">
-                        <option value="ใบส่งของ/ใบเสร็จรับเงิน" selected="">ใบส่งของ/ใบเสร็จรับเงิน</option>
+                        <option value="ใบกำกับ" selected="">ใบกำกับ</option>
                         <option value="ใบเสร็จรับเงิน (ขายสด)">ใบเสร็จรับเงิน (ขายสด)</option>
                         <option value="ใบเสนอราคา">ใบเสนอราคา</option>
-                        <option value="ใบเสร็จรับเงิน / ใบกำกับภาษี">ใบเสร็จรับเงิน / ใบกำกับภาษี</option>
+                        <option value="ใบส่งของ">ใบส่งของ</option>
                     </select>
                     <label for="companyProfileSelect" class="text-sm text-slate-300 hidden sm:inline ml-1">บริษัท:</label>
                     <select id="companyProfileSelect" onchange="applyCompanyProfile()" class="bg-slate-800 text-amber-300 text-sm font-medium rounded-lg px-3 py-2 border border-slate-600 focus:outline-none focus:border-amber-400 cursor-pointer">
@@ -793,7 +793,7 @@
                     <!-- กล่องหัวข้อเอกสารด้านขวาบน -->
                     <div class="text-right flex-shrink-0 w-60">
                         <div class="bg-[#0B6E3D] text-white font-heading font-bold text-[15.5px] py-2 px-3 rounded-md text-center shadow-sm">
-                            <span id="docTitleDisplay">ใบส่งของ/ใบเสร็จรับเงิน</span>
+                            <span id="docTitleDisplay">ใบกำกับ</span>
                         </div>
                         <div onclick="openDatePicker()" title="คลิกเพื่อเลือกวันที่" class="mt-2 bg-[#F8FAFC] hover:bg-emerald-50/70 border border-slate-200 hover:border-[#0B6E3D] rounded-md px-3 py-1.5 flex items-center justify-between gap-2 text-[13.5px] cursor-pointer transition">
                             <span class="font-bold text-slate-700 whitespace-nowrap">วันที่ :</span>
@@ -830,177 +830,57 @@
                 </section>
 
                 <!-- 3. ตารางรายการสินค้า -->
-                <section class="mt-3.5">
-                    <table class="invoice-table" id="itemsTable">
-                        <thead>
-                            <tr>
-                                <th style="width: 8%;">ลำดับ</th>
-                                <th style="width: 44%;">รายการ</th>
-                                <th style="width: 14%;"><span id="qtyHeaderText" contenteditable="true" onblur="syncUnitFromHeader()" title="คลิกเพื่อแก้ไขชื่อหน่วยนับได้เอง" class="inline-block px-1 rounded hover:bg-emerald-800/80 focus:bg-emerald-900 focus:outline-none cursor-text">จำนวน (ตัน)</span></th>
-                                <th style="width: 16%;"><span id="priceHeaderText" contenteditable="true" onblur="syncUnitFromPriceHeader()" title="คลิกเพื่อแก้ไขหัวคอลัมน์ราคาได้เอง" class="inline-block px-1 rounded hover:bg-emerald-800/80 focus:bg-emerald-900 focus:outline-none cursor-text">ราคาขาย/ตัน (บาท)</span></th>
-                                <th style="width: 18%;">จำนวนเงิน (บาท)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="itemsBody"><tr>
-                <td class="text-center">
-                    <input type="text" value="1" placeholder="1" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
-                </td>
-                <td class="relative">
-                    <input type="text" value="46-0-0 กระต่าย" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
-                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
-                </td>
-                <td>
-                    <input type="text" value="10" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
-                </td>
-                <td>
-                    <input type="text" value="18,100.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
-                </td>
-                <td class="text-right pr-2 font-semibold text-slate-900 item-amount">181,000.00</td>
-            </tr><tr>
-                <td class="text-center">
-                    <input type="text" value="2" placeholder="2" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
-                </td>
-                <td class="relative">
-                    <input type="text" value="16-8-8 เหลือง พ.2" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
-                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
-                </td>
-                <td>
-                    <input type="text" value="7.5" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
-                </td>
-                <td>
-                    <input type="text" value="17,700.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
-                </td>
-                <td class="text-right pr-2 font-semibold text-slate-900 item-amount">132,750.00</td>
-            </tr><tr>
-                <td class="text-center">
-                    <input type="text" value="3" placeholder="3" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
-                </td>
-                <td class="relative">
-                    <input type="text" value="16-20-0 หัววัว" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
-                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
-                </td>
-                <td>
-                    <input type="text" value="8.5" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
-                </td>
-                <td>
-                    <input type="text" value="19,700.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
-                </td>
-                <td class="text-right pr-2 font-semibold text-slate-900 item-amount">167,450.00</td>
-            </tr><tr>
-                <td class="text-center">
-                    <input type="text" value="4" placeholder="4" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
-                </td>
-                <td class="relative">
-                    <input type="text" value="16-20-0 กระต่าย" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
-                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
-                </td>
-                <td>
-                    <input type="text" value="8" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
-                </td>
-                <td>
-                    <input type="text" value="20,200.00" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
-                </td>
-                <td class="text-right pr-2 font-semibold text-slate-900 item-amount">161,600.00</td>
-            </tr><tr>
-                <td class="text-center">
-                    <input type="text" value="" placeholder="5" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
-                </td>
-                <td class="relative">
-                    <input type="text" value="" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
-                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
-                </td>
-                <td>
-                    <input type="text" value="" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
-                </td>
-                <td>
-                    <input type="text" value="" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
-                </td>
-                <td class="text-right pr-2 font-semibold text-slate-900 item-amount"></td>
-            </tr><tr>
-                <td class="text-center">
-                    <input type="text" value="" placeholder="6" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
-                </td>
-                <td class="relative">
-                    <input type="text" value="" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
-                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
-                </td>
-                <td>
-                    <input type="text" value="" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
-                </td>
-                <td>
-                    <input type="text" value="" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
-                </td>
-                <td class="text-right pr-2 font-semibold text-slate-900 item-amount"></td>
-            </tr><tr>
-                <td class="text-center">
-                    <input type="text" value="" placeholder="7" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
-                </td>
-                <td class="relative">
-                    <input type="text" value="" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
-                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
-                </td>
-                <td>
-                    <input type="text" value="" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
-                </td>
-                <td>
-                    <input type="text" value="" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
-                </td>
-                <td class="text-right pr-2 font-semibold text-slate-900 item-amount"></td>
-            </tr><tr>
-                <td class="text-center">
-                    <input type="text" value="" placeholder="8" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
-                </td>
-                <td class="relative">
-                    <input type="text" value="" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
-                    <div class="product-autocomplete autocomplete-dropdown hidden"></div>
-                </td>
-                <td>
-                    <input type="text" value="" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
-                </td>
-                <td>
-                    <input type="text" value="" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
-                </td>
-                <td class="text-right pr-2 font-semibold text-slate-900 item-amount"></td>
-            </tr></tbody>
-                        <tfoot>
-                            <tr class="bg-[#F0F7F4] font-semibold text-[14px]">
-                                <td colspan="2" class="text-right pr-3 py-2 border border-slate-300 text-[#0B6E3D]">
-                                    <span id="totalQtyLabelText" contenteditable="true" title="คลิกเพื่อแก้ไขข้อความรวมจำนวนได้เอง" class="inline-block px-1 rounded hover:bg-emerald-100 focus:bg-emerald-100 focus:outline-none cursor-text">รวมจำนวน (ตัน)</span>
-                                </td>
-                                <td id="totalTonsDisplay" class="text-center py-2 border border-slate-300 font-bold text-[#0B6E3D]">34</td>
-                                <td class="text-right pr-2 py-2 border border-slate-300 text-slate-700 bg-white">
-                                    รวมราคาสินค้า
-                                </td>
-                                <td id="subtotalDisplay" class="text-right pr-2 py-2 border border-slate-300 font-bold text-slate-900 bg-white">642,800.00</td>
-                            </tr>
-                            <tr id="shippingRow" class="text-[14px]">
-                                <td colspan="2" class="border-0 bg-transparent"></td>
-                                <td colspan="2" class="text-right pr-2 py-1.5 border border-slate-300 font-semibold text-slate-700">
-                                    ค่าขนส่ง
-                                </td>
-                                <td class="text-right pr-1.5 py-1 border border-slate-300">
-                                    <input type="text" id="shippingInput" value="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" class="doc-input text-right font-medium text-slate-800 py-0.5">
-                                </td>
-                            </tr>
-                            <tr id="discountRow" class="text-[14px]">
-                                <td colspan="2" class="border-0 bg-transparent"></td>
-                                <td colspan="2" class="text-right pr-2 py-1.5 border border-slate-300 font-semibold text-slate-700">
-                                    ส่วนลด
-                                </td>
-                                <td class="text-right pr-1.5 py-1 border border-slate-300">
-                                    <input type="text" id="discountInput" value="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" class="doc-input text-right font-medium text-slate-800 py-0.5">
-                                </td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" class="border-0 bg-transparent"></td>
-                                <td colspan="2" class="text-right pr-3 py-2.5 bg-[#0B6E3D] text-white font-heading font-bold text-[15.5px] border border-[#0B6E3D]">
-                                    ยอดสุทธิ
-                                </td>
-                                <td id="netTotalDisplay" class="text-right pr-2.5 py-2.5 bg-[#0B6E3D] text-white font-heading font-bold text-[15.5px] border border-[#0B6E3D]">642,800.00</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </section>
+            <section class="mt-3.5">
+                <table class="invoice-table" id="itemsTable">
+                    <thead>
+                        <tr id="invoiceTableHeadRow">
+                            <th id="thSeq" style="width: 8%;">ลำดับ</th>
+                            <th id="thDesc" style="width: 44%;">รายการ</th>
+                            <th id="thQty" style="width: 14%;"><span id="qtyHeaderText" contenteditable="true" onblur="syncUnitFromHeader()" title="คลิกเพื่อแก้ไขชื่อหน่วยนับได้เอง" class="inline-block px-1 rounded hover:bg-emerald-800/80 focus:bg-emerald-900 focus:outline-none cursor-text">จำนวน (ตัน)</span></th>
+                            <th id="thPrice" style="width: 16%;"><span id="priceHeaderText" contenteditable="true" onblur="syncUnitFromPriceHeader()" title="คลิกเพื่อแก้ไขหัวคอลัมน์ราคาได้เอง" class="inline-block px-1 rounded hover:bg-emerald-800/80 focus:bg-emerald-900 focus:outline-none cursor-text">ราคาขาย/ตัน (บาท)</span></th>
+                            <th id="thAmount" style="width: 18%;">จำนวนเงิน (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody"></tbody>
+                    <tfoot id="invoiceTableFoot">
+                        <tr class="bg-[#F0F7F4] font-semibold text-[14px]">
+                            <td id="footQtyLabelCell" colspan="2" class="text-right pr-3 py-2 border border-slate-300 text-[#0B6E3D]">
+                                <span id="totalQtyLabelText" contenteditable="true" title="คลิกเพื่อแก้ไขข้อความรวมจำนวนได้เอง" class="inline-block px-1 rounded hover:bg-emerald-100 focus:bg-emerald-100 focus:outline-none cursor-text">รวมจำนวน (ตัน)</span>
+                            </td>
+                            <td id="totalTonsDisplay" class="text-center py-2 border border-slate-300 font-bold text-[#0B6E3D]">0</td>
+                            <td id="footSubtotalLabelCell" class="text-right pr-2 py-2 border border-slate-300 text-slate-700 bg-white">
+                                รวมราคาสินค้า
+                            </td>
+                            <td id="subtotalDisplay" class="text-right pr-2 py-2 border border-slate-300 font-bold text-slate-900 bg-white">0.00</td>
+                        </tr>
+                        <tr id="shippingRow" class="text-[14px]">
+                            <td colspan="2" class="border-0 bg-transparent"></td>
+                            <td colspan="2" class="text-right pr-2 py-1.5 border border-slate-300 font-semibold text-slate-700">
+                                ค่าขนส่ง
+                            </td>
+                            <td class="text-right pr-1.5 py-1 border border-slate-300">
+                                <input type="text" id="shippingInput" value="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" class="doc-input text-right font-medium text-slate-800 py-0.5">
+                            </td>
+                        </tr>
+                        <tr id="discountRow" class="text-[14px]">
+                            <td colspan="2" class="border-0 bg-transparent"></td>
+                            <td colspan="2" class="text-right pr-2 py-1.5 border border-slate-300 font-semibold text-slate-700">
+                                ส่วนลด
+                            </td>
+                            <td class="text-right pr-1.5 py-1 border border-slate-300">
+                                <input type="text" id="discountInput" value="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" class="doc-input text-right font-medium text-slate-800 py-0.5">
+                            </td>
+                        </tr>
+                        <tr id="netTotalRow">
+                            <td colspan="2" class="border-0 bg-transparent"></td>
+                            <td colspan="2" class="text-right pr-3 py-2.5 bg-[#0B6E3D] text-white font-heading font-bold text-[15.5px] border border-[#0B6E3D]">
+                                ยอดสุทธิ
+                            </td>
+                            <td id="netTotalDisplay" class="text-right pr-2.5 py-2.5 bg-[#0B6E3D] text-white font-heading font-bold text-[15.5px] border border-[#0B6E3D]">0.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </section>
             </div>
 
             <!-- 4. ส่วนท้ายเอกสาร -->
@@ -1050,7 +930,7 @@
             </footer>
         </div>
 
-        <!-- แบบฟอร์มเฉพาะสำหรับ "ใบส่งของ/ใบเสร็จรับเงิน" ตามรูปตัวอย่าง -->
+        <!-- แบบฟอร์มเฉพาะสำหรับ "ใบกำกับ" -->
         <div class="a4-sheet vip-combo-sheet" id="comboReceiptSheet">
             <!-- ส่วนหัวบริษัท และป้ายชื่อเอกสารด้านขวา -->
             <div class="flex justify-between items-start gap-4">
@@ -1665,37 +1545,63 @@
 
         function isComboReceiptMode() {
             const sel = document.getElementById('docTypeSelect');
-            return sel && sel.value === 'ใบส่งของ/ใบเสร็จรับเงิน';
+            return sel && (sel.value === 'ใบกำกับ' || sel.value === 'ใบส่งของ/ใบเสร็จรับเงิน');
         }
 
-        function syncComboCompanyHeader() {
-            const prof = companyProfiles[activeCompanyKey] || companyProfiles.partner;
-            const leftEl = document.getElementById('comboCompanyLeft');
-            const nameEl = document.getElementById('comboCompanyName');
-            const addrEl = document.getElementById('comboCompanyAddress');
-            const taxEl = document.getElementById('comboCompanyTaxId');
-            const signNameEl = document.getElementById('comboSignCompanyName');
+        function isDeliveryNoteOnlyMode() {
+            const sel = document.getElementById('docTypeSelect');
+            return sel && sel.value === 'ใบส่งของ';
+        }
 
-            if (activeCompanyKey === 'none') {
-                if (leftEl) leftEl.classList.add('invisible');
-                if (signNameEl) signNameEl.textContent = '';
-                return;
-            }
-            if (leftEl) leftEl.classList.remove('invisible');
+        function applyDeliveryNoteLayout() {
+            const deliveryOnly = isDeliveryNoteOnlyMode();
+            const thSeq = document.getElementById('thSeq');
+            const thDesc = document.getElementById('thDesc');
+            const thQty = document.getElementById('thQty');
+            const thPrice = document.getElementById('thPrice');
+            const thAmount = document.getElementById('thAmount');
+            const footQtyLabelCell = document.getElementById('footQtyLabelCell');
+            const footSubtotalLabelCell = document.getElementById('footSubtotalLabelCell');
+            const subtotalDisplay = document.getElementById('subtotalDisplay');
+            const shippingRow = document.getElementById('shippingRow');
+            const discountRow = document.getElementById('discountRow');
+            const netTotalRow = document.getElementById('netTotalRow');
 
-            const displayProf = activeCompanyKey === 'anusorn'
-                ? prof
-                : {
-                    name: prof.name || 'บริษัท วีไอพี การเกษตร จำกัด',
-                    address: prof.address || '125/3 หมู่ที่ 2 ตำบลหลุมดิน อำเภอเมืองราชบุรี จังหวัดราชบุรี 70000',
-                    taxId: prof.taxId || '0705569002026'
-                };
+            if (thSeq) thSeq.style.width = deliveryOnly ? '10%' : '8%';
+            if (thDesc) thDesc.style.width = deliveryOnly ? '66%' : '44%';
+            if (thQty) thQty.style.width = deliveryOnly ? '24%' : '14%';
 
-            if (nameEl) nameEl.textContent = displayProf.name;
-            if (addrEl) addrEl.textContent = displayProf.address;
-            if (taxEl) taxEl.textContent = displayProf.taxId;
-            if (signNameEl) {
-                signNameEl.textContent = activeCompanyKey === 'partner' ? 'บริษัท วีไอพีการเกษตร จำกัด' : displayProf.name;
+            if (thPrice) thPrice.style.display = deliveryOnly ? 'none' : '';
+            if (thAmount) thAmount.style.display = deliveryOnly ? 'none' : '';
+
+            if (footQtyLabelCell) footQtyLabelCell.setAttribute('colspan', deliveryOnly ? '2' : '2');
+            if (footSubtotalLabelCell) footSubtotalLabelCell.style.display = deliveryOnly ? 'none' : '';
+            if (subtotalDisplay) subtotalDisplay.style.display = deliveryOnly ? 'none' : '';
+
+            const showShipping = !deliveryOnly && Boolean(document.getElementById('toggleShipping')?.checked);
+            if (shippingRow) shippingRow.style.display = showShipping ? '' : 'none';
+            if (discountRow) discountRow.style.display = showShipping ? '' : 'none';
+            if (netTotalRow) netTotalRow.style.display = deliveryOnly ? 'none' : '';
+
+            document.querySelectorAll('#itemsBody tr').forEach(row => {
+                const cells = row.children;
+                if (cells.length >= 5) {
+                    cells[3].style.display = deliveryOnly ? 'none' : '';
+                    cells[4].style.display = deliveryOnly ? 'none' : '';
+                }
+            });
+
+            if (deliveryOnly) {
+                const qtyHeaderEl = document.getElementById('qtyHeaderText');
+                const totalLabelEl = document.getElementById('totalQtyLabelText');
+                if (qtyHeaderEl) {
+                    qtyHeaderEl.textContent = currentUnitName ? `จำนวนที่รับ (${currentUnitName})` : 'จำนวนที่รับ';
+                }
+                if (totalLabelEl) {
+                    totalLabelEl.textContent = currentUnitName ? `รวมจำนวนปุ๋ย (${currentUnitName})` : 'รวมจำนวนปุ๋ย';
+                }
+            } else {
+                applyUnitLabels(currentUnitName);
             }
         }
 
@@ -1716,6 +1622,30 @@
             }
             if (addrEl) prof.address = addrEl.textContent.trim();
             if (taxEl) prof.taxId = taxEl.textContent.trim();
+        }
+
+        function syncComboCompanyHeader() {
+            const leftEl = document.getElementById('comboCompanyLeft');
+            const nameEl = document.getElementById('comboCompanyName');
+            const addrEl = document.getElementById('comboCompanyAddress');
+            const taxEl = document.getElementById('comboCompanyTaxId');
+            const signNameEl = document.getElementById('comboSignCompanyName');
+
+            if (activeCompanyKey === 'none') {
+                if (leftEl) leftEl.classList.add('invisible');
+                if (signNameEl) signNameEl.textContent = '';
+                return;
+            }
+
+            if (leftEl) leftEl.classList.remove('invisible');
+            const prof = companyProfiles[activeCompanyKey] || companyProfiles.anusorn;
+
+            if (nameEl) nameEl.textContent = prof.name || '';
+            if (addrEl) addrEl.textContent = prof.address || '';
+            if (taxEl) taxEl.textContent = prof.taxId || '';
+            if (signNameEl) {
+                signNameEl.textContent = activeCompanyKey === 'partner' ? 'บริษัท วีไอพีการเกษตร จำกัด' : (prof.name || '');
+            }
         }
 
         function syncFromComboToMain(targetId, val) {
@@ -1944,7 +1874,9 @@
                 const editingBill = savedBillsHistory.find(b => b.id === editingBillId);
                 if (editingBill && getBillCategoryKey(editingBill.docType) !== getBillCategoryKey(select.value)) {
                     setEditingBillState(null);
-                    assignNextRunningDocNumber(false);
+                    if (!document.getElementById('docNumberInput')?.value.trim()) {
+                        assignNextRunningDocNumber(false);
+                    }
                 }
             }
 
@@ -1956,6 +1888,7 @@
                     syncMainToComboForm();
                 }
             }
+            applyDeliveryNoteLayout();
         }
 
         function getCompanyBadgeText(bill) {
@@ -2781,6 +2714,7 @@
             document.getElementById('transportSection').style.display = showTransport ? '' : 'none';
             document.getElementById('signatureSection').style.display = showSignatures ? '' : 'none';
 
+            applyDeliveryNoteLayout();
             calculateTotals();
         }
 
@@ -2791,22 +2725,23 @@
             const qtyVal = item.qty ? formatQty(item.qty) : '';
             const priceVal = item.price ? formatMoney(item.price) : '';
             const amountVal = (item.qty && item.price) ? formatMoney(item.qty * item.price) : '';
+            const deliveryOnly = isDeliveryNoteOnlyMode();
 
             tr.innerHTML = `
                 <td class="text-center">
                     <input type="text" value="${seqVal}" placeholder="${index}" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
                 </td>
                 <td class="relative">
-                    <input type="text" value="${descVal}" placeholder="เช่น 46-0-0 กระต่าย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <input type="text" value="${descVal}" placeholder="ระบุรายการปุ๋ย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
                     <div class="product-autocomplete autocomplete-dropdown hidden"></div>
                 </td>
                 <td>
                     <input type="text" value="${qtyVal}" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
                 </td>
-                <td>
+                <td style="${deliveryOnly ? 'display:none;' : ''}">
                     <input type="text" value="${priceVal}" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
                 </td>
-                <td class="text-right pr-2 font-semibold text-slate-900 item-amount">
+                <td class="text-right pr-2 font-semibold text-slate-900 item-amount" style="${deliveryOnly ? 'display:none;' : ''}">
                     ${amountVal}
                 </td>
             `;
@@ -2820,9 +2755,21 @@
 
         function getCurrentDocCategoryKey() {
             const docTypeVal = String(document.getElementById('docTypeSelect')?.value || '');
-            if (docTypeVal.includes('ใบส่งของ')) return 'delivery_note';
             if (docTypeVal.includes('ใบเสนอราคา')) return 'quotation';
-            return 'cash_receipt';
+            // ใช้กลุ่มเดียวกันสำหรับ "ใบส่งของ" และ "ใบเสร็จรับเงิน (ขายสด)" เพื่อให้เลขที่เอกสารตรงกัน
+            return 'delivery_and_receipt';
+        }
+
+        function getBillCategoryKey(docTypeStr) {
+            const val = String(docTypeStr || '');
+            if (val.includes('ใบเสนอราคา')) return 'quotation';
+            return 'delivery_and_receipt';
+        }
+
+        function getCategoryThaiLabel(catKey) {
+            if (catKey === 'quotation') return 'ใบเสนอราคา';
+            if (catKey === 'delivery_note') return 'ใบส่งของ';
+            return 'ใบส่งของ/ขายสด';
         }
 
         function getBillCategoryKey(docTypeStr) {
@@ -3107,9 +3054,11 @@
             const yearBE = baseDate.getFullYear() + 543;
             const monthStr = String(baseDate.getMonth() + 1).padStart(2, '0');
             const prefix = `INV-${yearBE}${monthStr}-`;
+            const targetCategory = getCurrentDocCategoryKey();
 
             let maxSeq = 0;
             savedBillsHistory.forEach(bill => {
+                if (getBillCategoryKey(bill.docType) !== targetCategory) return;
                 const numStr = String(bill.docNumber || '').trim();
                 if (numStr.startsWith(prefix)) {
                     const tail = numStr.slice(prefix.length);
@@ -3913,7 +3862,7 @@ function doPost(e) {
                     companyAddress: document.getElementById('comboCompanyAddress')?.textContent.trim() || '',
                     companyTaxId: document.getElementById('comboCompanyTaxId')?.textContent.trim() || '',
                     companyPhone: '',
-                    docType: 'ใบส่งของ/ใบเสร็จรับเงิน',
+                    docType: 'ใบกำกับ',
                     unitName: currentUnitName || 'ตัน',
                     qtyHeaderText: 'จำนวน',
                     priceHeaderText: 'หน่วยละ',
@@ -4115,9 +4064,9 @@ function doPost(e) {
 
                 const docTypeSelect = document.getElementById('docTypeSelect');
                 if (docTypeSelect) {
-                    const normalizedDocType = bill.docType === 'ใบส่งของ / ใบแจ้งหนี้'
-                        ? 'ใบส่งของ/ใบเสร็จรับเงิน'
-                        : (bill.docType || 'ใบส่งของ/ใบเสร็จรับเงิน');
+                    const normalizedDocType = (bill.docType === 'ใบส่งของ / ใบแจ้งหนี้' || bill.docType === 'ใบส่งของ/ใบเสร็จรับเงิน')
+                        ? 'ใบกำกับ'
+                        : (bill.docType || 'ใบกำกับ');
                     docTypeSelect.value = normalizedDocType;
                     updateDocType();
                 }
