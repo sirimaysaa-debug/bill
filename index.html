@@ -278,16 +278,17 @@
         @media screen and (max-width: 820px) {
             .sheet-wrapper {
                 overflow-x: auto;
-                padding: 10px;
+                -webkit-overflow-scrolling: touch;
+                padding: 8px;
             }
             .a4-sheet {
-                margin: 10px auto 30px auto;
+                margin: 8px auto 24px auto;
             }
         }
     </style>
 </head>
 <body>
-    <div class="no-print sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b border-slate-700">
+    <div class="no-print md:sticky md:top-0 z-50 bg-slate-900 text-white shadow-lg border-b border-slate-700">
         <div class="w-full px-4 py-1.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div id="toolbarSelectsGroup" class="flex items-center gap-1.5 flex-wrap text-xs">
@@ -621,8 +622,9 @@
                     <thead class="bg-slate-100 text-slate-700 sticky top-0">
                         <tr>
                             <th class="px-3 py-2 font-semibold">รายการสินค้า</th>
-                            <th class="px-3 py-2 font-semibold w-40 text-right">ราคา/ตัน (บาท)</th>
+                            <th class="px-3 py-2 font-semibold w-36 text-right">ราคา/ตัน (บาท)</th>
                             <th class="px-3 py-2 font-semibold w-24 text-center">สถานะ</th>
+                            <th class="px-3 py-2 font-semibold w-28 text-center">จัดการ</th>
                         </tr>
                     </thead>
                     <tbody id="priceBookTableBody" class="divide-y divide-slate-200"></tbody>
@@ -1338,20 +1340,22 @@
             }
         };
 
-        let customPriceBook = { products: [], prices: {} };
+        let customPriceBook = { products: [], prices: {}, hiddenProducts: [] };
+        let editingPriceBookProduct = null;
         let currentDevicePrefix = '';
 
         function loadCustomPriceBook() {
             try {
                 const raw = window.localStorage.getItem(CUSTOM_PRICE_BOOK_STORAGE_KEY);
-                if (!raw) return { products: [], prices: {} };
+                if (!raw) return { products: [], prices: {}, hiddenProducts: [] };
                 const parsed = JSON.parse(raw);
                 return {
                     products: Array.isArray(parsed.products) ? parsed.products : [],
-                    prices: (parsed.prices && typeof parsed.prices === 'object') ? parsed.prices : {}
+                    prices: (parsed.prices && typeof parsed.prices === 'object') ? parsed.prices : {},
+                    hiddenProducts: Array.isArray(parsed.hiddenProducts) ? parsed.hiddenProducts : []
                 };
             } catch (e) {
-                return { products: [], prices: {} };
+                return { products: [], prices: {}, hiddenProducts: [] };
             }
         }
 
@@ -2687,7 +2691,8 @@
                     if (data.priceBook && typeof data.priceBook === 'object') {
                         customPriceBook = {
                             products: Array.isArray(data.priceBook.products) ? data.priceBook.products : [],
-                            prices: (data.priceBook.prices && typeof data.priceBook.prices === 'object') ? data.priceBook.prices : {}
+                            prices: (data.priceBook.prices && typeof data.priceBook.prices === 'object') ? data.priceBook.prices : {},
+                            hiddenProducts: Array.isArray(data.priceBook.hiddenProducts) ? data.priceBook.hiddenProducts : []
                         };
                         try {
                             window.localStorage.setItem(CUSTOM_PRICE_BOOK_STORAGE_KEY, JSON.stringify(customPriceBook));
@@ -2749,14 +2754,20 @@
         }
 
         let isToolbarCollapsed = false;
-        function toggleToolbarCollapse() {
-            isToolbarCollapsed = !isToolbarCollapsed;
+        function toggleToolbarCollapse(forceState) {
+            isToolbarCollapsed = typeof forceState === 'boolean' ? forceState : !isToolbarCollapsed;
             const extras = document.getElementById('toolbarCollapsibleExtras');
             const secBtns = document.getElementById('toolbarSecondaryBtns');
+            const selectsGrp = document.getElementById('toolbarSelectsGroup');
             const btn = document.getElementById('toggleToolbarCollapseBtn');
             if (extras) extras.classList.toggle('hidden', isToolbarCollapsed);
             if (secBtns) secBtns.classList.toggle('hidden', isToolbarCollapsed);
-            if (btn) btn.textContent = isToolbarCollapsed ? '▼ แสดงแถบเต็ม' : '▲ ย่อแถบ';
+            if (selectsGrp && window.innerWidth < 768) {
+                selectsGrp.classList.toggle('hidden', isToolbarCollapsed);
+            } else if (selectsGrp) {
+                selectsGrp.classList.remove('hidden');
+            }
+            if (btn) btn.textContent = isToolbarCollapsed ? '▼ แสดงเมนู' : '▲ ย่อแถบ';
         }
 
         function setCustomer(name, address) {
@@ -2964,11 +2975,13 @@
         }
 
         function getAllCatalogProductNames() {
+            const hiddenSet = new Set((customPriceBook.hiddenProducts || []).map(p => normalizeKeyText(p)));
             const seen = new Map();
-            [...DEFAULT_PRODUCT_CATALOG, ...(customPriceBook.products || [])].forEach(name => {
+            [...(customPriceBook.products || []), ...DEFAULT_PRODUCT_CATALOG].forEach(name => {
                 const clean = String(name || '').trim();
                 if (!clean) return;
                 const key = normalizeKeyText(clean);
+                if (hiddenSet.has(key)) return;
                 if (!seen.has(key)) seen.set(key, clean);
             });
             savedBillsHistory.forEach(bill => {
@@ -2976,6 +2989,7 @@
                     const clean = String(it.desc || '').trim();
                     if (!clean) return;
                     const key = normalizeKeyText(clean);
+                    if (hiddenSet.has(key)) return;
                     if (!seen.has(key)) seen.set(key, clean);
                 });
             });
@@ -3073,6 +3087,104 @@
             modal.classList.remove('flex');
         }
 
+        function startRenamePriceBookProduct(prodName) {
+            editingPriceBookProduct = prodName;
+            renderPriceBookTable();
+            setTimeout(() => {
+                const inp = document.getElementById('renamePriceBookInput');
+                if (inp) {
+                    inp.focus();
+                    inp.select();
+                }
+            }, 30);
+        }
+
+        function cancelRenamePriceBookProduct() {
+            editingPriceBookProduct = null;
+            renderPriceBookTable();
+        }
+
+        function saveRenamePriceBookProduct(oldName) {
+            const inp = document.getElementById('renamePriceBookInput');
+            if (!inp) return;
+            const newName = inp.value.trim();
+            if (!newName) {
+                inp.focus();
+                showStatusNotice('กรุณากรอกชื่อสินค้า', 'ชื่อสินค้าต้องไม่ว่างเปล่านะคะ');
+                return;
+            }
+            if (normalizeKeyText(oldName) === normalizeKeyText(newName) && oldName === newName) {
+                editingPriceBookProduct = null;
+                renderPriceBookTable();
+                return;
+            }
+
+            const oldNorm = normalizeKeyText(oldName);
+            const newNorm = normalizeKeyText(newName);
+
+            // Move any custom prices from oldName -> newName across all buckets
+            if (customPriceBook.prices) {
+                Object.keys(customPriceBook.prices).forEach(bucketKey => {
+                    const mapObj = customPriceBook.prices[bucketKey];
+                    if (!mapObj) return;
+                    let movedVal = null;
+                    Object.keys(mapObj).forEach(k => {
+                        if (normalizeKeyText(k) === oldNorm) {
+                            movedVal = mapObj[k];
+                            delete mapObj[k];
+                        }
+                    });
+                    if (movedVal !== null && !(newName in mapObj)) {
+                        mapObj[newName] = movedVal;
+                    }
+                });
+            }
+
+            // Update custom products list and hide oldName so history/defaults don't bring it back
+            if (!Array.isArray(customPriceBook.products)) customPriceBook.products = [];
+            if (Array.isArray(customPriceBook.hiddenProducts)) {
+                customPriceBook.hiddenProducts = customPriceBook.hiddenProducts.filter(p => p !== normalizeKeyText(prodName));
+            }
+            customPriceBook.products = customPriceBook.products.filter(p => normalizeKeyText(p) !== oldNorm);
+            if (!customPriceBook.products.some(p => normalizeKeyText(p) === newNorm)) {
+                customPriceBook.products.unshift(newName);
+            }
+            if (!Array.isArray(customPriceBook.hiddenProducts)) customPriceBook.hiddenProducts = [];
+            if (oldNorm !== newNorm && !customPriceBook.hiddenProducts.includes(oldNorm)) {
+                customPriceBook.hiddenProducts.push(oldNorm);
+            }
+            customPriceBook.hiddenProducts = customPriceBook.hiddenProducts.filter(p => p !== newNorm);
+
+            editingPriceBookProduct = null;
+            persistCustomPriceBook();
+            renderPriceBookTable();
+            showStatusNotice('แก้ไขชื่อสินค้าแล้ว', `เปลี่ยน "${oldName}" เป็น "${newName}" เรียบร้อยค่ะ`);
+        }
+
+        function deletePriceBookProduct(prodName) {
+            const norm = normalizeKeyText(prodName);
+            if (Array.isArray(customPriceBook.products)) {
+                customPriceBook.products = customPriceBook.products.filter(p => normalizeKeyText(p) !== norm);
+            }
+            if (customPriceBook.prices) {
+                Object.keys(customPriceBook.prices).forEach(bucketKey => {
+                    const mapObj = customPriceBook.prices[bucketKey];
+                    if (!mapObj) return;
+                    Object.keys(mapObj).forEach(k => {
+                        if (normalizeKeyText(k) === norm) delete mapObj[k];
+                    });
+                });
+            }
+            if (!Array.isArray(customPriceBook.hiddenProducts)) customPriceBook.hiddenProducts = [];
+            if (!customPriceBook.hiddenProducts.includes(norm)) {
+                customPriceBook.hiddenProducts.push(norm);
+            }
+            if (editingPriceBookProduct === prodName) editingPriceBookProduct = null;
+            persistCustomPriceBook();
+            renderPriceBookTable();
+            showStatusNotice('ลบสินค้าออกแล้ว', `ลบ "${prodName}" ออกจากรายการแนะนำและฐานข้อมูลราคาแล้วค่ะ`);
+        }
+
         function renderPriceBookTable() {
             const sel = document.getElementById('priceBookCustomerSelect');
             const catSel = document.getElementById('priceBookCategorySelect');
@@ -3102,15 +3214,35 @@
                         ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">${catKey === 'tax_invoice' ? 'หน้าตั๋วตั้งต้น' : 'ราคาส่งตั้งต้น'}</span>`
                         : '<span class="text-slate-400 text-[10px]">ยังไม่ตั้งราคา</span>');
 
+                const isEditingName = editingPriceBookProduct === prodName;
+                const nameCellHtml = isEditingName
+                    ? `<div class="flex items-center gap-1">
+                            <input type="text" id="renamePriceBookInput" value="${escapeHtmlAttr(prodName)}"
+                                onkeydown="if(event.key==='Enter'){saveRenamePriceBookProduct('${escapeHtmlAttr(prodName)}');}else if(event.key==='Escape'){cancelRenamePriceBookProduct();}"
+                                class="flex-1 text-xs font-medium text-slate-900 border border-[#0B6E3D] rounded px-2 py-1 focus:outline-none">
+                            <button type="button" onclick="saveRenamePriceBookProduct('${escapeHtmlAttr(prodName)}')" class="bg-[#0B6E3D] hover:bg-[#08522D] text-white text-[10px] font-semibold px-2 py-1 rounded cursor-pointer">บันทึก</button>
+                            <button type="button" onclick="cancelRenamePriceBookProduct()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-medium px-2 py-1 rounded cursor-pointer">ยกเลิก</button>
+                       </div>`
+                    : escapeHtmlAttr(prodName);
+
+                const actionCellHtml = isEditingName
+                    ? '<span class="text-[10px] text-slate-400">กำลังแก้ไข...</span>'
+                    : `<div class="inline-flex items-center gap-1.5">
+                            <button type="button" onclick="startRenamePriceBookProduct('${escapeHtmlAttr(prodName)}')" class="text-[11px] font-medium text-sky-700 hover:text-sky-900 hover:underline cursor-pointer">แก้ไข</button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" onclick="deletePriceBookProduct('${escapeHtmlAttr(prodName)}')" class="text-[11px] font-medium text-rose-600 hover:text-rose-800 hover:underline cursor-pointer">ลบ</button>
+                       </div>`;
+
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="px-3 py-2 font-medium text-slate-800">${escapeHtmlAttr(prodName)}</td>
+                        <td class="px-3 py-2 font-medium text-slate-800">${nameCellHtml}</td>
                         <td class="px-3 py-1.5 text-right">
                             <input type="number" value="${displayVal}" placeholder="0"
                                 onchange="updatePriceBookEntry('${escapeHtmlAttr(custKey)}', '${escapeHtmlAttr(catKey)}', '${escapeHtmlAttr(prodName)}', this.value)"
-                                class="w-32 text-right font-mono font-semibold text-slate-900 border border-slate-300 rounded px-2 py-1 focus:outline-none focus:border-[#0B6E3D]">
+                                class="w-28 text-right font-mono font-semibold text-slate-900 border border-slate-300 rounded px-2 py-1 focus:outline-none focus:border-[#0B6E3D]">
                         </td>
                         <td class="px-3 py-2 text-center">${badge}</td>
+                        <td class="px-3 py-2 text-center whitespace-nowrap">${actionCellHtml}</td>
                     </tr>
                 `;
             }).join('');
@@ -5227,6 +5359,9 @@ function doPost(e) {
             updateDocType();
             autoResizeTextarea(document.getElementById('customerAddress'));
             autoResizeTextarea(document.getElementById('comboCustomerAddress'));
+            if (window.innerWidth < 768) {
+                toggleToolbarCollapse(true);
+            }
         });
     </script>
 </body>
