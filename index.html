@@ -366,15 +366,23 @@
             </div>
 
             <div id="toolbarCollapsibleExtras" class="mt-1.5 pt-1.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <div class="flex items-center gap-1 flex-wrap" id="quickCustomersBar">
+                <div class="flex items-center gap-1.5 flex-wrap" id="quickCustomersBar">
                     <span class="text-slate-400 mr-0.5">ลูกค้าด่วน:</span>
-                    <button type="button" onclick="setCustomer('คุณเจน', '')" class="bg-slate-800 hover:bg-emerald-800 text-slate-200 px-2 py-0.5 rounded border border-slate-700 transition cursor-pointer">คุณเจน</button>
-                    <button type="button" onclick="setCustomer('คุณเล็ก (ฝั่งลาว)', '')" class="bg-slate-800 hover:bg-emerald-800 text-slate-200 px-2 py-0.5 rounded border border-slate-700 transition cursor-pointer">คุณเล็ก (ฝั่งลาว)</button>
-                    <button type="button" onclick="setCustomer('คุณแอม', '')" class="bg-slate-800 hover:bg-emerald-800 text-slate-200 px-2 py-0.5 rounded border border-slate-700 transition cursor-pointer">คุณแอม</button>
-                    <button type="button" onclick="setCustomer('ลูกค้าทั่วไป', '')" class="bg-slate-800 hover:bg-emerald-800 text-slate-200 px-2 py-0.5 rounded border border-slate-700 transition cursor-pointer">ลูกค้าทั่วไป</button>
-                    <span id="customQuickCustomersContainer" class="inline-flex items-center gap-1 flex-wrap"></span>
-                    <button type="button" onclick="openAddQuickCustomerModal()" class="bg-emerald-900/70 hover:bg-emerald-700 text-emerald-300 hover:text-white px-2 py-0.5 rounded border border-emerald-700/60 transition cursor-pointer font-medium">
-                        + เพิ่มลูกค้าด่วน
+                    <div class="relative">
+                        <button type="button" id="quickCustomerDropdownBtn" onclick="toggleQuickCustomerDropdown()" class="bg-slate-800 hover:bg-emerald-800 text-slate-100 px-2.5 py-0.5 rounded border border-slate-600 transition cursor-pointer font-medium flex items-center gap-1.5">
+                            <span id="quickCustomerDropdownLabel">เลือกลูกค้าด่วน</span>
+                            <span class="text-[10px] text-slate-400">&#9662;</span>
+                        </button>
+                        <div id="quickCustomerDropdown" class="hidden absolute left-0 top-full mt-1 w-72 bg-white border border-slate-300 rounded-lg shadow-xl z-40 overflow-hidden text-left">
+                            <div class="p-2 border-b border-slate-200 bg-slate-50 relative">
+                                <input type="text" id="quickCustomerDropdownSearch" oninput="renderQuickCustomerDropdownList()" placeholder="พิมพ์ค้นหาชื่อหรือที่อยู่ลูกค้า..." autocomplete="off" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1 pr-6 text-slate-800 text-xs focus:outline-none focus:border-emerald-600">
+                                <button type="button" id="clearQuickCustomerSearchBtn" onclick="clearQuickCustomerDropdownSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs px-1 cursor-pointer">&times;</button>
+                            </div>
+                            <div id="quickCustomerDropdownList" class="max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openAddQuickCustomerModal()" class="bg-emerald-900/70 hover:bg-emerald-700 text-emerald-300 hover:text-white px-2.5 py-0.5 rounded border border-emerald-700/60 transition cursor-pointer font-medium">
+                        + เพิ่ม / จัดการลูกค้าด่วน
                     </button>
                 </div>
 
@@ -812,23 +820,38 @@
     </div>
 
     <div id="addQuickCustomerModal" class="no-print fixed inset-0 bg-black/60 z-50 items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-2xl">
-            <h3 class="font-heading text-lg font-bold text-slate-900 mb-1">เพิ่มลูกค้าด่วน</h3>
-            <p class="text-xs text-slate-500 mb-4">ระบบจะบันทึกรายชื่อลูกค้าด่วนไว้ถาวร และซิงค์ขึ้นมือถือให้อัตโนมัติหากเชื่อมต่อไว้ค่ะ</p>
-            <div class="space-y-3">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200 mb-3">
+                <div>
+                    <h3 id="quickCustomerModalTitle" class="font-heading text-lg font-bold text-slate-900">เพิ่ม / จัดการลูกค้าด่วน</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">บันทึก แก้ไข หรือลบปุ่มลูกค้าด่วนได้ที่นี่ (ซิงค์ข้ามเครื่องอัตโนมัติค่ะ)</p>
+                </div>
+                <button type="button" onclick="closeAddQuickCustomerModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-2 cursor-pointer">&times;</button>
+            </div>
+            <input type="hidden" id="editQuickCustomerId" value="">
+            <div class="space-y-3 bg-slate-50 border border-slate-200 rounded-lg p-3.5">
                 <div>
                     <label for="newQuickCustomerName" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อลูกค้า *</label>
-                    <input type="text" id="newQuickCustomerName" placeholder="เช่น คุณสมชาย" onkeydown="handleQuickCustomerKeydown(event)" class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#0B6E3D]">
+                    <input type="text" id="newQuickCustomerName" placeholder="เช่น คุณสมชาย" onkeydown="handleQuickCustomerKeydown(event)" class="w-full text-sm text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0B6E3D]">
                 </div>
                 <div>
                     <label for="newQuickCustomerAddress" class="block text-xs font-semibold text-slate-700 mb-1">ที่อยู่ลูกค้า (ถ้ามี)</label>
-                    <input type="text" id="newQuickCustomerAddress" placeholder="ระบุที่อยู่ลูกค้า..." onkeydown="handleQuickCustomerKeydown(event)" class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#0B6E3D]">
+                    <input type="text" id="newQuickCustomerAddress" placeholder="ระบุที่อยู่ลูกค้า..." onkeydown="handleQuickCustomerKeydown(event)" class="w-full text-sm text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0B6E3D]">
                 </div>
                 <p id="quickCustomerError" class="text-xs text-rose-600 hidden">กรุณาระบุชื่อลูกค้าก่อนค่ะ</p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" id="cancelEditQuickCustomerBtn" onclick="resetQuickCustomerForm()" class="hidden px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition cursor-pointer">ยกเลิกแก้ไข</button>
+                    <button type="button" id="saveQuickCustomerBtn" onclick="saveQuickCustomer()" class="px-4 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg transition cursor-pointer">บันทึกปุ่ม</button>
+                </div>
             </div>
-            <div class="flex justify-end gap-2 mt-5">
-                <button type="button" onclick="closeAddQuickCustomerModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">ยกเลิก</button>
-                <button type="button" onclick="saveQuickCustomer()" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg transition cursor-pointer">บันทึกปุ่ม</button>
+
+            <div class="mt-4">
+                <div class="text-xs font-semibold text-slate-600 mb-2">รายชื่อลูกค้าด่วนที่บันทึกไว้ (<span id="quickCustomersManageCount">0</span> รายชื่อ)</div>
+                <div id="quickCustomersManageList" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="flex justify-end mt-4 pt-3 border-t border-slate-200">
+                <button type="button" onclick="closeAddQuickCustomerModal()" class="px-4 py-1.5 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition cursor-pointer">ปิดหน้าต่าง</button>
             </div>
         </div>
     </div>
@@ -954,6 +977,18 @@
                         <li>กด <strong>Deploy → New deployment</strong> เลือกประเภท <strong>Web app</strong> ตั้ง <strong>Execute as: Me</strong> และ <strong>Who has access: Anyone</strong> แล้วกด Deploy</li>
                         <li>นำ <strong>Web app URL</strong> ที่ได้มาวางในช่องด้านล่าง แล้วกด <strong>ส่งข้อมูลขึ้น Google Sheets</strong> ได้เลยค่ะ</li>
                     </ol>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-slate-700">ขอบเขตบิลที่จะส่งออก:</span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="gsExportScope" id="gsScopeAll" value="all" checked class="text-sky-600 focus:ring-0 cursor-pointer">
+                        <span>บิลที่บันทึกทั้งหมด (<span id="gsScopeAllCount">0</span> บิล)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="gsExportScope" id="gsScopeFiltered" value="filtered" class="text-sky-600 focus:ring-0 cursor-pointer">
+                        <span>เฉพาะที่กรองไว้ (<span id="gsScopeFilteredCount">0</span> บิล)</span>
+                    </label>
                 </div>
 
                 <div>
@@ -2643,15 +2678,60 @@
             showStatusNotice('พร้อมบันทึกแยกเป็นบิลใหม่', 'เมื่อคุณแก้ไขและกด "พิมพ์ / บันทึก PDF" ระบบจะบันทึกเพิ่มเป็นบิลใบใหม่ให้ค่ะ');
         }
 
+        const DEFAULT_QUICK_CUSTOMERS = [
+            { id: 'qc_def_jen', name: 'คุณเจน', address: '' },
+            { id: 'qc_def_lek', name: 'คุณเล็ก (ฝั่งลาว)', address: '' },
+            { id: 'qc_def_amm', name: 'คุณแอม', address: '' },
+            { id: 'qc_def_general', name: 'ลูกค้าทั่วไป', address: '' }
+        ];
+        const DELETED_DEFAULT_QC_KEY = 'anusorn_deleted_default_qc_v1';
+
+        function getDeletedDefaultQuickCustomerIds() {
+            try {
+                const raw = window.localStorage.getItem(DELETED_DEFAULT_QC_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function markDefaultQuickCustomerDeleted(id) {
+            if (!DEFAULT_QUICK_CUSTOMERS.some(d => d.id === id)) return;
+            const set = getDeletedDefaultQuickCustomerIds();
+            set.add(id);
+            try {
+                window.localStorage.setItem(DELETED_DEFAULT_QC_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+        }
+
+        function ensureUnifiedQuickCustomers(list) {
+            const arr = Array.isArray(list) ? list.filter(item => item && typeof item.name === 'string' && item.name.trim() !== '') : [];
+            const deletedIds = getDeletedDefaultQuickCustomerIds();
+            const seenIds = new Set(arr.map(i => i.id).filter(Boolean));
+            const seenNames = new Set(arr.map(i => normalizeKeyText(i.name)));
+            const toPrepend = [];
+            DEFAULT_QUICK_CUSTOMERS.forEach(def => {
+                if (!deletedIds.has(def.id) && !seenIds.has(def.id) && !seenNames.has(normalizeKeyText(def.name))) {
+                    toPrepend.push({ ...def });
+                    seenIds.add(def.id);
+                    seenNames.add(normalizeKeyText(def.name));
+                }
+            });
+            const merged = [...toPrepend, ...arr];
+            try {
+                window.localStorage.setItem(QUICK_CUSTOMERS_STORAGE_KEY, JSON.stringify(merged));
+            } catch (e) {}
+            return merged;
+        }
+
         function loadSavedQuickCustomers() {
             try {
                 const raw = window.localStorage.getItem(QUICK_CUSTOMERS_STORAGE_KEY);
-                if (!raw) return [];
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) return [];
-                return parsed.filter(item => item && typeof item.name === 'string' && item.name.trim() !== '');
+                const parsed = raw ? JSON.parse(raw) : [];
+                return ensureUnifiedQuickCustomers(parsed);
             } catch (err) {
-                return [];
+                return ensureUnifiedQuickCustomers([]);
             }
         }
 
@@ -2893,7 +2973,7 @@
                         renderSavedBillsList();
                     }
                     if (Array.isArray(data.quickCustomers)) {
-                        customQuickCustomers = data.quickCustomers;
+                        customQuickCustomers = ensureUnifiedQuickCustomers(data.quickCustomers);
                         try {
                             window.localStorage.setItem(QUICK_CUSTOMERS_STORAGE_KEY, JSON.stringify(customQuickCustomers));
                         } catch (e) {}
@@ -3023,19 +3103,70 @@
             applyAutoCompanyHeaderRule();
         }
 
-        function openAddQuickCustomerModal() {
-            const modal = document.getElementById('addQuickCustomerModal');
+        function resetQuickCustomerForm() {
+            const editIdEl = document.getElementById('editQuickCustomerId');
             const nameInput = document.getElementById('newQuickCustomerName');
             const addrInput = document.getElementById('newQuickCustomerAddress');
             const errEl = document.getElementById('quickCustomerError');
-            if (!modal) return;
-
+            const cancelBtn = document.getElementById('cancelEditQuickCustomerBtn');
+            const saveBtn = document.getElementById('saveQuickCustomerBtn');
+            if (editIdEl) editIdEl.value = '';
             if (nameInput) nameInput.value = '';
             if (addrInput) addrInput.value = '';
             if (errEl) errEl.classList.add('hidden');
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+            if (saveBtn) saveBtn.textContent = 'บันทึกปุ่ม';
+        }
 
+        function renderQuickCustomersManageList() {
+            const listEl = document.getElementById('quickCustomersManageList');
+            const countEl = document.getElementById('quickCustomersManageCount');
+            if (countEl) countEl.textContent = String(customQuickCustomers.length);
+            if (!listEl) return;
+            if (customQuickCustomers.length === 0) {
+                listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-4 border border-dashed border-slate-200 rounded-lg">ยังไม่มีปุ่มลูกค้าด่วนที่เพิ่มเองค่ะ</div>';
+                return;
+            }
+            listEl.innerHTML = customQuickCustomers.map(item => `
+                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs">
+                    <div class="min-w-0">
+                        <div class="font-semibold text-slate-800 truncate">${escapeHtmlAttr(item.name)}</div>
+                        ${item.address ? `<div class="text-[11px] text-slate-500 truncate">${escapeHtmlAttr(item.address)}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="startEditQuickCustomer('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded font-medium cursor-pointer">แก้ไข</button>
+                        <button type="button" onclick="removeQuickCustomer('${item.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 px-2 py-1 rounded font-medium cursor-pointer">ลบ</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startEditQuickCustomer(id) {
+            const found = customQuickCustomers.find(item => item.id === id);
+            if (!found) return;
+            const editIdEl = document.getElementById('editQuickCustomerId');
+            const nameInput = document.getElementById('newQuickCustomerName');
+            const addrInput = document.getElementById('newQuickCustomerAddress');
+            const cancelBtn = document.getElementById('cancelEditQuickCustomerBtn');
+            const saveBtn = document.getElementById('saveQuickCustomerBtn');
+            if (editIdEl) editIdEl.value = found.id;
+            if (nameInput) {
+                nameInput.value = found.name || '';
+                nameInput.focus();
+            }
+            if (addrInput) addrInput.value = found.address || '';
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+            if (saveBtn) saveBtn.textContent = 'อัปเดตข้อมูล';
+        }
+
+        function openAddQuickCustomerModal() {
+            const modal = document.getElementById('addQuickCustomerModal');
+            if (!modal) return;
+            resetQuickCustomerForm();
+            renderQuickCustomersManageList();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            const nameInput = document.getElementById('newQuickCustomerName');
             if (nameInput) {
                 setTimeout(() => nameInput.focus(), 50);
             }
@@ -3044,6 +3175,7 @@
         function closeAddQuickCustomerModal() {
             const modal = document.getElementById('addQuickCustomerModal');
             if (!modal) return;
+            resetQuickCustomerForm();
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
@@ -3059,6 +3191,7 @@
         }
 
         function saveQuickCustomer() {
+            const editId = (document.getElementById('editQuickCustomerId')?.value || '').trim();
             const nameInput = document.getElementById('newQuickCustomerName');
             const addrInput = document.getElementById('newQuickCustomerAddress');
             const errEl = document.getElementById('quickCustomerError');
@@ -3073,6 +3206,20 @@
                 return;
             }
 
+            if (editId) {
+                const target = customQuickCustomers.find(item => item.id === editId);
+                if (target) {
+                    target.name = name;
+                    target.address = address;
+                }
+                persistQuickCustomers();
+                renderCustomQuickCustomers();
+                renderQuickCustomersManageList();
+                resetQuickCustomerForm();
+                showStatusNotice('แก้ไขลูกค้าด่วนแล้ว', `อัปเดต "${name}" เรียบร้อยค่ะ`);
+                return;
+            }
+
             const newItem = {
                 id: 'qc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 name,
@@ -3081,32 +3228,101 @@
             customQuickCustomers.push(newItem);
             persistQuickCustomers();
             renderCustomQuickCustomers();
+            renderQuickCustomersManageList();
             setCustomer(name, address);
-            closeAddQuickCustomerModal();
+            resetQuickCustomerForm();
             showStatusNotice('บันทึกลูกค้าด่วนแล้ว', `บันทึกปุ่ม "${name}" เรียบร้อยค่ะ`);
         }
 
         function removeQuickCustomer(id) {
+            markDefaultQuickCustomerDeleted(id);
             customQuickCustomers = customQuickCustomers.filter(item => item.id !== id);
+            if (document.getElementById('editQuickCustomerId')?.value === id) {
+                resetQuickCustomerForm();
+            }
             persistQuickCustomers();
             renderCustomQuickCustomers();
+            renderQuickCustomersManageList();
         }
 
         function renderCustomQuickCustomers() {
-            const container = document.getElementById('customQuickCustomersContainer');
-            if (!container) return;
+            renderQuickCustomerDropdownList();
+            renderQuickCustomersManageList();
+        }
 
-            container.innerHTML = customQuickCustomers.map(item => `
-                <span class="inline-flex items-center bg-emerald-950/80 hover:bg-emerald-800 text-emerald-200 rounded border border-emerald-700/60 overflow-hidden transition">
-                    <button type="button" onclick="setCustomerById('${item.id}')" title="${escapeHtmlAttr(item.address ? item.name + ' - ' + item.address : item.name)}" class="px-2 py-0.5 text-left cursor-pointer">
-                        ${escapeHtmlAttr(item.name)}
-                    </button>
-                    <button type="button" onclick="removeQuickCustomer('${item.id}')" title="ลบปุ่มลูกค้าด่วนนี้" class="px-1 py-0.5 text-emerald-300/80 hover:text-white hover:bg-rose-600/80 transition cursor-pointer">
-                        ×
-                    </button>
-                </span>
+        function renderQuickCustomerDropdownList() {
+            const listEl = document.getElementById('quickCustomerDropdownList');
+            const searchEl = document.getElementById('quickCustomerDropdownSearch');
+            const clearBtn = document.getElementById('clearQuickCustomerSearchBtn');
+            if (!listEl) return;
+
+            const q = normalizeKeyText(searchEl?.value || '');
+            if (clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+
+            const matches = customQuickCustomers.filter(item => {
+                if (!q) return true;
+                return normalizeKeyText(`${item.name || ''} ${item.address || ''}`).includes(q);
+            });
+
+            if (customQuickCustomers.length === 0) {
+                listEl.innerHTML = '<div class="px-3 py-3 text-xs text-slate-400 text-center">ยังไม่มีรายชื่อลูกค้าด่วน กดปุ่ม "+ เพิ่ม / จัดการลูกค้าด่วน" เพื่อเพิ่มได้เลยค่ะ</div>';
+                return;
+            }
+            if (matches.length === 0) {
+                listEl.innerHTML = '<div class="px-3 py-3 text-xs text-slate-400 text-center">ไม่พบลูกค้าที่ตรงกับคำค้น</div>';
+                return;
+            }
+            listEl.innerHTML = matches.map(item => `
+                <button type="button" onmousedown="event.preventDefault(); selectQuickCustomerFromDropdown('${item.id}')" class="w-full text-left px-3 py-2 hover:bg-emerald-50 transition cursor-pointer block">
+                    <div class="font-semibold text-xs text-slate-800">${escapeHtmlAttr(item.name)}</div>
+                    ${item.address ? `<div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtmlAttr(item.address)}</div>` : ''}
+                </button>
             `).join('');
         }
+
+        function toggleQuickCustomerDropdown() {
+            const dd = document.getElementById('quickCustomerDropdown');
+            const searchEl = document.getElementById('quickCustomerDropdownSearch');
+            if (!dd) return;
+            const willShow = dd.classList.contains('hidden');
+            if (willShow) {
+                renderQuickCustomerDropdownList();
+                dd.classList.remove('hidden');
+                if (searchEl) setTimeout(() => searchEl.focus(), 20);
+            } else {
+                dd.classList.add('hidden');
+            }
+        }
+
+        function selectQuickCustomerFromDropdown(id) {
+            setCustomerById(id);
+            const found = customQuickCustomers.find(item => item.id === id);
+            const labelEl = document.getElementById('quickCustomerDropdownLabel');
+            if (labelEl && found) labelEl.textContent = found.name;
+            const dd = document.getElementById('quickCustomerDropdown');
+            const searchEl = document.getElementById('quickCustomerDropdownSearch');
+            const clearBtn = document.getElementById('clearQuickCustomerSearchBtn');
+            if (dd) dd.classList.add('hidden');
+            if (searchEl) searchEl.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+
+        function clearQuickCustomerDropdownSearch() {
+            const searchEl = document.getElementById('quickCustomerDropdownSearch');
+            if (searchEl) {
+                searchEl.value = '';
+                searchEl.focus();
+            }
+            renderQuickCustomerDropdownList();
+        }
+
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('quickCustomerDropdown');
+            const wrap = dd ? dd.parentElement : null;
+            if (dd && wrap && !wrap.contains(e.target)) {
+                dd.classList.add('hidden');
+            }
+        });
 
         function setCustomerById(id) {
             const found = customQuickCustomers.find(item => item.id === id);
@@ -3987,7 +4203,8 @@
         }
 
         function exportFilteredBillsToExcelCSV() {
-            const billsToExport = Array.isArray(window.__lastFilteredBills) && window.__lastFilteredBills.length > 0
+            const useFilteredOnly = Boolean(document.getElementById('gsScopeFiltered')?.checked);
+            const billsToExport = (useFilteredOnly && Array.isArray(window.__lastFilteredBills) && window.__lastFilteredBills.length > 0)
                 ? window.__lastFilteredBills
                 : savedBillsHistory;
 
@@ -4081,15 +4298,6 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    var groupedByCustomer = {};
-    bills.forEach(function(bill) {
-      var rawCustomer = String(bill.customerName || 'ไม่ระบุชื่อลูกค้า').trim() || 'ไม่ระบุชื่อลูกค้า';
-      if (!groupedByCustomer[rawCustomer]) {
-        groupedByCustomer[rawCustomer] = [];
-      }
-      groupedByCustomer[rawCustomer].push(bill);
-    });
-
     var headers = [
       'วันที่เอกสาร',
       'เลขที่เอกสาร',
@@ -4110,48 +4318,83 @@ function doPost(e) {
       'ผู้ทำรายการ'
     ];
 
-    var customerNames = Object.keys(groupedByCustomer).sort(function(a, b) {
+    function billToRow(b) {
+      var netNum = Number(String(b.netTotal || 0).replace(/,/g, '')) || 0;
+      var itemsSummary = (b.items || []).map(function(it) {
+        return (it.desc || '') + ' (' + (it.qty || 0) + ' x ' + (it.price || 0) + ')';
+      }).join(' | ');
+      return [
+        b.docDateDisplay || b.docDate || '',
+        b.docNumber || '',
+        b.companyLabel || b.companyName || '',
+        b.docType || '',
+        String(b.customerName || 'ไม่ระบุชื่อลูกค้า').trim() || 'ไม่ระบุชื่อลูกค้า',
+        b.customerAddress || '',
+        itemsSummary,
+        b.totalTons || '0',
+        b.unitName || '',
+        Number(String(b.shipping || 0).replace(/,/g, '')) || 0,
+        Number(String(b.discount || 0).replace(/,/g, '')) || 0,
+        netNum,
+        b.truckPlate || '',
+        b.driverName || '',
+        b.driverPhone || '',
+        b.remarks || '',
+        b.issuerName || ''
+      ];
+    }
+
+    // 1. สร้างชีต "รวมบิลทั้งหมด" ให้ครบทุกบิลเหมือนไฟล์ Excel
+    var masterName = 'รวมบิลทั้งหมด';
+    var masterSheet = ss.getSheetByName(masterName);
+    if (!masterSheet) {
+      masterSheet = ss.insertSheet(masterName, 0);
+    } else {
+      if (masterSheet.getFilter()) masterSheet.getFilter().remove();
+      masterSheet.clearContents();
+    }
+    var masterRows = bills.map(billToRow);
+    var masterTotal = bills.reduce(function(acc, b) {
+      return acc + (Number(String(b.netTotal || 0).replace(/,/g, '')) || 0);
+    }, 0);
+    masterSheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    if (masterRows.length > 0) {
+      masterSheet.getRange(2, 1, masterRows.length, headers.length).setValues(masterRows);
+      var mSumRow = masterRows.length + 2;
+      masterSheet.getRange(mSumRow, 11).setValue('รวมยอดสุทธิ').setFontWeight('bold');
+      masterSheet.getRange(mSumRow, 12).setValue(masterTotal).setFontWeight('bold');
+    }
+
+    // 2. จัดกลุ่มตามชื่อชีตลูกค้า (รวมชื่อที่เหมือนกันหลังตัดอักขระพิเศษ ไม่ให้เขียนทับกัน)
+    var groupedBySheet = {};
+    bills.forEach(function(bill) {
+      var rawCustomer = String(bill.customerName || 'ไม่ระบุชื่อลูกค้า').replace(/\s+/g, ' ').trim() || 'ไม่ระบุชื่อลูกค้า';
+      var safeSheetName = rawCustomer.replace(/[\\/?*\[\]:]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 95) || 'ไม่ระบุชื่อลูกค้า';
+      if (safeSheetName === masterName) safeSheetName = masterName + ' (ลูกค้า)';
+      if (!groupedBySheet[safeSheetName]) {
+        groupedBySheet[safeSheetName] = [];
+      }
+      groupedBySheet[safeSheetName].push(bill);
+    });
+
+    var sheetNames = Object.keys(groupedBySheet).sort(function(a, b) {
       return a.localeCompare(b, 'th');
     });
 
-    customerNames.forEach(function(customerName) {
-      var safeSheetName = customerName.replace(/[\\\\/?*\\[\\]:]/g, ' ').trim().slice(0, 95) || 'ไม่ระบุชื่อลูกค้า';
+    sheetNames.forEach(function(safeSheetName) {
       var sheet = ss.getSheetByName(safeSheetName);
       if (!sheet) {
         sheet = ss.insertSheet(safeSheetName);
       } else {
+        if (sheet.getFilter()) sheet.getFilter().remove();
         sheet.clearContents();
       }
 
-      var customerBills = groupedByCustomer[customerName];
+      var customerBills = groupedBySheet[safeSheetName];
       var totalNet = 0;
-
       var rows = customerBills.map(function(b) {
-        var netNum = Number(String(b.netTotal || 0).replace(/,/g, '')) || 0;
-        totalNet += netNum;
-        var itemsSummary = (b.items || []).map(function(it) {
-          return (it.desc || '') + ' (' + (it.qty || 0) + ' x ' + (it.price || 0) + ')';
-        }).join(' | ');
-
-        return [
-          b.docDateDisplay || b.docDate || '',
-          b.docNumber || '',
-          b.companyLabel || b.companyName || '',
-          b.docType || '',
-          customerName,
-          b.customerAddress || '',
-          itemsSummary,
-          b.totalTons || '0',
-          b.unitName || '',
-          Number(String(b.shipping || 0).replace(/,/g, '')) || 0,
-          Number(String(b.discount || 0).replace(/,/g, '')) || 0,
-          netNum,
-          b.truckPlate || '',
-          b.driverName || '',
-          b.driverPhone || '',
-          b.remarks || '',
-          b.issuerName || ''
-        ];
+        totalNet += (Number(String(b.netTotal || 0).replace(/,/g, '')) || 0);
+        return billToRow(b);
       });
 
       sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
@@ -4161,11 +4404,11 @@ function doPost(e) {
         sheet.getRange(summaryRowIndex, 11).setValue('รวมยอดสุทธิ').setFontWeight('bold');
         sheet.getRange(summaryRowIndex, 12).setValue(totalNet).setFontWeight('bold');
       }
-      sheet.autoResizeColumns(1, headers.length);
     });
 
+    SpreadsheetApp.flush();
     return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, sheetsUpdated: customerNames.length }))
+      .createTextOutput(JSON.stringify({ ok: true, totalBills: bills.length, sheetsUpdated: sheetNames.length }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService
@@ -4186,9 +4429,14 @@ function doPost(e) {
                 statusEl.classList.add('hidden');
                 statusEl.textContent = '';
             }
-            if (codeArea && !codeArea.value) {
+            if (codeArea) {
                 codeArea.value = getGoogleAppsScriptTemplate();
             }
+            const allCountEl = document.getElementById('gsScopeAllCount');
+            const filtCountEl = document.getElementById('gsScopeFilteredCount');
+            if (allCountEl) allCountEl.textContent = String((savedBillsHistory || []).length);
+            const filtLen = Array.isArray(window.__lastFilteredBills) ? window.__lastFilteredBills.length : (savedBillsHistory || []).length;
+            if (filtCountEl) filtCountEl.textContent = String(filtLen);
             if (urlInput) {
                 try {
                     const savedUrl = window.localStorage.getItem(GOOGLE_SHEETS_WEBHOOK_KEY) || '';
@@ -4599,22 +4847,21 @@ function doPost(e) {
                 const disc = parseNumber(row.querySelector('.combo-disc')?.value);
                 const amtCell = row.querySelector('.combo-amount');
 
-                const lineGross = qty * price;
-                const lineNet = Math.max(0, lineGross - disc);
+                const lineGross = Math.round((qty * price + Number.EPSILON) * 100) / 100;
+                const lineNet = Math.max(0, Math.round((lineGross - disc + Number.EPSILON) * 100) / 100);
                 if (amtCell) {
                     amtCell.textContent = (qty > 0 || price > 0) ? formatMoney(lineNet) : '';
                 }
-                grossSum += lineGross;
-                rowDiscountSum += disc;
+                grossSum = Math.round((grossSum + lineGross + Number.EPSILON) * 100) / 100;
+                rowDiscountSum = Math.round((rowDiscountSum + disc + Number.EPSILON) * 100) / 100;
                 totalQty += qty;
             });
 
-            const headerDisc = parseNumber(document.getElementById('discountInput')?.value);
-            const totalDiscount = rowDiscountSum + headerDisc;
-            const afterDiscount = Math.max(0, grossSum - totalDiscount);
+            const totalDiscount = rowDiscountSum;
+            const afterDiscount = Math.max(0, Math.round((grossSum - totalDiscount + Number.EPSILON) * 100) / 100);
             const vatRate = parseNumber(document.getElementById('comboVatRate')?.value);
-            const vatAmount = afterDiscount * (vatRate / 100);
-            const grandTotal = afterDiscount + vatAmount;
+            const vatAmount = Math.round((afterDiscount * (vatRate / 100) + Number.EPSILON) * 100) / 100;
+            const grandTotal = Math.round((afterDiscount + vatAmount + Number.EPSILON) * 100) / 100;
 
             const subEl = document.getElementById('comboSubtotalDisplay');
             const discEl = document.getElementById('comboDiscountDisplay');
@@ -5099,10 +5346,10 @@ function doPost(e) {
                 const price = parseNumber(priceInput.value);
 
                 if (qty > 0 || price > 0) {
-                    const rowAmount = qty * price;
+                    const rowAmount = Math.round((qty * price + Number.EPSILON) * 100) / 100;
                     amountCell.textContent = rowAmount > 0 ? formatMoney(rowAmount) : '';
                     totalTons += qty;
-                    subtotal += rowAmount;
+                    subtotal = Math.round((subtotal + rowAmount + Number.EPSILON) * 100) / 100;
                 } else {
                     amountCell.textContent = '';
                 }
@@ -5111,7 +5358,7 @@ function doPost(e) {
             const showShipping = document.getElementById('toggleShipping').checked;
             const shipping = showShipping ? parseNumber(document.getElementById('shippingInput').value) : 0;
             const discount = showShipping ? parseNumber(document.getElementById('discountInput').value) : 0;
-            const netTotal = subtotal + shipping - discount;
+            const netTotal = Math.max(0, Math.round((subtotal + shipping - discount + Number.EPSILON) * 100) / 100);
 
             document.getElementById('totalTonsDisplay').textContent = totalTons > 0 ? formatQty(totalTons) : '0';
             document.getElementById('subtotalDisplay').textContent = formatMoney(subtotal);
