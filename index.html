@@ -722,7 +722,7 @@
     </div>
 
     <div id="priceBookModal" class="no-print fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-xl max-w-2xl w-full p-5 shadow-2xl max-h-[90vh] flex flex-col">
+        <div class="bg-white rounded-xl max-w-4xl w-full p-5 shadow-2xl max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div>
                     <h3 class="font-heading text-lg font-bold text-slate-900">จัดการฐานข้อมูลสินค้าและราคาประจำลูกค้า</h3>
@@ -749,9 +749,32 @@
                 </div>
             </div>
 
-            <div class="mt-3 bg-emerald-50/70 border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center gap-2">
-                <input type="text" id="newPriceBookProductName" placeholder="ชื่อสินค้าใหม่ (เช่น 16-20-0 กระต่าย)" class="flex-1 min-w-[180px] text-xs text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0B6E3D]">
-                <input type="number" id="newPriceBookProductPrice" placeholder="ราคา/ตัน (บาท)" class="w-36 text-xs text-right text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0B6E3D]">
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div id="priceBookBrandTabs" class="flex flex-wrap items-center gap-1.5 text-xs flex-1"></div>
+                <button type="button" onclick="toggleAddCustomBrandBar()" class="shrink-0 px-2.5 py-1 rounded-full border border-dashed border-[#0B6E3D] text-[#0B6E3D] hover:bg-emerald-50 text-[11px] font-semibold transition cursor-pointer">
+                    + เพิ่มแบรนด์
+                </button>
+            </div>
+            <div id="addCustomBrandBar" class="hidden mt-2 bg-sky-50 border border-sky-200 rounded-lg p-2 flex flex-wrap items-center gap-2 text-xs">
+                <input type="text" id="newCustomBrandInput" placeholder="พิมพ์ชื่อแบรนด์ใหม่ (เช่น เรือใบ, ตะวันฉาย)..." onkeydown="if(event.key==='Enter'){saveNewCustomBrand();}else if(event.key==='Escape'){toggleAddCustomBrandBar(false);}" class="flex-1 min-w-[180px] bg-white border border-slate-300 rounded px-2.5 py-1 text-xs focus:outline-none focus:border-sky-600">
+                <button type="button" onclick="saveNewCustomBrand()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-3 py-1 rounded transition cursor-pointer">บันทึกแบรนด์</button>
+                <button type="button" onclick="toggleAddCustomBrandBar(false)" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 px-2.5 py-1 rounded transition cursor-pointer">ยกเลิก</button>
+            </div>
+
+            <div class="mt-2.5 bg-emerald-50/70 border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center gap-2">
+                <input type="text" id="newPriceBookProductName" placeholder="ชื่อสินค้าใหม่ (เช่น 16-20-0 กระต่าย)" class="flex-1 min-w-[170px] text-xs text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0B6E3D]">
+                <select id="newPriceBookProductBrand" class="text-xs text-slate-800 bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
+                    <option value="auto">แบรนด์: จัดให้อัตโนมัติ</option>
+                    <option value="กระต่าย">กระต่าย</option>
+                    <option value="ยาร่า">ยาร่า</option>
+                    <option value="มงกุฎ">มงกุฎ</option>
+                    <option value="สิงโต">สิงโต</option>
+                    <option value="หัววัว">หัววัว</option>
+                    <option value="ช้างในเฟือง / ช.เฟือง">ช้างในเฟือง / ช.เฟือง</option>
+                    <option value="ม้าบิน">ม้าบิน</option>
+                    <option value="อื่นๆ">อื่นๆ</option>
+                </select>
+                <input type="number" id="newPriceBookProductPrice" placeholder="ราคา/ตัน (บาท)" class="w-32 text-xs text-right text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0B6E3D]">
                 <button type="button" onclick="addNewProductToPriceBook()" class="bg-[#0B6E3D] hover:bg-[#08522D] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">+ เพิ่มสินค้า</button>
             </div>
 
@@ -760,9 +783,10 @@
                     <thead class="bg-slate-100 text-slate-700 sticky top-0">
                         <tr>
                             <th class="px-3 py-2 font-semibold">รายการสินค้า</th>
-                            <th class="px-3 py-2 font-semibold w-36 text-right">ราคา/ตัน (บาท)</th>
-                            <th class="px-3 py-2 font-semibold w-24 text-center">สถานะ</th>
-                            <th class="px-3 py-2 font-semibold w-28 text-center">จัดการ</th>
+                            <th class="px-2 py-2 font-semibold w-36">หมวดแบรนด์</th>
+                            <th class="px-3 py-2 font-semibold w-32 text-right">ราคา/ตัน (บาท)</th>
+                            <th class="px-2 py-2 font-semibold w-24 text-center">สถานะ</th>
+                            <th class="px-2 py-2 font-semibold w-24 text-center">จัดการ</th>
                         </tr>
                     </thead>
                     <tbody id="priceBookTableBody" class="divide-y divide-slate-200"></tbody>
@@ -1650,6 +1674,43 @@
 
         function normalizeKeyText(str) {
             return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+
+        function matchesProductTokens(prodName, query) {
+            const normProd = normalizeKeyText(prodName);
+            const normQ = normalizeKeyText(query);
+            if (!normQ) return true;
+            if (normProd.replace(/\s+/g, '').includes(normQ.replace(/\s+/g, ''))) return true;
+            const tokens = normQ.split(' ').filter(Boolean);
+            return tokens.every(tok => {
+                if (normProd.includes(tok)) return true;
+                if (/^\d+-\d+$/.test(tok)) {
+                    const re = new RegExp('(?:^|\\s)' + tok.replace('-', '\\-') + '-\\d+(?:\\s|$)');
+                    if (re.test(normProd)) return true;
+                }
+                return false;
+            });
+        }
+
+        function findCanonicalCatalogProduct(rawInput, catalog) {
+            const normIn = normalizeKeyText(rawInput);
+            if (!normIn) return null;
+            const noSpaceIn = normIn.replace(/\s+/g, '');
+
+            // 1. Exact match (ignoring spaces)
+            const exact = catalog.find(it => normalizeKeyText(it.desc).replace(/\s+/g, '') === noSpaceIn);
+            if (exact) return exact;
+
+            // 2. Unique match against official catalog products using token/formula shorthand (e.g. "16-20 กระต่าย" -> "16-20-0 กระต่าย")
+            const officialSet = new Set(getAllCatalogProductNames().map(n => normalizeKeyText(n)));
+            const officialCatalog = catalog.filter(it => officialSet.has(normalizeKeyText(it.desc)));
+            const tokens = normIn.split(' ').filter(Boolean);
+            if (tokens.length >= 2) {
+                const candidates = officialCatalog.filter(it => matchesProductTokens(it.desc, normIn));
+                if (candidates.length === 1) return candidates[0];
+            }
+            return null;
         }
 
         function normalizeDocNumberKey(docNo) {
@@ -2842,7 +2903,9 @@
                         customPriceBook = {
                             products: Array.isArray(data.priceBook.products) ? data.priceBook.products : [],
                             prices: (data.priceBook.prices && typeof data.priceBook.prices === 'object') ? data.priceBook.prices : {},
-                            hiddenProducts: Array.isArray(data.priceBook.hiddenProducts) ? data.priceBook.hiddenProducts : []
+                            hiddenProducts: Array.isArray(data.priceBook.hiddenProducts) ? data.priceBook.hiddenProducts : [],
+                            brands: (data.priceBook.brands && typeof data.priceBook.brands === 'object') ? data.priceBook.brands : {},
+                            customBrands: Array.isArray(data.priceBook.customBrands) ? data.priceBook.customBrands : []
                         };
                         try {
                             window.localStorage.setItem(CUSTOM_PRICE_BOOK_STORAGE_KEY, JSON.stringify(customPriceBook));
@@ -3316,8 +3379,17 @@
 
             // Update custom products list and hide oldName so history/defaults don't bring it back
             if (!Array.isArray(customPriceBook.products)) customPriceBook.products = [];
-            if (Array.isArray(customPriceBook.hiddenProducts)) {
-                customPriceBook.hiddenProducts = customPriceBook.hiddenProducts.filter(p => p !== normalizeKeyText(prodName));
+            if (customPriceBook.brands) {
+                let movedBrand = null;
+                Object.keys(customPriceBook.brands).forEach(k => {
+                    if (normalizeKeyText(k) === oldNorm) {
+                        movedBrand = customPriceBook.brands[k];
+                        delete customPriceBook.brands[k];
+                    }
+                });
+                if (movedBrand && !(newName in customPriceBook.brands)) {
+                    customPriceBook.brands[newName] = movedBrand;
+                }
             }
             customPriceBook.products = customPriceBook.products.filter(p => normalizeKeyText(p) !== oldNorm);
             if (!customPriceBook.products.some(p => normalizeKeyText(p) === newNorm)) {
@@ -3359,22 +3431,170 @@
             showStatusNotice('ลบสินค้าออกแล้ว', `ลบ "${prodName}" ออกจากรายการแนะนำและฐานข้อมูลราคาแล้วค่ะ`);
         }
 
+
+        const DEFAULT_PRODUCT_BRANDS = [
+            'กระต่าย',
+            'ยาร่า',
+            'มงกุฎ',
+            'สิงโต',
+            'หัววัว',
+            'ช้างในเฟือง / ช.เฟือง',
+            'ม้าบิน'
+        ];
+        let activePriceBookBrandFilter = 'all';
+
+        function getAllBrandList() {
+            const extras = Array.isArray(customPriceBook?.customBrands) ? customPriceBook.customBrands : [];
+            const seen = new Set(DEFAULT_PRODUCT_BRANDS);
+            const merged = [...DEFAULT_PRODUCT_BRANDS];
+            extras.forEach(b => {
+                const clean = String(b || '').trim();
+                if (clean && clean !== 'อื่นๆ' && !seen.has(clean)) {
+                    seen.add(clean);
+                    merged.push(clean);
+                }
+            });
+            merged.push('อื่นๆ');
+            return merged;
+        }
+
+        function syncAddProductBrandSelect() {
+            const sel = document.getElementById('newPriceBookProductBrand');
+            if (!sel) return;
+            const prev = sel.value || 'auto';
+            const brands = getAllBrandList();
+            sel.innerHTML = '<option value="auto">แบรนด์: จัดให้อัตโนมัติ</option>' +
+                brands.map(b => `<option value="${escapeHtmlAttr(b)}">${escapeHtmlAttr(b)}</option>`).join('');
+            if (prev === 'auto' || brands.includes(prev)) sel.value = prev;
+        }
+
+        function toggleAddCustomBrandBar(forceShow) {
+            const bar = document.getElementById('addCustomBrandBar');
+            const inp = document.getElementById('newCustomBrandInput');
+            if (!bar) return;
+            const show = forceShow !== undefined ? forceShow : bar.classList.contains('hidden');
+            bar.classList.toggle('hidden', !show);
+            if (show && inp) {
+                inp.value = '';
+                setTimeout(() => inp.focus(), 30);
+            }
+        }
+
+        function saveNewCustomBrand() {
+            const inp = document.getElementById('newCustomBrandInput');
+            const name = (inp?.value || '').trim();
+            if (!name) {
+                showStatusNotice('กรุณากรอกชื่อแบรนด์', 'พิมพ์ชื่อแบรนด์ที่ต้องการเพิ่มก่อนนะคะ');
+                if (inp) inp.focus();
+                return;
+            }
+            const existing = getAllBrandList();
+            if (existing.some(b => normalizeKeyText(b) === normalizeKeyText(name))) {
+                showStatusNotice('มีแบรนด์นี้อยู่แล้ว', `แบรนด์ "${name}" มีอยู่ในรายการแล้วค่ะ`);
+                return;
+            }
+            if (!Array.isArray(customPriceBook.customBrands)) customPriceBook.customBrands = [];
+            customPriceBook.customBrands.push(name);
+            persistCustomPriceBook();
+            toggleAddCustomBrandBar(false);
+            activePriceBookBrandFilter = name;
+            renderPriceBookTable();
+            showStatusNotice('เพิ่มแบรนด์ใหม่แล้ว', `เพิ่มหมวดแบรนด์ "${name}" เรียบร้อยค่ะ สามารถเพิ่มสินค้าหรือย้ายสินค้าเข้าหมวดนี้ได้เลย`);
+        }
+
+        function deleteCustomBrand(brandName) {
+            if (!Array.isArray(customPriceBook.customBrands)) return;
+            customPriceBook.customBrands = customPriceBook.customBrands.filter(b => b !== brandName);
+            if (customPriceBook.brands) {
+                Object.keys(customPriceBook.brands).forEach(k => {
+                    if (customPriceBook.brands[k] === brandName) delete customPriceBook.brands[k];
+                });
+            }
+            if (activePriceBookBrandFilter === brandName) activePriceBookBrandFilter = 'all';
+            persistCustomPriceBook();
+            renderPriceBookTable();
+            showStatusNotice('ลบแบรนด์ออกแล้ว', `ลบแบรนด์ "${brandName}" และย้ายสินค้ากลับไปหมวดเดิมแล้วค่ะ`);
+        }
+
+        function detectProductBrand(prodName) {
+            const allBrands = getAllBrandList();
+            const customBrands = (customPriceBook && customPriceBook.brands) ? customPriceBook.brands : {};
+            const normTarget = normalizeKeyText(prodName);
+            for (const [k, b] of Object.entries(customBrands)) {
+                if (normalizeKeyText(k) === normTarget && allBrands.includes(b)) {
+                    return b;
+                }
+            }
+            const s = String(prodName || '').trim();
+            if (/กระต่าย|ต่าย\s*แดง|16-16-16\s*เหลือง|15-15-15\s*CT\.|16-8-8\s*แถบเขียว|21-0-0\s*(แดง|ส้ม|แดง แถบส้ม|\(แถบฟ้า\))|16-16-16\s*BLUE|25-7-7\s*BLUE|13-13-24\s*รัสเซีย|9-25-25/i.test(s)) return 'กระต่าย';
+            if (/ยาร่า|ยาราเรก้า|โกรฮาว|ยูเรียใส|โฟม|แคลซิเนท/i.test(s)) return 'ยาร่า';
+            if (/มงกุฎ|มงกุฏ|18-46-0\s*แถบทอง|0-3-0\s*ฟอสเฟต|แมกนิเซียม|21-0-0\s*แถบ(เขียว|ม่วง|ชมพู)/i.test(s)) return 'มงกุฎ';
+            if (/สิงโต|สารปรับปรุงดิน/i.test(s)) return 'สิงโต';
+            if (/หัววัว|ขาว\s*พ\.1|เหลือง\s*พ\.2/i.test(s)) return 'หัววัว';
+            if (/ช้างในเฟือง|ช\.เฟือง/i.test(s)) return 'ช้างในเฟือง / ช.เฟือง';
+            if (/ม้าบิน/i.test(s)) return 'ม้าบิน';
+            return 'อื่นๆ';
+        }
+
+        function setPriceBookBrandFilter(brand) {
+            activePriceBookBrandFilter = brand || 'all';
+            renderPriceBookTable();
+        }
+
+        function updateProductBrandAssignment(prodName, newBrand) {
+            if (!customPriceBook.brands) customPriceBook.brands = {};
+            customPriceBook.brands[prodName] = newBrand;
+            persistCustomPriceBook();
+            renderPriceBookTable();
+            showStatusNotice('เปลี่ยนหมวดแบรนด์แล้ว', `ย้าย "${prodName}" ไปหมวด "${newBrand}" เรียบร้อยค่ะ`);
+        }
+
         function renderPriceBookTable() {
             const sel = document.getElementById('priceBookCustomerSelect');
             const catSel = document.getElementById('priceBookCategorySelect');
             const searchEl = document.getElementById('priceBookSearchInput');
             const tbody = document.getElementById('priceBookTableBody');
             const countEl = document.getElementById('priceBookCountText');
+            const brandTabsEl = document.getElementById('priceBookBrandTabs');
             if (!sel || !tbody) return;
 
             const custKey = sel.value || '__default__';
             const catKey = (catSel?.value === 'tax_invoice') ? 'tax_invoice' : 'cash_receipt';
             const query = normalizeKeyText(searchEl?.value || '');
-            const products = getAllCatalogProductNames().filter(p => !query || normalizeKeyText(p).includes(query));
+            const allCatalog = getAllCatalogProductNames();
+
+            syncAddProductBrandSelect();
+            const allBrandsList = getAllBrandList();
+            const customBrandSet = new Set(Array.isArray(customPriceBook?.customBrands) ? customPriceBook.customBrands : []);
+            const brandCounts = { all: 0 };
+            allBrandsList.forEach(b => { brandCounts[b] = 0; });
+
+            const searchMatched = allCatalog.filter(p => !query || matchesProductTokens(p, query));
+            searchMatched.forEach(p => {
+                const b = detectProductBrand(p);
+                brandCounts.all += 1;
+                brandCounts[b] = (brandCounts[b] || 0) + 1;
+            });
+
+            if (brandTabsEl) {
+                const tabs = [{ key: 'all', label: 'ทั้งหมด' }, ...allBrandsList.map(b => ({ key: b, label: b, isCustom: customBrandSet.has(b) }))];
+                brandTabsEl.innerHTML = tabs.map(t => {
+                    const isActive = activePriceBookBrandFilter === t.key;
+                    const cnt = brandCounts[t.key] || 0;
+                    const cls = isActive
+                        ? 'bg-[#0B6E3D] text-white border-[#0B6E3D] font-semibold'
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 font-medium';
+                    const delHtml = (t.isCustom && isActive) ? ` <span onclick="event.stopPropagation(); deleteCustomBrand('${escapeHtmlAttr(t.key)}')" title="ลบแบรนด์นี้" class="ml-1 text-rose-200 hover:text-white font-bold">&times;</span>` : '';
+                    return `<button type="button" onclick="setPriceBookBrandFilter('${escapeHtmlAttr(t.key)}')" class="px-2.5 py-1 rounded-full border text-[11px] transition cursor-pointer ${cls}">${escapeHtmlAttr(t.label)} <span class="opacity-80">(${cnt})</span>${delHtml}</button>`;
+                }).join('');
+            }
+
+            const products = searchMatched.filter(p => activePriceBookBrandFilter === 'all' || detectProductBrand(p) === activePriceBookBrandFilter);
 
             if (countEl) countEl.textContent = `แสดง ${products.length} รายการ (${catKey === 'tax_invoice' ? 'ราคาหน้าตั๋ว - ใบกำกับ' : 'ราคาส่ง - ขายสด'})`;
 
-            tbody.innerHTML = products.map(prodName => {
+            const renderProductRow = (prodName) => {
+                const brand = detectProductBrand(prodName);
                 const customVal = getCustomPriceBookValue(custKey, catKey, prodName);
                 const defaultVal = catKey === 'tax_invoice'
                     ? getDefaultTicketPriceValue(prodName)
@@ -3399,6 +3619,10 @@
                        </div>`
                     : escapeHtmlAttr(prodName);
 
+                const brandSelectHtml = `<select onchange="updateProductBrandAssignment('${escapeHtmlAttr(prodName)}', this.value)" class="w-full text-[11px] font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
+                    ${allBrandsList.map(b => `<option value="${escapeHtmlAttr(b)}" ${b === brand ? 'selected' : ''}>${escapeHtmlAttr(b)}</option>`).join('')}
+                </select>`;
+
                 const actionCellHtml = isEditingName
                     ? '<span class="text-[10px] text-slate-400">กำลังแก้ไข...</span>'
                     : `<div class="inline-flex items-center gap-1.5">
@@ -3410,16 +3634,41 @@
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="px-3 py-2 font-medium text-slate-800">${nameCellHtml}</td>
+                        <td class="px-2 py-1.5">${brandSelectHtml}</td>
                         <td class="px-3 py-1.5 text-right">
                             <input type="number" value="${displayVal}" placeholder="0"
                                 onchange="updatePriceBookEntry('${escapeHtmlAttr(custKey)}', '${escapeHtmlAttr(catKey)}', '${escapeHtmlAttr(prodName)}', this.value)"
                                 class="w-28 text-right font-mono font-semibold text-slate-900 border border-slate-300 rounded px-2 py-1 focus:outline-none focus:border-[#0B6E3D]">
                         </td>
-                        <td class="px-3 py-2 text-center">${badge}</td>
-                        <td class="px-3 py-2 text-center whitespace-nowrap">${actionCellHtml}</td>
+                        <td class="px-2 py-2 text-center">${badge}</td>
+                        <td class="px-2 py-2 text-center whitespace-nowrap">${actionCellHtml}</td>
                     </tr>
                 `;
-            }).join('');
+            };
+
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">ไม่พบสินค้าในหมวดหมู่นี้ค่ะ</td></tr>';
+                return;
+            }
+
+            if (activePriceBookBrandFilter === 'all') {
+                const groupedHtml = [];
+                allBrandsList.forEach(brand => {
+                    const groupItems = products.filter(p => detectProductBrand(p) === brand);
+                    if (groupItems.length === 0) return;
+                    groupedHtml.push(`
+                        <tr class="bg-emerald-50/90 border-y border-emerald-200">
+                            <td colspan="5" class="px-3 py-1.5 font-bold text-[#0B6E3D] text-xs">
+                                หมวด: ${escapeHtmlAttr(brand)} <span class="font-normal text-slate-500">(${groupItems.length} รายการ)</span>
+                            </td>
+                        </tr>
+                    `);
+                    groupItems.forEach(p => groupedHtml.push(renderProductRow(p)));
+                });
+                tbody.innerHTML = groupedHtml.join('');
+            } else {
+                tbody.innerHTML = products.map(renderProductRow).join('');
+            }
         }
 
         function updatePriceBookEntry(custKey, catKey, prodName, rawVal) {
@@ -3461,6 +3710,12 @@
             if (!Array.isArray(customPriceBook.products)) customPriceBook.products = [];
             if (!getAllCatalogProductNames().some(p => normalizeKeyText(p) === normalizeKeyText(prodName))) {
                 customPriceBook.products.unshift(prodName);
+            }
+            const brandSelEl = document.getElementById('newPriceBookProductBrand');
+            const chosenBrand = brandSelEl ? brandSelEl.value : 'auto';
+            if (chosenBrand && chosenBrand !== 'auto') {
+                if (!customPriceBook.brands) customPriceBook.brands = {};
+                customPriceBook.brands[prodName] = chosenBrand;
             }
             if (priceVal > 0) {
                 if (!customPriceBook.prices) customPriceBook.prices = {};
@@ -3519,10 +3774,12 @@
                 const billIsTax = billCat === 'tax_invoice';
                 const billUnit = bill.unitName !== undefined ? bill.unitName : '';
 
+                const officialNamesSet = new Set(getAllCatalogProductNames().map(n => normalizeKeyText(n)));
                 (bill.items || []).forEach(it => {
                     const rawDesc = String(it.desc || '').trim();
                     const price = parseNumber(it.price);
                     if (!rawDesc) return;
+                    if (price <= 0 && !officialNamesSet.has(normalizeKeyText(rawDesc))) return;
                     const entry = ensureEntry(rawDesc);
 
                     if (isSameCustomer && isSameCategory && entry.customerCategoryPrice === null && price > 0) {
@@ -3595,10 +3852,7 @@
                 : document.getElementById('customerName')?.value) || '';
             const catalog = buildProductPriceCatalog(currentCustomer);
 
-            const matches = catalog.filter(item => {
-                if (!query) return true;
-                return normalizeKeyText(item.desc).includes(query);
-            }).slice(0, 8);
+            const matches = catalog.filter(item => matchesProductTokens(item.desc, query)).slice(0, 8);
 
             if (matches.length === 0) {
                 menu.classList.add('hidden');
@@ -3710,16 +3964,23 @@
             if (!row) return;
             const isComboRow = Boolean(inputEl.closest('#comboItemsTable'));
             const priceInput = isComboRow ? row.querySelector('.combo-price') : row.querySelector('.item-price');
-            if (priceInput && parseNumber(priceInput.value) === 0 && inputEl.value.trim() !== '') {
-                const currentCustomer = (document.getElementById('comboCustomerName')?.value || document.getElementById('customerName')?.value || '');
+            if (inputEl.value.trim() !== '') {
+                const currentCustomer = (isComboRow
+                    ? document.getElementById('comboCustomerName')?.value
+                    : document.getElementById('customerName')?.value) || '';
                 const catalog = buildProductPriceCatalog(currentCustomer);
-                const exact = catalog.find(it => normalizeKeyText(it.desc) === normalizeKeyText(inputEl.value));
-                if (exact) {
-                    const suggested = resolveSuggestedPriceEntry(exact);
-                    if (suggested.price && suggested.price > 0) {
-                        priceInput.value = formatMoney(suggested.price);
-                        if (isComboRow) calculateComboTotals();
-                        else calculateTotals();
+                const matched = findCanonicalCatalogProduct(inputEl.value, catalog);
+                if (matched) {
+                    if (inputEl.value.trim() !== matched.desc) {
+                        inputEl.value = matched.desc;
+                    }
+                    if (priceInput && parseNumber(priceInput.value) === 0) {
+                        const suggested = resolveSuggestedPriceEntry(matched);
+                        if (suggested.price && suggested.price > 0) {
+                            priceInput.value = formatMoney(suggested.price);
+                            if (isComboRow) calculateComboTotals();
+                            else calculateTotals();
+                        }
                     }
                 }
             }
