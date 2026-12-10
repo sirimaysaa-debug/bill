@@ -1031,7 +1031,7 @@
                 <section class="mt-3.5 bg-[#F0F7F4] border border-[#CBE3D6] rounded-md px-3.5 py-2.5 text-[14px]">
                     <div class="flex items-center">
                         <span class="font-bold text-[#0B6E3D] w-20 flex-shrink-0">ชื่อลูกค้า :</span>
-                        <input type="text" id="customerName" value="" placeholder="ระบุชื่อลูกค้า..." class="doc-input font-semibold text-slate-900 text-[14px]">
+                        <input type="text" id="customerName" value="" oninput="applyAutoCompanyHeaderRule()" placeholder="ระบุชื่อลูกค้า..." class="doc-input font-semibold text-slate-900 text-[14px]">
                     </div>
                     <div class="flex items-start mt-1 pt-1 border-t border-[#DCECE4]">
                         <span class="font-bold text-[#0B6E3D] w-20 flex-shrink-0 pt-0.5">ที่อยู่ :</span>
@@ -1933,7 +1933,34 @@
             }
         }
 
-        function applyCompanyProfile() {
+        let autoBlankHeaderApplied = false;
+        let companyBeforeAutoBlank = 'anusorn';
+
+        function applyAutoCompanyHeaderRule() {
+            const isDelivery = isDeliveryNoteOnlyMode();
+            const custName = (isComboReceiptMode()
+                ? document.getElementById('comboCustomerName')?.value
+                : document.getElementById('customerName')?.value) || '';
+            const isKhunLa = normalizeKeyText(custName).includes('คุณหล้า');
+            const selectEl = document.getElementById('companyProfileSelect');
+            if (!selectEl) return;
+
+            if (isDelivery && isKhunLa) {
+                if (activeCompanyKey !== 'none') {
+                    companyBeforeAutoBlank = activeCompanyKey || 'anusorn';
+                    selectEl.value = 'none';
+                    applyCompanyProfile(true);
+                    autoBlankHeaderApplied = true;
+                }
+            } else if (autoBlankHeaderApplied && activeCompanyKey === 'none') {
+                selectEl.value = (companyBeforeAutoBlank && companyBeforeAutoBlank !== 'none') ? companyBeforeAutoBlank : 'anusorn';
+                applyCompanyProfile(true);
+                autoBlankHeaderApplied = false;
+            }
+        }
+
+        function applyCompanyProfile(isAuto = false) {
+            if (!isAuto) autoBlankHeaderApplied = false;
             saveCurrentProfileEdits();
             const selectEl = document.getElementById('companyProfileSelect');
             const key = selectEl ? selectEl.value : 'anusorn';
@@ -2930,6 +2957,7 @@
                 autoResizeTextarea(comboAddrEl);
             }
             refreshActiveTablePricesForDocType();
+            applyAutoCompanyHeaderRule();
         }
 
         function openAddQuickCustomerModal() {
@@ -4507,6 +4535,7 @@ function doPost(e) {
             }
             applyDeliveryNoteLayout();
             refreshActiveTablePricesForDocType();
+            applyAutoCompanyHeaderRule();
         }
 
         function openSalesDashboardModal() {
@@ -6056,8 +6085,8 @@ function doPost(e) {
             renderActiveCompanyStamp();
             setTodayThaiDate();
             assignNextRunningDocNumber(false);
-            initTable(initialSampleItems);
-            initComboTable(initialSampleItems);
+            initTable([]);
+            initComboTable([]);
             renderCustomQuickCustomers();
             renderSavedBillsList();
             initSavedCloudSync();
