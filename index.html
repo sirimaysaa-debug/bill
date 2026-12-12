@@ -206,9 +206,12 @@
             border-bottom: none;
         }
 
-        .autocomplete-item:hover,
-        .autocomplete-item.active {
+        .autocomplete-item:hover {
             background-color: #F0FDF4;
+        }
+        .autocomplete-item.active {
+            background-color: #DCFCE7;
+            box-shadow: inset 3px 0 0 #0B6E3D;
         }
 
         input[type=number]::-webkit-inner-spin-button,
@@ -1069,7 +1072,7 @@
                                 <input type="date" id="docDate" onchange="updateThaiDateFromPicker()" oninput="updateThaiDateFromPicker()" class="no-print absolute right-0 bottom-0 w-6 h-6 opacity-0 pointer-events-none" tabindex="-1">
                             </div>
                         </div>
-                        <div class="mt-1.5 bg-[#F8FAFC] border border-slate-200 rounded-md px-3 py-1 flex items-center justify-between gap-1.5 text-[13px]">
+                        <div id="docNumberBox" class="mt-1.5 bg-[#F8FAFC] border border-slate-200 rounded-md px-3 py-1 flex items-center justify-between gap-1.5 text-[13px]">
                             <span class="font-bold text-slate-700 whitespace-nowrap">เลขที่ :</span>
                             <div class="flex items-center justify-end gap-1 flex-1 min-w-0">
                                 <input type="text" id="docNumberInput" value="" placeholder="INV-256912-001" oninput="syncDocNumberInputs('docNumberInput', this.value)" onblur="validateUniqueDocNumberUI(true)" class="doc-input text-right font-semibold text-slate-900 text-[13px] py-0 px-1">
@@ -2141,12 +2144,14 @@
             }
         }
 
-        function findDuplicateBillByDocNumber(docNo) {
+        function findDuplicateBillByDocNumber(docNo, targetDocType = null) {
             const targetKey = normalizeDocNumberKey(docNo);
             if (!targetKey) return null;
+            const targetCategory = targetDocType ? getBillCategoryKey(targetDocType) : getCurrentDocCategoryKey();
             return savedBillsHistory.find(bill => {
                 if (!bill) return false;
                 if (editingBillId && bill.id === editingBillId) return false;
+                if (getBillCategoryKey(bill.docType) !== targetCategory) return false;
                 return normalizeDocNumberKey(bill.docNumber) === targetKey;
             }) || null;
         }
@@ -2172,6 +2177,10 @@
         function validateUniqueDocNumberUI(notifyDuplicate = false) {
             const currentNo = getActiveDocNumberValue();
             const warnBox = document.getElementById('docNumberDuplicateWarning');
+            if (isDeliveryNoteOnlyMode()) {
+                if (warnBox) warnBox.classList.add('hidden');
+                return true;
+            }
             const warnText = document.getElementById('docNumberDuplicateText');
             const mainInput = document.getElementById('docNumberInput');
             const comboInput = document.getElementById('comboDocNumber');
@@ -2181,14 +2190,14 @@
             if (dupBill) {
                 if (warnBox) warnBox.classList.remove('hidden');
                 if (warnText) {
-                    warnText.textContent = `เลขที่ "${currentNo}" ซ้ำกับบิลของ ${dupBill.customerName || 'บิลเก่า'}`;
+                    warnText.textContent = `เลขที่ "${currentNo}" ซ้ำกับ${dupBill.docType || 'บิลประเภทเดียวกัน'}ของ ${dupBill.customerName || 'บิลเก่า'}`;
                 }
                 if (mainInput) mainInput.classList.add('text-rose-600', 'font-bold');
                 if (comboInput) comboInput.classList.add('text-rose-600', 'font-bold');
                 if (notifyDuplicate) {
                     showStatusNotice(
-                        'เลขที่เอกสารซ้ำกับบิลเก่า',
-                        `เลขที่ "${currentNo}" มีอยู่ในบิลของ ${dupBill.customerName || 'บิลเก่า'} แล้ว กรุณากด "รันใหม่" หรือเปลี่ยนเป็นเลขที่ไม่ซ้ำค่ะ`
+                        'เลขที่เอกสารซ้ำในประเภทเดียวกัน',
+                        `เลขที่ "${currentNo}" มีอยู่ใน${dupBill.docType || 'บิลประเภทเดียวกัน'}ของ ${dupBill.customerName || 'บิลเก่า'} แล้ว กรุณากด "รันใหม่" หรือเปลี่ยนเป็นเลขที่ไม่ซ้ำค่ะ`
                     );
                 }
                 return false;
@@ -2647,10 +2656,11 @@
                             <p class="text-[11px] text-slate-500">รวม ${escapeHtmlAttr(bill.totalTons)} ${escapeHtmlAttr(bill.unitName || '')}</p>
                         </div>
                     </div>
-                    <div class="mt-2.5 pt-2 border-t border-slate-200/80 flex items-center justify-end gap-2">
-                        <button type="button" onclick="deleteSavedBill('${bill.id}')" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded hover:bg-rose-50 transition cursor-pointer">
+                    <div class="mt-2.5 pt-2 border-t border-slate-200/80 flex items-center justify-end gap-2 flex-wrap">
+                        <button type="button" onclick="deleteSavedBill('${bill.id}')" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded hover:bg-rose-50 transition cursor-pointer mr-auto">
                             ลบ
                         </button>
+                        ${getBillCategoryKey(bill.docType) !== 'tax_invoice' ? `<button type="button" onclick="openBillAsTaxInvoice('${bill.id}')" class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">ออกใบกำกับ (เลขเดิม)</button>` : ''}
                         <button type="button" onclick="loadSavedBill('${bill.id}')" class="text-xs font-semibold text-white bg-[#0B6E3D] hover:bg-[#08522D] px-3 py-1.5 rounded-lg transition cursor-pointer">
                             เปิดบิลนี้
                         </button>
@@ -3332,6 +3342,10 @@
 
         function applyDeliveryNoteLayout() {
             const deliveryOnly = isDeliveryNoteOnlyMode();
+            const docNumberBox = document.getElementById('docNumberBox');
+            const docNumberWarn = document.getElementById('docNumberDuplicateWarning');
+            if (docNumberBox) docNumberBox.style.display = deliveryOnly ? 'none' : '';
+            if (deliveryOnly && docNumberWarn) docNumberWarn.classList.add('hidden');
             const thSeq = document.getElementById('thSeq');
             const thDesc = document.getElementById('thDesc');
             const thQty = document.getElementById('thQty');
@@ -3924,7 +3938,11 @@
             }
 
             if (!Array.isArray(customPriceBook.products)) customPriceBook.products = [];
-            if (!getAllCatalogProductNames().some(p => normalizeKeyText(p) === normalizeKeyText(prodName))) {
+            const normNew = normalizeKeyText(prodName);
+            if (Array.isArray(customPriceBook.hiddenProducts)) {
+                customPriceBook.hiddenProducts = customPriceBook.hiddenProducts.filter(p => normalizeKeyText(p) !== normNew);
+            }
+            if (!getAllCatalogProductNames().some(p => normalizeKeyText(p) === normNew)) {
                 customPriceBook.products.unshift(prodName);
             }
             const brandSelEl = document.getElementById('newPriceBookProductBrand');
@@ -3982,6 +4000,9 @@
                 return String(b.id || '').localeCompare(String(a.id || ''));
             });
 
+            const hiddenSet = new Set((customPriceBook.hiddenProducts || []).map(p => normalizeKeyText(p)));
+            const officialNamesSet = new Set(getAllCatalogProductNames().map(n => normalizeKeyText(n)));
+
             sortedBills.forEach(bill => {
                 const billCustNorm = normalizeKeyText(bill.customerName);
                 const isSameCustomer = Boolean(normCust) && billCustNorm === normCust;
@@ -3990,12 +4011,13 @@
                 const billIsTax = billCat === 'tax_invoice';
                 const billUnit = bill.unitName !== undefined ? bill.unitName : '';
 
-                const officialNamesSet = new Set(getAllCatalogProductNames().map(n => normalizeKeyText(n)));
                 (bill.items || []).forEach(it => {
                     const rawDesc = String(it.desc || '').trim();
                     const price = parseNumber(it.price);
                     if (!rawDesc) return;
-                    if (price <= 0 && !officialNamesSet.has(normalizeKeyText(rawDesc))) return;
+                    const normDesc = normalizeKeyText(rawDesc);
+                    if (hiddenSet.has(normDesc)) return;
+                    if (price <= 0 && !officialNamesSet.has(normDesc)) return;
                     const entry = ensureEntry(rawDesc);
 
                     if (isSameCustomer && isSameCategory && entry.customerCategoryPrice === null && price > 0) {
@@ -4100,7 +4122,57 @@
                 `;
             }).join('');
 
+            menu.dataset.activeIndex = '-1';
             menu.classList.remove('hidden');
+        }
+
+        function handleProductAutocompleteKeydown(event, inputEl) {
+            const cell = inputEl.closest('td');
+            const menu = cell ? cell.querySelector('.product-autocomplete') : null;
+            if (!menu || menu.classList.contains('hidden')) return false;
+
+            const items = Array.from(menu.querySelectorAll('.autocomplete-item'));
+            if (items.length === 0) return false;
+
+            let activeIdx = parseInt(menu.dataset.activeIndex ?? '-1', 10);
+            if (Number.isNaN(activeIdx)) activeIdx = -1;
+
+            const setActiveItem = (nextIdx) => {
+                items.forEach((el, i) => el.classList.toggle('active', i === nextIdx));
+                menu.dataset.activeIndex = String(nextIdx);
+                if (nextIdx >= 0 && items[nextIdx]) {
+                    items[nextIdx].scrollIntoView({ block: 'nearest' });
+                }
+            };
+
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                const nextIdx = (activeIdx + 1) % items.length;
+                setActiveItem(nextIdx);
+                return true;
+            }
+
+            if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                const nextIdx = activeIdx <= 0 ? items.length - 1 : activeIdx - 1;
+                setActiveItem(nextIdx);
+                return true;
+            }
+
+            if (event.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
+                event.preventDefault();
+                selectProductSuggestion(event, items[activeIdx]);
+                return true;
+            }
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                menu.dataset.activeIndex = '-1';
+                menu.classList.add('hidden');
+                return true;
+            }
+
+            return false;
         }
 
         function selectProductSuggestion(event, itemEl) {
@@ -4625,6 +4697,9 @@ function doPost(e) {
         }
 
         function handleRowKeydown(event, inputEl) {
+            if (inputEl.classList.contains('item-desc') && handleProductAutocompleteKeydown(event, inputEl)) {
+                return;
+            }
             const currentRow = inputEl.closest('tr');
             const tbody = document.getElementById('itemsBody');
             if (!currentRow || !tbody) return;
@@ -4761,7 +4836,7 @@ function doPost(e) {
                     <input type="text" value="${escapeHtmlAttr(seqVal)}" placeholder="${index}" class="combo-input combo-seq text-center">
                 </td>
                 <td class="relative">
-                    <input type="text" value="${escapeHtmlAttr(descVal)}" placeholder="รหัสสินค้า/รายละเอียด..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" class="combo-input combo-desc font-medium">
+                    <input type="text" value="${escapeHtmlAttr(descVal)}" placeholder="รหัสสินค้า/รายละเอียด..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleProductAutocompleteKeydown(event, this)" class="combo-input combo-desc font-medium">
                     <div class="product-autocomplete autocomplete-dropdown hidden"></div>
                 </td>
                 <td>
@@ -5026,7 +5101,13 @@ function doPost(e) {
                     setEditingBillState(null);
                     if (!document.getElementById('docNumberInput')?.value.trim()) {
                         assignNextRunningDocNumber(false);
+                    } else {
+                        validateUniqueDocNumberUI(false);
                     }
+                    showStatusNotice(
+                        `สลับเป็น ${select.value} (คงเลขที่เดิม)`,
+                        'ระบบแยกเป็นเอกสารใหม่ให้แล้ว กด "บันทึก" หรือ "พิมพ์ / บันทึก PDF" เพื่อเก็บเข้าประวัติได้เลยค่ะ'
+                    );
                 }
             }
 
@@ -5619,7 +5700,7 @@ function doPost(e) {
                 totalQtyLabelText: document.getElementById('totalQtyLabelText')?.textContent.trim() || 'รวมจำนวน',
                 docDate: document.getElementById('docDate')?.value || '',
                 docDateDisplay: document.getElementById('docDateDisplay')?.textContent || '',
-                docNumber: (document.getElementById('docNumberInput')?.value || '').trim(),
+                docNumber: isDeliveryNoteOnlyMode() ? '' : getActiveDocNumberValue(),
                 customerName: (document.getElementById('customerName')?.value || '').trim() || 'ไม่ระบุชื่อลูกค้า',
                 customerAddress: document.getElementById('customerAddress')?.value || '',
                 shipping: document.getElementById('shippingInput')?.value || '0.00',
@@ -5662,7 +5743,7 @@ function doPost(e) {
         function upsertBillRecord(record) {
             const normalizedNo = normalizeDocNumberKey(record.docNumber);
             if (normalizedNo) {
-                const duplicateBill = findDuplicateBillByDocNumber(record.docNumber);
+                const duplicateBill = findDuplicateBillByDocNumber(record.docNumber, record.docType);
                 if (duplicateBill) {
                     return {
                         action: 'duplicate_number',
@@ -5756,6 +5837,43 @@ function doPost(e) {
             }
         }
 
+        function openBillAsTaxInvoice(billId) {
+            const bill = savedBillsHistory.find(item => item.id === billId);
+            if (!bill) {
+                showStatusNotice('ไม่พบข้อมูลบิล', 'ไม่พบบิลรายการนี้ในระบบแล้วค่ะ');
+                return;
+            }
+            const normNo = normalizeDocNumberKey(bill.docNumber);
+            if (normNo) {
+                const existingTax = savedBillsHistory.find(b =>
+                    b && getBillCategoryKey(b.docType) === 'tax_invoice' && normalizeDocNumberKey(b.docNumber) === normNo
+                );
+                if (existingTax) {
+                    loadSavedBill(existingTax.id);
+                    showStatusNotice(
+                        'มีใบกำกับเลขที่นี้อยู่แล้ว',
+                        `เปิดใบกำกับเลขที่ "${existingTax.docNumber}" ที่เคยสร้างไว้ให้แก้ไขแล้วค่ะ`
+                    );
+                    return;
+                }
+            }
+
+            loadSavedBill(billId);
+            const docTypeSelect = document.getElementById('docTypeSelect');
+            if (docTypeSelect) {
+                docTypeSelect.value = 'ใบกำกับ';
+                updateDocType();
+            }
+            validateUniqueDocNumberUI(false);
+            const archivedOk = autoArchiveCurrentBillIfNeeded();
+            if (archivedOk) {
+                showStatusNotice(
+                    'สร้างและบันทึกใบกำกับแล้ว',
+                    `สร้างใบกำกับเลขที่ "${bill.docNumber || '-'}" จากบิลเดิมและบันทึกเข้าประวัติเรียบร้อยค่ะ`
+                );
+            }
+        }
+
         function loadSavedBill(billId) {
             try {
                 const bill = savedBillsHistory.find(item => item.id === billId);
@@ -5763,6 +5881,7 @@ function doPost(e) {
                     showStatusNotice('ไม่พบข้อมูลบิล', 'ไม่พบบิลรายการนี้ในระบบแล้วค่ะ');
                     return;
                 }
+                editingBillId = null;
 
                 const companySelect = document.getElementById('companyProfileSelect');
                 if (bill.companyKey === 'none' || (bill.companyKey && companyProfiles[bill.companyKey])) {
