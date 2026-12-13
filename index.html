@@ -737,9 +737,14 @@
             <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div>
                     <h3 class="font-heading text-lg font-bold text-slate-900">จัดการฐานข้อมูลสินค้าและราคาประจำลูกค้า</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">ปรับแก้ราคาขึ้น-ลงรายเจ้าหรือเพิ่มสินค้าใหม่ได้ทันที ระบบจะจำถาวรและแนะนำราคาให้อัตโนมัติเวลาเปิดบิลค่ะ</p>
+                    <p class="text-xs text-slate-500 mt-0.5">ปรับแก้ราคาขึ้น-ลงรายเจ้าหรือเพิ่มสินค้าใหม่ได้ทันที ระบบจะจำถาวรและบันทึกประวัติวันที่ปรับราคาให้ค่ะ</p>
                 </div>
-                <button type="button" onclick="closePriceBookModal()" class="text-slate-500 hover:text-slate-800 text-sm font-medium px-2.5 py-1 rounded-lg hover:bg-slate-100 cursor-pointer">ปิด</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="togglePriceHistoryViewBtn" onclick="togglePriceHistoryView()" class="text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        ประวัติปรับราคา (<span id="priceHistoryCountBadge">0</span>)
+                    </button>
+                    <button type="button" onclick="closePriceBookModal()" class="text-slate-500 hover:text-slate-800 text-sm font-medium px-2.5 py-1 rounded-lg hover:bg-slate-100 cursor-pointer">ปิด</button>
+                </div>
             </div>
 
             <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -789,19 +794,51 @@
                 <button type="button" onclick="addNewProductToPriceBook()" class="bg-[#0B6E3D] hover:bg-[#08522D] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">+ เพิ่มสินค้า</button>
             </div>
 
-            <div class="mt-3 flex-1 overflow-y-auto border border-slate-200 rounded-lg">
+            <div id="priceBookMainTableWrap" class="mt-3 flex-1 overflow-y-auto border border-slate-200 rounded-lg">
                 <table class="w-full text-xs text-left">
                     <thead class="bg-slate-100 text-slate-700 sticky top-0">
                         <tr>
                             <th class="px-3 py-2 font-semibold">รายการสินค้า</th>
                             <th class="px-2 py-2 font-semibold w-36">หมวดแบรนด์</th>
                             <th class="px-3 py-2 font-semibold w-32 text-right">ราคา/ตัน (บาท)</th>
-                            <th class="px-2 py-2 font-semibold w-24 text-center">สถานะ</th>
+                            <th class="px-2 py-2 font-semibold w-32 text-center">สถานะ / ปรับล่าสุด</th>
                             <th class="px-2 py-2 font-semibold w-24 text-center">จัดการ</th>
                         </tr>
                     </thead>
                     <tbody id="priceBookTableBody" class="divide-y divide-slate-200"></tbody>
                 </table>
+            </div>
+
+            <div id="priceHistoryPanelWrap" class="hidden mt-3 flex-1 flex flex-col min-h-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 bg-amber-50/70 border border-amber-200 rounded-lg p-2.5 text-xs">
+                    <div class="flex flex-wrap items-center gap-2 flex-1">
+                        <input type="text" id="priceHistorySearchInput" oninput="renderPriceHistoryTable()" placeholder="ค้นหาสินค้า / ลูกค้า..." class="w-44 bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-600">
+                        <select id="priceHistoryDirectionFilter" onchange="renderPriceHistoryTable()" class="bg-white border border-slate-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-amber-600 cursor-pointer">
+                            <option value="all">ทั้งหมด (ขึ้น/ลง)</option>
+                            <option value="up">ปรับขึ้นอย่างเดียว (▲)</option>
+                            <option value="down">ปรับลงอย่างเดียว (▼)</option>
+                        </select>
+                        <input type="date" id="priceHistoryDateFilter" onchange="renderPriceHistoryTable()" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-amber-600">
+                        <button type="button" onclick="document.getElementById('priceHistoryDateFilter').value=''; renderPriceHistoryTable();" class="text-slate-500 hover:text-slate-800 px-1.5 py-1 rounded hover:bg-white cursor-pointer">ล้างวันที่</button>
+                    </div>
+                    <button type="button" onclick="copyPriceHistorySummary()" class="bg-[#0B6E3D] hover:bg-[#08522D] text-white font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        คัดลอกสรุปส่งไลน์
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto border border-slate-200 rounded-lg">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                            <tr>
+                                <th class="px-3 py-2 font-semibold w-36">วัน / เวลาที่ปรับ</th>
+                                <th class="px-3 py-2 font-semibold">รายการสินค้า</th>
+                                <th class="px-3 py-2 font-semibold">ลูกค้า / ประเภท</th>
+                                <th class="px-3 py-2 font-semibold text-right">ราคาเดิม → ใหม่</th>
+                                <th class="px-3 py-2 font-semibold text-right w-28">ปรับขึ้น / ลง</th>
+                            </tr>
+                        </thead>
+                        <tbody id="priceHistoryTableBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
@@ -1524,22 +1561,25 @@
             }
         };
 
-        let customPriceBook = { products: [], prices: {}, hiddenProducts: [] };
+        let customPriceBook = { products: [], prices: {}, hiddenProducts: [], brands: {}, customBrands: [], priceHistory: [] };
         let editingPriceBookProduct = null;
         let currentDevicePrefix = '';
 
         function loadCustomPriceBook() {
             try {
                 const raw = window.localStorage.getItem(CUSTOM_PRICE_BOOK_STORAGE_KEY);
-                if (!raw) return { products: [], prices: {}, hiddenProducts: [] };
+                if (!raw) return { products: [], prices: {}, hiddenProducts: [], brands: {}, customBrands: [], priceHistory: [] };
                 const parsed = JSON.parse(raw);
                 return {
                     products: Array.isArray(parsed.products) ? parsed.products : [],
                     prices: (parsed.prices && typeof parsed.prices === 'object') ? parsed.prices : {},
-                    hiddenProducts: Array.isArray(parsed.hiddenProducts) ? parsed.hiddenProducts : []
+                    hiddenProducts: Array.isArray(parsed.hiddenProducts) ? parsed.hiddenProducts : [],
+                    brands: (parsed.brands && typeof parsed.brands === 'object') ? parsed.brands : {},
+                    customBrands: Array.isArray(parsed.customBrands) ? parsed.customBrands : [],
+                    priceHistory: Array.isArray(parsed.priceHistory) ? parsed.priceHistory : []
                 };
             } catch (e) {
-                return { products: [], prices: {}, hiddenProducts: [] };
+                return { products: [], prices: {}, hiddenProducts: [], brands: {}, customBrands: [], priceHistory: [] };
             }
         }
 
@@ -2995,7 +3035,8 @@
                             prices: (data.priceBook.prices && typeof data.priceBook.prices === 'object') ? data.priceBook.prices : {},
                             hiddenProducts: Array.isArray(data.priceBook.hiddenProducts) ? data.priceBook.hiddenProducts : [],
                             brands: (data.priceBook.brands && typeof data.priceBook.brands === 'object') ? data.priceBook.brands : {},
-                            customBrands: Array.isArray(data.priceBook.customBrands) ? data.priceBook.customBrands : []
+                            customBrands: Array.isArray(data.priceBook.customBrands) ? data.priceBook.customBrands : [],
+                            priceHistory: Array.isArray(data.priceBook.priceHistory) ? data.priceBook.priceHistory : []
                         };
                         try {
                             window.localStorage.setItem(CUSTOM_PRICE_BOOK_STORAGE_KEY, JSON.stringify(customPriceBook));
@@ -3542,6 +3583,7 @@
             sel.innerHTML = baseOptions.map(o => `<option value="${escapeHtmlAttr(o.value)}">${escapeHtmlAttr(o.label)}</option>`).join('');
             sel.value = knownVals.has(currentCust) ? currentCust : '__default__';
 
+            togglePriceHistoryView(false);
             renderPriceBookTable();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3822,21 +3864,47 @@
             const products = searchMatched.filter(p => activePriceBookBrandFilter === 'all' || detectProductBrand(p) === activePriceBookBrandFilter);
 
             if (countEl) countEl.textContent = `แสดง ${products.length} รายการ (${catKey === 'tax_invoice' ? 'ราคาหน้าตั๋ว - ใบกำกับ' : 'ราคาส่ง - ขายสด'})`;
+            updatePriceHistoryBadgeCount();
+
+            const resolvedCatalog = buildProductPriceCatalog(custKey === '__default__' ? '' : custKey, catKey);
+            const catalogByNorm = new Map(resolvedCatalog.map(it => [normalizeKeyText(it.desc), it]));
 
             const renderProductRow = (prodName) => {
                 const brand = detectProductBrand(prodName);
                 const customVal = getCustomPriceBookValue(custKey, catKey, prodName);
-                const defaultVal = catKey === 'tax_invoice'
+                const catItem = catalogByNorm.get(normalizeKeyText(prodName)) || null;
+                const generalFallbackVal = catKey === 'tax_invoice'
                     ? getDefaultTicketPriceValue(prodName)
-                    : (custKey === '__default__'
-                        ? getDefaultGeneralPriceValue(prodName)
-                        : getDefaultCustomerPriceValue(custKey, prodName));
-                const displayVal = customVal !== null ? customVal : (defaultVal !== null ? defaultVal : '');
-                const badge = customVal !== null
-                    ? '<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-semibold">ปรับราคาแล้ว</span>'
-                    : (defaultVal !== null
-                        ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">${catKey === 'tax_invoice' ? 'หน้าตั๋วตั้งต้น' : 'ราคาส่งตั้งต้น'}</span>`
-                        : '<span class="text-slate-400 text-[10px]">ยังไม่ตั้งราคา</span>');
+                    : getDefaultGeneralPriceValue(prodName);
+
+                let displayVal = '';
+                let badge = '<span class="text-slate-400 text-[10px]">ยังไม่ตั้งราคา</span>';
+
+                if (customVal !== null) {
+                    displayVal = customVal;
+                    badge = '<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-semibold">ปรับราคาแล้ว</span>';
+                } else if (custKey !== '__default__' && catItem && catItem.customerCategoryPrice !== null) {
+                    displayVal = catItem.customerCategoryPrice;
+                    badge = `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-medium">${catKey === 'tax_invoice' ? 'ราคาใบกำกับล่าสุดเจ้านี้' : 'ราคาบิลล่าสุดเจ้านี้'}</span>`;
+                } else if (custKey !== '__default__' && catKey !== 'tax_invoice' && getDefaultCustomerPriceValue(custKey, prodName) !== null) {
+                    displayVal = getDefaultCustomerPriceValue(custKey, prodName);
+                    badge = '<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">ราคาส่งตั้งต้นเจ้านี้</span>';
+                } else if (custKey !== '__default__' && catKey !== 'tax_invoice' && catItem && catItem.customerNonTaxPrice !== null) {
+                    displayVal = catItem.customerNonTaxPrice;
+                    badge = '<span class="inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-medium">ราคาขายสดล่าสุดเจ้านี้</span>';
+                } else if (catItem && catItem.customBookGeneralPrice !== null) {
+                    displayVal = catItem.customBookGeneralPrice;
+                    badge = `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px]">${custKey === '__default__' ? 'ปรับราคากลางแล้ว' : 'ใช้ราคากลางที่ตั้งไว้'}</span>`;
+                } else if (catItem && catItem.categoryGeneralPrice !== null) {
+                    displayVal = catItem.categoryGeneralPrice;
+                    badge = `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px]">${custKey === '__default__' ? 'ราคากลางจากบิลล่าสุด' : 'ใช้ราคากลางจากบิล'}</span>`;
+                } else if (generalFallbackVal !== null) {
+                    displayVal = generalFallbackVal;
+                    const fallbackLabel = custKey === '__default__'
+                        ? (catKey === 'tax_invoice' ? 'หน้าตั๋วตั้งต้น' : 'ราคาส่งตั้งต้น')
+                        : 'ใช้ราคากลางตั้งต้น';
+                    badge = `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">${fallbackLabel}</span>`;
+                }
 
                 const isEditingName = editingPriceBookProduct === prodName;
                 const nameCellHtml = isEditingName
@@ -3861,16 +3929,29 @@
                             <button type="button" onclick="deletePriceBookProduct('${escapeHtmlAttr(prodName)}')" class="text-[11px] font-medium text-rose-600 hover:text-rose-800 hover:underline cursor-pointer">ลบ</button>
                        </div>`;
 
+                const latestLog = findLatestPriceChangeLog(custKey, catKey, prodName);
+                let latestLogHtml = '';
+                if (latestLog) {
+                    const diffVal = Number(latestLog.diff || 0);
+                    const diffTag = latestLog.oldPrice > 0 && latestLog.newPrice > 0 && diffVal !== 0
+                        ? (diffVal > 0
+                            ? `<span class="text-emerald-700 font-semibold">▲+${formatMoney(diffVal)}</span>`
+                            : `<span class="text-rose-600 font-semibold">▼${formatMoney(diffVal)}</span>`)
+                        : '';
+                    latestLogHtml = `<div class="text-[10px] text-slate-500 mt-0.5 leading-tight">ปรับ ${escapeHtmlAttr(latestLog.dateDisplay)} ${diffTag}</div>`;
+                }
+
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="px-3 py-2 font-medium text-slate-800">${nameCellHtml}</td>
                         <td class="px-2 py-1.5">${brandSelectHtml}</td>
                         <td class="px-3 py-1.5 text-right">
                             <input type="number" value="${displayVal}" placeholder="0"
-                                onchange="updatePriceBookEntry('${escapeHtmlAttr(custKey)}', '${escapeHtmlAttr(catKey)}', '${escapeHtmlAttr(prodName)}', this.value)"
+                                data-prev-price="${displayVal !== '' ? displayVal : 0}"
+                                onchange="updatePriceBookEntry('${escapeHtmlAttr(custKey)}', '${escapeHtmlAttr(catKey)}', '${escapeHtmlAttr(prodName)}', this.value, this.getAttribute('data-prev-price'))"
                                 class="w-28 text-right font-mono font-semibold text-slate-900 border border-slate-300 rounded px-2 py-1 focus:outline-none focus:border-[#0B6E3D]">
                         </td>
-                        <td class="px-2 py-2 text-center">${badge}</td>
+                        <td class="px-2 py-2 text-center">${badge}${latestLogHtml}</td>
                         <td class="px-2 py-2 text-center whitespace-nowrap">${actionCellHtml}</td>
                     </tr>
                 `;
@@ -3901,17 +3982,199 @@
             }
         }
 
-        function updatePriceBookEntry(custKey, catKey, prodName, rawVal) {
+        let isPriceHistoryViewOpen = false;
+
+        function updatePriceHistoryBadgeCount() {
+            const el = document.getElementById('priceHistoryCountBadge');
+            const total = Array.isArray(customPriceBook?.priceHistory) ? customPriceBook.priceHistory.length : 0;
+            if (el) el.textContent = String(total);
+        }
+
+        function findLatestPriceChangeLog(custKey, catKey, prodName) {
+            const list = Array.isArray(customPriceBook?.priceHistory) ? customPriceBook.priceHistory : [];
+            const normProd = normalizeKeyText(prodName);
+            return list.find(log =>
+                log &&
+                log.custKey === custKey &&
+                log.catKey === catKey &&
+                normalizeKeyText(log.prodName) === normProd
+            ) || null;
+        }
+
+        function recordPriceChangeLog(custKey, catKey, prodName, oldPriceVal, newPriceVal) {
+            const oldNum = parseNumber(oldPriceVal);
+            const newNum = parseNumber(newPriceVal);
+            if (oldNum === newNum) return;
+
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const isoDate = `${yyyy}-${mm}-${dd}`;
+            const dateDisplay = `${dd}/${mm}/${yyyy + 543}`;
+            const timeDisplay = `${hh}:${min}`;
+            const custLabel = custKey === '__default__' ? 'ราคากลาง (ทั่วไป)' : custKey;
+            const catLabel = catKey === 'tax_invoice' ? 'หน้าตั๋ว (ใบกำกับ)' : 'ราคาส่ง (ขายสด)';
+            const diff = newNum > 0 && oldNum > 0 ? (newNum - oldNum) : 0;
+
+            if (!Array.isArray(customPriceBook.priceHistory)) customPriceBook.priceHistory = [];
+            customPriceBook.priceHistory.unshift({
+                id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                timestamp: now.getTime(),
+                isoDate,
+                dateDisplay,
+                timeDisplay,
+                custKey,
+                custLabel,
+                catKey,
+                catLabel,
+                prodName,
+                oldPrice: oldNum,
+                newPrice: newNum,
+                diff
+            });
+            if (customPriceBook.priceHistory.length > 500) {
+                customPriceBook.priceHistory = customPriceBook.priceHistory.slice(0, 500);
+            }
+            updatePriceHistoryBadgeCount();
+        }
+
+        function togglePriceHistoryView(forceOpen) {
+            const mainWrap = document.getElementById('priceBookMainTableWrap');
+            const histWrap = document.getElementById('priceHistoryPanelWrap');
+            const btn = document.getElementById('togglePriceHistoryViewBtn');
+            const countEl = document.getElementById('priceBookCountText');
+            if (!mainWrap || !histWrap) return;
+
+            isPriceHistoryViewOpen = typeof forceOpen === 'boolean' ? forceOpen : !isPriceHistoryViewOpen;
+            mainWrap.classList.toggle('hidden', isPriceHistoryViewOpen);
+            histWrap.classList.toggle('hidden', !isPriceHistoryViewOpen);
+
+            if (btn) {
+                if (isPriceHistoryViewOpen) {
+                    btn.innerHTML = '← กลับหน้าตารางราคา';
+                    btn.className = 'text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-3 py-1.5 rounded-lg transition cursor-pointer';
+                } else {
+                    const total = Array.isArray(customPriceBook?.priceHistory) ? customPriceBook.priceHistory.length : 0;
+                    btn.innerHTML = `ประวัติปรับราคา (<span id="priceHistoryCountBadge">${total}</span>)`;
+                    btn.className = 'text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-lg transition cursor-pointer';
+                }
+            }
+
+            if (isPriceHistoryViewOpen) {
+                renderPriceHistoryTable();
+            } else if (countEl) {
+                renderPriceBookTable();
+            }
+        }
+
+        function getFilteredPriceHistoryList() {
+            const list = Array.isArray(customPriceBook?.priceHistory) ? customPriceBook.priceHistory : [];
+            const q = normalizeKeyText(document.getElementById('priceHistorySearchInput')?.value || '');
+            const dir = document.getElementById('priceHistoryDirectionFilter')?.value || 'all';
+            const dateFilter = document.getElementById('priceHistoryDateFilter')?.value || '';
+
+            return list.filter(log => {
+                if (!log) return false;
+                if (dateFilter && log.isoDate !== dateFilter) return false;
+                if (dir === 'up' && !(log.oldPrice > 0 && log.newPrice > log.oldPrice)) return false;
+                if (dir === 'down' && !(log.oldPrice > 0 && log.newPrice > 0 && log.newPrice < log.oldPrice)) return false;
+                if (q) {
+                    const hay = normalizeKeyText(`${log.prodName} ${log.custLabel} ${log.catLabel} ${log.dateDisplay}`);
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderPriceHistoryTable() {
+            const tbody = document.getElementById('priceHistoryTableBody');
+            const countEl = document.getElementById('priceBookCountText');
+            if (!tbody) return;
+            const filtered = getFilteredPriceHistoryList();
+            if (countEl) countEl.textContent = `ประวัติการปรับราคา ${filtered.length} รายการ`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">ยังไม่มีประวัติการปรับราคาตามเงื่อนไขที่เลือกค่ะ (เมื่อแก้ไขราคาในตาราง ระบบจะเริ่มบันทึกวันเวลาให้อัตโนมัติ)</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(log => {
+                const oldTxt = log.oldPrice > 0 ? formatMoney(log.oldPrice) : '-';
+                const newTxt = log.newPrice > 0 ? formatMoney(log.newPrice) : 'รีเซ็ตค่าเริ่มต้น';
+                let diffBadge = '<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">ตั้งราคาใหม่</span>';
+                if (log.newPrice === 0) {
+                    diffBadge = '<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">ล้างราคาเฉพาะ</span>';
+                } else if (log.oldPrice > 0 && log.diff > 0) {
+                    diffBadge = `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">▲ +${formatMoney(log.diff)}</span>`;
+                } else if (log.oldPrice > 0 && log.diff < 0) {
+                    diffBadge = `<span class="inline-block px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">▼ ${formatMoney(log.diff)}</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2 whitespace-nowrap text-slate-700">
+                            <div class="font-semibold">${escapeHtmlAttr(log.dateDisplay || '-')}</div>
+                            <div class="text-[10px] text-slate-400">เวลา ${escapeHtmlAttr(log.timeDisplay || '-')} น.</div>
+                        </td>
+                        <td class="px-3 py-2 font-semibold text-slate-900">${escapeHtmlAttr(log.prodName)}</td>
+                        <td class="px-3 py-2 text-slate-700">
+                            <div>${escapeHtmlAttr(log.custLabel)}</div>
+                            <div class="text-[10px] text-slate-500">${escapeHtmlAttr(log.catLabel)}</div>
+                        </td>
+                        <td class="px-3 py-2 text-right font-mono whitespace-nowrap">
+                            <span class="text-slate-400">${oldTxt}</span>
+                            <span class="mx-1 text-slate-400">→</span>
+                            <span class="font-bold text-slate-900">${newTxt}</span>
+                        </td>
+                        <td class="px-3 py-2 text-right whitespace-nowrap">${diffBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function copyPriceHistorySummary() {
+            const filtered = getFilteredPriceHistoryList().slice(0, 40);
+            if (filtered.length === 0) {
+                showStatusNotice('ยังไม่มีรายการให้คัดลอก', 'ยังไม่มีประวัติการปรับราคาในมุมมองนี้ค่ะ');
+                return;
+            }
+            const lines = ['📋 สรุปรายการปรับราคาสินค้า'];
+            filtered.forEach((log, idx) => {
+                const oldTxt = log.oldPrice > 0 ? formatMoney(log.oldPrice) : '-';
+                const newTxt = log.newPrice > 0 ? formatMoney(log.newPrice) : 'ค่าเริ่มต้น';
+                const diffTxt = (log.oldPrice > 0 && log.newPrice > 0 && log.diff !== 0)
+                    ? (log.diff > 0 ? ` (ปรับขึ้น +${formatMoney(log.diff)})` : ` (ปรับลง ${formatMoney(log.diff)})`)
+                    : '';
+                lines.push(`${idx + 1}. [${log.dateDisplay}] ${log.prodName} | ${log.custLabel} (${log.catLabel}): ${oldTxt} → ${newTxt} บาท${diffTxt}`);
+            });
+            const text = lines.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showStatusNotice('คัดลอกสรุปส่งไลน์แล้ว', `คัดลอกประวัติปรับราคา ${filtered.length} รายการเรียบร้อย สามารถนำไปวางส่งให้เจ้านายได้เลยค่ะ`);
+                }).catch(() => {
+                    showStatusNotice('คัดลอกไม่สำเร็จ', 'กรุณาเปิดดูตารางประวัติปรับราคาแล้วจดหรือแคปหน้าจอแทนนะคะ');
+                });
+            }
+        }
+
+        function updatePriceBookEntry(custKey, catKey, prodName, rawVal, prevDisplayedVal) {
             const num = parseNumber(rawVal);
             const bucketKey = getPriceBookBucketKey(custKey, catKey);
             if (!customPriceBook.prices) customPriceBook.prices = {};
             if (!customPriceBook.prices[bucketKey]) customPriceBook.prices[bucketKey] = {};
+
+            const existingCustom = getCustomPriceBookValue(custKey, catKey, prodName);
+            const oldPrice = existingCustom !== null ? existingCustom : parseNumber(prevDisplayedVal);
 
             if (num > 0) {
                 customPriceBook.prices[bucketKey][prodName] = num;
             } else {
                 delete customPriceBook.prices[bucketKey][prodName];
             }
+            recordPriceChangeLog(custKey, catKey, prodName, oldPrice, num);
             persistCustomPriceBook();
             renderPriceBookTable();
             const catLabel = catKey === 'tax_invoice' ? 'ใบกำกับ (หน้าตั๋ว)' : 'ขายสด (ราคาส่ง)';
@@ -3954,7 +4217,9 @@
             if (priceVal > 0) {
                 if (!customPriceBook.prices) customPriceBook.prices = {};
                 if (!customPriceBook.prices[bucketKey]) customPriceBook.prices[bucketKey] = {};
+                const oldPrice = getCustomPriceBookValue(custKey, catKey, prodName) || 0;
                 customPriceBook.prices[bucketKey][prodName] = priceVal;
+                recordPriceChangeLog(custKey, catKey, prodName, oldPrice, priceVal);
             }
             persistCustomPriceBook();
             nameEl.value = '';
@@ -3963,10 +4228,10 @@
             showStatusNotice('เพิ่มสินค้าใหม่แล้ว', `เพิ่ม "${prodName}" เข้าฐานข้อมูลเรียบร้อยค่ะ`);
         }
 
-        function buildProductPriceCatalog(currentCustomerName) {
+        function buildProductPriceCatalog(currentCustomerName, overrideCatKey = null) {
             const normCust = normalizeKeyText(currentCustomerName);
             const custPriceKey = resolveCustomerPriceKey(currentCustomerName);
-            const currentCat = getCurrentDocCategoryKey();
+            const currentCat = overrideCatKey || getCurrentDocCategoryKey();
             const isTaxInvoice = currentCat === 'tax_invoice';
             const priceBucketCat = isTaxInvoice ? 'tax_invoice' : 'cash_receipt';
             const catalogMap = new Map();
