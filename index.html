@@ -1899,10 +1899,40 @@
             }
         }
 
+        let autoSwitchedDeliveryUnit = false;
+
+        function convertMainTableQtyFactor(factor) {
+            if (!factor || factor === 1) return 0;
+            let convertedCount = 0;
+            document.querySelectorAll('#itemsBody tr').forEach(row => {
+                const qtyInput = row.querySelector('.item-qty');
+                if (!qtyInput || qtyInput.value.trim() === '') return;
+                const q = parseNumber(qtyInput.value);
+                if (q > 0) {
+                    const nextQ = Math.round((q * factor + Number.EPSILON) * 1000) / 1000;
+                    qtyInput.value = formatQty(nextQ);
+                    convertedCount++;
+                }
+            });
+            if (convertedCount > 0) {
+                calculateTotals();
+            }
+            return convertedCount;
+        }
+
         function applyUnitSelection() {
+            const prevUnit = currentUnitName;
+            autoSwitchedDeliveryUnit = false;
             const selectEl = document.getElementById('unitSelect');
             if (!selectEl) return;
             const val = selectEl.value;
+            if (isDeliveryNoteOnlyMode()) {
+                if (prevUnit === 'ตัน' && val === 'ลูก') {
+                    convertMainTableQtyFactor(20);
+                } else if (prevUnit === 'ลูก' && val === 'ตัน') {
+                    convertMainTableQtyFactor(1 / 20);
+                }
+            }
             if (val === 'custom') {
                 const qtyHeaderEl = isComboReceiptMode()
                     ? document.getElementById('comboQtyHeaderText')
@@ -5321,15 +5351,18 @@ function doPost(e) {
             });
 
             if (comboMode) {
+                const isTaxInv = getCurrentDocCategoryKey() === 'tax_invoice';
                 document.querySelectorAll('#comboItemsBody tr:not(.combo-filler-row)').forEach(row => {
                     const desc = (row.querySelector('.combo-desc')?.value || '').trim();
                     if (!desc) return;
                     const entry = catalogByNorm.get(normalizeKeyText(desc));
-                    if (!entry) return;
-                    const suggested = resolveSuggestedPriceEntry(entry);
                     const priceInput = row.querySelector('.combo-price');
-                    if (priceInput && suggested.price > 0) {
+                    if (!priceInput) return;
+                    const suggested = entry ? resolveSuggestedPriceEntry(entry) : { price: 0 };
+                    if (suggested.price > 0) {
                         priceInput.value = formatMoney(suggested.price);
+                    } else if (isTaxInv) {
+                        priceInput.value = '0.00';
                     }
                 });
                 calculateComboTotals();
@@ -5386,6 +5419,23 @@ function doPost(e) {
                 if (comboMode && !wasComboVisible) {
                     syncMainToComboForm();
                 }
+            }
+            const unitSel = document.getElementById('unitSelect');
+            if (isDeliveryNoteOnlyMode()) {
+                if (currentUnitName === 'ตัน') {
+                    autoSwitchedDeliveryUnit = true;
+                    if (unitSel) unitSel.value = 'ลูก';
+                    applyUnitLabels('ลูก');
+                    const converted = convertMainTableQtyFactor(20);
+                    if (converted > 0) {
+                        showStatusNotice('แปลงหน่วยเป็น "ลูก" แล้ว', `แปลงจำนวนสินค้า ${converted} รายการ จากตันเป็นลูก (1 ตัน = 20 ลูก) เรียบร้อยค่ะ`);
+                    }
+                }
+            } else if (autoSwitchedDeliveryUnit) {
+                autoSwitchedDeliveryUnit = false;
+                if (unitSel) unitSel.value = 'ตัน';
+                applyUnitLabels('ตัน');
+                convertMainTableQtyFactor(1 / 20);
             }
             applyDeliveryNoteLayout();
             refreshActiveTablePricesForDocType();
@@ -6071,8 +6121,35 @@ function doPost(e) {
             }
         }
 
+        function findMissingTaxInvoicePriceRow() {
+            if (getCurrentDocCategoryKey() !== 'tax_invoice') return null;
+            const rows = document.querySelectorAll('#comboItemsBody tr:not(.combo-filler-row)');
+            for (const row of rows) {
+                const desc = (row.querySelector('.combo-desc')?.value || '').trim();
+                const qty = parseNumber(row.querySelector('.combo-qty')?.value);
+                const priceInput = row.querySelector('.combo-price');
+                const price = parseNumber(priceInput?.value);
+                if ((desc || qty > 0) && price <= 0) {
+                    return { row, desc: desc || 'สินค้า', priceInput };
+                }
+            }
+            return null;
+        }
+
         function saveCurrentBillToHistory() {
             try {
+                const missingPrice = findMissingTaxInvoicePriceRow();
+                if (missingPrice) {
+                    if (missingPrice.priceInput) {
+                        missingPrice.priceInput.focus();
+                        missingPrice.priceInput.select();
+                    }
+                    showStatusNotice(
+                        'กรุณากรอกราคาหน้าตั๋วให้ครบ',
+                        `รายการ "${missingPrice.desc}" ยังมีราคาเป็น 0.00 กรุณากรอกราคาหน้าตั๋วให้ครบทุกรายการก่อนบันทึกค่ะ`
+                    );
+                    return;
+                }
                 const record = buildCurrentBillSnapshot();
                 const res = upsertBillRecord(record);
                 if (res.action === 'duplicate_number') {
@@ -6130,6 +6207,20 @@ function doPost(e) {
                 updateDocType();
             }
             validateUniqueDocNumberUI(false);
+            const missingPrice = findMissingTaxInvoicePriceRow();
+            if (missingPrice) {
+                if (missingPrice.priceInput) {
+                    setTimeout(() => {
+                        missingPrice.priceInput.focus();
+                        missingPrice.priceInput.select();
+                    }, 80);
+                }
+                showStatusNotice(
+                    'กรุณากรอกราคาหน้าตั๋วให้ครบ',
+                    `รายการ "${missingPrice.desc}" ยังไม่มีราคาหน้าตั๋ว (ตั้งเป็น 0.00 ไว้ให้แล้ว) กรุณากรอกราคาให้ครบก่อนกด "บันทึก" หรือ "พิมพ์ / PDF" ค่ะ`
+                );
+                return;
+            }
             const archivedOk = autoArchiveCurrentBillIfNeeded();
             if (archivedOk) {
                 showStatusNotice(
@@ -6166,6 +6257,7 @@ function doPost(e) {
                     updateDocType();
                 }
 
+                autoSwitchedDeliveryUnit = false;
                 if (bill.unitName !== undefined) {
                     applyUnitLabels(bill.unitName);
                     const unitSelect = document.getElementById('unitSelect');
@@ -6378,6 +6470,18 @@ function doPost(e) {
 
         function triggerPrintDocument() {
             try {
+                const missingPrice = findMissingTaxInvoicePriceRow();
+                if (missingPrice) {
+                    if (missingPrice.priceInput) {
+                        missingPrice.priceInput.focus();
+                        missingPrice.priceInput.select();
+                    }
+                    showStatusNotice(
+                        'กรุณากรอกราคาหน้าตั๋วให้ครบ',
+                        `รายการ "${missingPrice.desc}" ยังมีราคาเป็น 0.00 กรุณากรอกราคาหน้าตั๋วให้ครบทุกรายการก่อนพิมพ์ค่ะ`
+                    );
+                    return;
+                }
                 if (!validateUniqueDocNumberUI(true)) {
                     const currentNo = getActiveDocNumberValue();
                     showStatusNotice(
