@@ -1155,7 +1155,7 @@
                                 <td id="footQtyLabelCell" colspan="2" class="text-right pr-3 py-2 border border-slate-300 text-[#0B6E3D]">
                                     <span id="totalQtyLabelText" contenteditable="true" title="คลิกเพื่อแก้ไขข้อความรวมจำนวนได้เอง" class="inline-block px-1 rounded hover:bg-emerald-100 focus:bg-emerald-100 focus:outline-none cursor-text">รวมจำนวน (ตัน)</span>
                                 </td>
-                                <td id="totalTonsDisplay" class="text-center py-2 border border-slate-300 font-bold text-[#0B6E3D]">0</td>
+                                <td class="text-center py-2 border border-slate-300 font-bold text-[#0B6E3D]"><span id="totalTonsDisplay">0</span><span id="totalTonsHint" class="text-[11px] font-normal text-slate-600 ml-1 hidden"></span></td>
                                 <td id="footSubtotalLabelCell" class="text-right pr-2 py-2 border border-slate-300 text-slate-700 bg-white">
                                     รวมราคาสินค้า
                                 </td>
@@ -1883,6 +1883,7 @@
                 if (comboQtyHeaderEl) {
                     comboQtyHeaderEl.textContent = unitName ? `จำนวน (${unitName})` : 'จำนวน';
                 }
+                calculateTotals();
                 return;
             }
 
@@ -3500,7 +3501,10 @@
                     <div class="product-autocomplete autocomplete-dropdown hidden"></div>
                 </td>
                 <td>
-                    <input type="text" value="${qtyVal}" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                    <div class="flex items-center justify-center gap-1">
+                        <input type="text" value="${qtyVal}" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                        <span class="qty-ton-hint text-[11px] text-slate-500 font-normal whitespace-nowrap hidden"></span>
+                    </div>
                 </td>
                 <td style="${deliveryOnly ? 'display:none;' : ''}">
                     <input type="text" value="${priceVal}" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-price text-right font-medium text-slate-800">
@@ -5730,6 +5734,7 @@ function doPost(e) {
 
         function calculateTotals() {
             const rows = document.querySelectorAll('#itemsBody tr');
+            const showTonHint = isDeliveryNoteOnlyMode() && currentUnitName === 'ลูก';
             let totalTons = 0;
             let subtotal = 0;
 
@@ -5737,9 +5742,29 @@ function doPost(e) {
                 const qtyInput = row.querySelector('.item-qty');
                 const priceInput = row.querySelector('.item-price');
                 const amountCell = row.querySelector('.item-amount');
+                const tonHintEl = row.querySelector('.qty-ton-hint');
 
                 const qty = parseNumber(qtyInput.value);
                 const price = parseNumber(priceInput.value);
+
+                if (tonHintEl) {
+                    if (showTonHint && qty > 0) {
+                        const tonsVal = Math.round((qty / 20 + Number.EPSILON) * 1000) / 1000;
+                        tonHintEl.textContent = `(${formatQty(tonsVal)} ตัน)`;
+                        tonHintEl.classList.remove('hidden');
+                        qtyInput.style.width = 'auto';
+                        qtyInput.style.maxWidth = '72px';
+                        qtyInput.classList.remove('text-center');
+                        qtyInput.classList.add('text-right');
+                    } else {
+                        tonHintEl.textContent = '';
+                        tonHintEl.classList.add('hidden');
+                        qtyInput.style.width = '';
+                        qtyInput.style.maxWidth = '';
+                        qtyInput.classList.remove('text-right');
+                        qtyInput.classList.add('text-center');
+                    }
+                }
 
                 if (qty > 0 || price > 0) {
                     const rowAmount = Math.round((qty * price + Number.EPSILON) * 100) / 100;
@@ -5757,6 +5782,17 @@ function doPost(e) {
             const netTotal = Math.max(0, Math.round((subtotal + shipping - discount + Number.EPSILON) * 100) / 100);
 
             document.getElementById('totalTonsDisplay').textContent = totalTons > 0 ? formatQty(totalTons) : '0';
+            const totalHintEl = document.getElementById('totalTonsHint');
+            if (totalHintEl) {
+                if (showTonHint && totalTons > 0) {
+                    const totalInTons = Math.round((totalTons / 20 + Number.EPSILON) * 1000) / 1000;
+                    totalHintEl.textContent = `(${formatQty(totalInTons)} ตัน)`;
+                    totalHintEl.classList.remove('hidden');
+                } else {
+                    totalHintEl.textContent = '';
+                    totalHintEl.classList.add('hidden');
+                }
+            }
             document.getElementById('subtotalDisplay').textContent = formatMoney(subtotal);
             document.getElementById('netTotalDisplay').textContent = formatMoney(netTotal);
         }
