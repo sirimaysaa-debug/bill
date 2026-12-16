@@ -224,6 +224,10 @@
         }
 
         @media print {
+            tr.empty-seq-row .item-seq,
+            tr.empty-seq-row .combo-seq {
+                color: transparent !important;
+            }
             @page {
                 size: A4 portrait;
                 margin: 0;
@@ -339,6 +343,7 @@
                         <button type="button" onclick="addRow()" class="bg-slate-700 hover:bg-slate-600 text-white font-medium px-2 py-1 rounded-md transition cursor-pointer whitespace-nowrap">+ เพิ่ม</button>
                         <button type="button" onclick="removeRow()" class="bg-slate-700 hover:bg-rose-700 text-white font-medium px-2 py-1 rounded-md transition cursor-pointer whitespace-nowrap">- ลด</button>
                         <button type="button" onclick="saveCurrentBillToHistory()" class="bg-sky-600 hover:bg-sky-500 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">บันทึกบิล</button>
+                        <button type="button" onclick="copyBillSummaryForLine()" title="คัดลอกสรุปบิลนี้เป็นข้อความเพื่อส่งต่อใน LINE" class="bg-lime-700 hover:bg-lime-600 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">ส่งไลน์</button>
                         <button type="button" onclick="openPriceBookModal()" class="bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-medium px-2.5 py-1 rounded-md transition cursor-pointer border border-emerald-600/50 whitespace-nowrap">ราคาสินค้า</button>
                         <button type="button" onclick="toggleHistoryDrawer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">บิลที่บันทึก (<span id="savedBillsCount">0</span>)</button>
                         <button type="button" onclick="openSalesDashboardModal()" class="bg-purple-700 hover:bg-purple-600 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">สรุปยอดขาย</button>
@@ -411,9 +416,6 @@
                     </button>
                     <button type="button" onclick="openDriverPresetsModal()" class="bg-teal-900/70 hover:bg-teal-700 text-teal-200 hover:text-white px-2 py-0.5 rounded border border-teal-700/60 transition cursor-pointer font-medium">
                         รถ/คนขับประจำ
-                    </button>
-                    <button type="button" onclick="openSackConverterModal()" class="bg-amber-900/70 hover:bg-amber-700 text-amber-200 hover:text-white px-2 py-0.5 rounded border border-amber-700/60 transition cursor-pointer font-medium">
-                        ตัน ↔ กระสอบ
                     </button>
                 </div>
             </div>
@@ -951,6 +953,12 @@
                         </div>
                     </div>
 
+                    <div>
+                        <select id="billFilterWarehouse" onchange="setHistoryWarehouseFilter(this.value)" class="w-full bg-white text-[11px] font-medium text-slate-700 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0B6E3D] cursor-pointer">
+                            <option value="all">จุดรับสินค้า: ทั้งหมด</option>
+                        </select>
+                    </div>
+
                     <div class="flex items-center justify-between pt-1 border-t border-slate-200/80 text-[11px]">
                         <span id="filteredBillsSummary" class="text-slate-600 font-medium">แสดง 0 จากทั้งหมด 0 บิล</span>
                         <div class="flex items-center gap-2">
@@ -1451,7 +1459,7 @@
     </div>
 
     <script>
-        const DEFAULT_ROW_COUNT = 8;
+        const DEFAULT_ROW_COUNT = 1;
         const QUICK_CUSTOMERS_STORAGE_KEY = 'anusorn_quick_customers_v1';
         const SAVED_BILLS_STORAGE_KEY = 'anusorn_saved_bills_history_v1';
         const CLOUD_SYNC_CONFIG_KEY = 'anusorn_cloud_sync_config_v1';
@@ -1701,6 +1709,24 @@
         let savedBillsHistory = [];
         let editingBillId = null;
         let activeHistoryCustomerFilter = '';
+        let activeHistoryWarehouseFilter = 'all';
+
+        function detectOutsideWarehousePickup(bill) {
+            const remarks = String(bill?.remarks || '').trim();
+            if (!remarks) return null;
+            const hasPickupKeyword = /โกดัง|เข้ารับ|รับที่|รับเอง/.test(remarks);
+            if (!hasPickupKeyword) return null;
+            if (/กระต่าย|ต่าย/.test(remarks)) return { warehouse: 'กระต่าย', label: 'รับโกดังกระต่าย' };
+            if (/มงกุฎ|มงกุฏ/.test(remarks)) return { warehouse: 'มงกุฎ', label: 'รับโกดังมงกุฎ' };
+            if (/ยาร่า|ยารา/.test(remarks)) return { warehouse: 'ยาร่า', label: 'รับโกดังยาร่า' };
+            if (/หัววัว/.test(remarks)) return { warehouse: 'หัววัว', label: 'รับโกดังหัววัว' };
+            return { warehouse: 'โกดังอื่นๆ', label: 'รับโกดังนอก' };
+        }
+
+        function setHistoryWarehouseFilter(whKey) {
+            activeHistoryWarehouseFilter = whKey || 'all';
+            renderSavedBillsList();
+        }
         let statusNoticeTimer = null;
 
         let cloudSyncState = {
@@ -1901,6 +1927,7 @@
         }
 
         let autoSwitchedDeliveryUnit = false;
+        let isLoadingSavedBill = false;
 
         function convertMainTableQtyFactor(factor) {
             if (!factor || factor === 1) return 0;
@@ -1921,19 +1948,35 @@
             return convertedCount;
         }
 
+        function convertUnitAndQuantities(mode) {
+            const unitSel = document.getElementById('unitSelect');
+            autoSwitchedDeliveryUnit = false;
+            if (mode === 'to_bags') {
+                if (currentUnitName === 'ลูก') {
+                    showStatusNotice('หน่วยเป็น "ลูก" อยู่แล้ว', 'ระบบไม่ได้คูณ 20 ซ้ำให้เพื่อป้องกันตัวเลขเพี้ยนค่ะ');
+                    return;
+                }
+                if (unitSel) unitSel.value = 'ลูก';
+                applyUnitLabels('ลูก');
+                const cnt = convertMainTableQtyFactor(20);
+                showStatusNotice('แปลงเป็น "ลูก" แล้ว', cnt > 0 ? `แปลงจำนวน ${cnt} รายการ จากตันเป็นลูก (×20) เรียบร้อยค่ะ` : 'เปลี่ยนหน่วยเป็น "ลูก" เรียบร้อยค่ะ');
+            } else if (mode === 'to_tons') {
+                if (currentUnitName === 'ตัน') {
+                    showStatusNotice('หน่วยเป็น "ตัน" อยู่แล้ว', 'ระบบไม่ได้หาร 20 ซ้ำให้เพื่อป้องกันตัวเลขเพี้ยนค่ะ');
+                    return;
+                }
+                if (unitSel) unitSel.value = 'ตัน';
+                applyUnitLabels('ตัน');
+                const cnt = convertMainTableQtyFactor(1 / 20);
+                showStatusNotice('แปลงเป็น "ตัน" แล้ว', cnt > 0 ? `แปลงจำนวน ${cnt} รายการ จากลูกเป็นตัน (÷20) เรียบร้อยค่ะ` : 'เปลี่ยนหน่วยเป็น "ตัน" เรียบร้อยค่ะ');
+            }
+        }
+
         function applyUnitSelection() {
-            const prevUnit = currentUnitName;
             autoSwitchedDeliveryUnit = false;
             const selectEl = document.getElementById('unitSelect');
             if (!selectEl) return;
             const val = selectEl.value;
-            if (isDeliveryNoteOnlyMode()) {
-                if (prevUnit === 'ตัน' && val === 'ลูก') {
-                    convertMainTableQtyFactor(20);
-                } else if (prevUnit === 'ลูก' && val === 'ตัน') {
-                    convertMainTableQtyFactor(1 / 20);
-                }
-            }
             if (val === 'custom') {
                 const qtyHeaderEl = isComboReceiptMode()
                     ? document.getElementById('comboQtyHeaderText')
@@ -2512,6 +2555,9 @@
 
         function resetAllBillFilters() {
             activeHistoryCustomerFilter = '';
+            activeHistoryWarehouseFilter = 'all';
+            const whSelReset = document.getElementById('billFilterWarehouse');
+            if (whSelReset) whSelReset.value = 'all';
             const searchInput = document.getElementById('billSearchInput');
             const compSelect = document.getElementById('billFilterCompany');
             const docSelect = document.getElementById('billFilterDocType');
@@ -2586,6 +2632,7 @@
             const hasActiveFilter = Boolean(
                 rawKeyword ||
                 activeHistoryCustomerFilter ||
+                activeHistoryWarehouseFilter !== 'all' ||
                 companyFilter !== 'all' ||
                 docTypeFilter !== 'all' ||
                 monthFilter !== 'all' ||
@@ -2596,7 +2643,7 @@
                 resetAllBtn.classList.toggle('hidden', !hasActiveFilter);
             }
 
-            const filteredBills = savedBillsHistory.filter(bill => {
+            const preWarehouseBills = savedBillsHistory.filter(bill => {
                 if (activeHistoryCustomerFilter && String(bill.customerName || '').trim() !== activeHistoryCustomerFilter) {
                     return false;
                 }
@@ -2647,6 +2694,41 @@
                     if (!haystack.includes(rawKeyword) && !matchedDocNoCompact) return false;
                 }
                 return true;
+            });
+
+            const whCounts = { all: preWarehouseBills.length, outside_all: 0, 'กระต่าย': 0, 'มงกุฎ': 0, 'ยาร่า': 0, 'หัววัว': 0, 'โกดังอื่นๆ': 0 };
+            preWarehouseBills.forEach(bill => {
+                const wh = detectOutsideWarehousePickup(bill);
+                if (wh) {
+                    whCounts.outside_all += 1;
+                    whCounts[wh.warehouse] = (whCounts[wh.warehouse] || 0) + 1;
+                }
+            });
+            const whSelEl = document.getElementById('billFilterWarehouse');
+            if (whSelEl) {
+                const whOpts = [
+                    { key: 'all', label: `จุดรับสินค้า: ทั้งหมด (${whCounts.all})` },
+                    { key: 'outside_all', label: `เฉพาะรับโกดังนอกทั้งหมด (${whCounts.outside_all})` },
+                    { key: 'กระต่าย', label: `โกดังกระต่าย (${whCounts['กระต่าย']})` },
+                    { key: 'มงกุฎ', label: `โกดังมงกุฎ (${whCounts['มงกุฎ']})` },
+                    { key: 'ยาร่า', label: `โกดังยาร่า (${whCounts['ยาร่า']})` },
+                    { key: 'หัววัว', label: `โกดังหัววัว (${whCounts['หัววัว']})` },
+                    { key: 'โกดังอื่นๆ', label: `โกดังอื่นๆ (${whCounts['โกดังอื่นๆ']})` }
+                ];
+                whSelEl.innerHTML = whOpts.map(o => `<option value="${o.key}">${o.label}</option>`).join('');
+                whSelEl.value = activeHistoryWarehouseFilter;
+            }
+
+            const filteredBills = preWarehouseBills.filter(bill => {
+                if (activeHistoryWarehouseFilter !== 'all') {
+                    const wh = detectOutsideWarehousePickup(bill);
+                    if (activeHistoryWarehouseFilter === 'outside_all') {
+                        if (!wh) return false;
+                    } else if (!wh || wh.warehouse !== activeHistoryWarehouseFilter) {
+                        return false;
+                    }
+                }
+                return true;
             }).sort((a, b) => {
                 const diff = getBillSortTimestamp(b) - getBillSortTimestamp(a);
                 if (diff !== 0) return diff;
@@ -2692,6 +2774,7 @@
                 const companyBadgeClass = bill.companyKey === 'partner'
                     ? 'bg-amber-100 text-amber-800'
                     : (bill.companyKey === 'none' ? 'bg-slate-200 text-slate-700' : 'bg-sky-100 text-sky-800');
+                const whInfo = detectOutsideWarehousePickup(bill);
                 const previewItems = (bill.items || [])
                     .map(it => it.desc)
                     .filter(Boolean)
@@ -2710,6 +2793,7 @@
                                 <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
                                     ${escapeHtmlAttr(bill.docType)}
                                 </span>
+                                ${whInfo ? `<span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">${escapeHtmlAttr(whInfo.label)}</span>` : ''}
                                 ${bill.id === editingBillId ? '<span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-600 text-white">กำลังเปิดอยู่</span>' : ''}
                             </div>
                             <h4 class="font-heading text-sm font-bold text-slate-900 mt-1 truncate">
@@ -2731,6 +2815,7 @@
                         <button type="button" onclick="deleteSavedBill('${bill.id}')" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded hover:bg-rose-50 transition cursor-pointer mr-auto">
                             ลบ
                         </button>
+                        <button type="button" onclick="copyBillSummaryForLine('${bill.id}')" class="text-xs font-semibold text-lime-800 bg-lime-50 hover:bg-lime-100 border border-lime-300 px-2.5 py-1.5 rounded-lg transition cursor-pointer">ส่งไลน์</button>
                         ${getBillCategoryKey(bill.docType) !== 'tax_invoice' ? `<button type="button" onclick="openBillAsTaxInvoice('${bill.id}')" class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">ออกใบกำกับ (เลขเดิม)</button>` : ''}
                         <button type="button" onclick="loadSavedBill('${bill.id}')" class="text-xs font-semibold text-white bg-[#0B6E3D] hover:bg-[#08522D] px-3 py-1.5 rounded-lg transition cursor-pointer">
                             เปิดบิลนี้
@@ -3485,7 +3570,10 @@
 
         function createRowElement(index, item = {}) {
             const tr = document.createElement('tr');
-            const seqVal = item.seq !== undefined ? item.seq : '';
+            const hasRowData = Boolean((item.desc || '').trim() || parseNumber(item.qty) > 0 || parseNumber(item.price) > 0);
+            const seqVal = (item.seq !== undefined && String(item.seq).trim() !== '') ? item.seq : String(index);
+            const isAutoSeq = !(item.seq !== undefined && String(item.seq).trim() !== '');
+            if (!hasRowData && isAutoSeq) tr.classList.add('empty-seq-row');
             const descVal = item.desc || '';
             const qtyVal = item.qty ? formatQty(item.qty) : '';
             const priceVal = item.price ? formatMoney(item.price) : '';
@@ -3494,10 +3582,10 @@
 
             tr.innerHTML = `
                 <td class="text-center">
-                    <input type="text" value="${escapeHtmlAttr(seqVal)}" placeholder="${index}" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
+                    <input type="text" value="${escapeHtmlAttr(seqVal)}" placeholder="${index}" data-auto-seq="${isAutoSeq ? 'true' : 'false'}" oninput="this.dataset.autoSeq='false'" onkeydown="handleRowKeydown(event, this)" class="doc-input item-seq text-center text-slate-700 font-medium">
                 </td>
                 <td class="relative">
-                    <input type="text" value="${escapeHtmlAttr(descVal)}" placeholder="ระบุรายการปุ๋ย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
+                    <input type="text" value="${escapeHtmlAttr(descVal)}" placeholder="ระบุรายการปุ๋ย..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="autoFillMainRowSequences(); showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleRowKeydown(event, this)" class="doc-input item-desc font-medium text-slate-900">
                     <div class="product-autocomplete autocomplete-dropdown hidden"></div>
                 </td>
                 <td>
@@ -5122,7 +5210,10 @@ function doPost(e) {
                 return tr;
             }
 
-            const seqVal = item.seq !== undefined && item.seq !== '' ? item.seq : (item.desc || item.qty || item.price ? String(index) : '');
+            const hasComboData = Boolean((item.desc || '').trim() || parseNumber(item.qty) > 0 || parseNumber(item.price) > 0 || parseNumber(item.disc) > 0);
+            const seqVal = (item.seq !== undefined && String(item.seq).trim() !== '') ? item.seq : String(index);
+            const isComboAutoSeq = !(item.seq !== undefined && String(item.seq).trim() !== '');
+            if (!hasComboData && isComboAutoSeq) tr.classList.add('empty-seq-row');
             const descVal = item.desc || '';
             const qtyNum = parseNumber(item.qty);
             const priceNum = parseNumber(item.price);
@@ -5132,10 +5223,10 @@ function doPost(e) {
 
             tr.innerHTML = `
                 <td class="text-center">
-                    <input type="text" value="${escapeHtmlAttr(seqVal)}" placeholder="${index}" class="combo-input combo-seq text-center">
+                    <input type="text" value="${escapeHtmlAttr(seqVal)}" placeholder="${index}" data-auto-seq="${isComboAutoSeq ? 'true' : 'false'}" oninput="this.dataset.autoSeq='false'" class="combo-input combo-seq text-center">
                 </td>
                 <td class="relative">
-                    <input type="text" value="${escapeHtmlAttr(descVal)}" placeholder="รหัสสินค้า/รายละเอียด..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleProductAutocompleteKeydown(event, this)" class="combo-input combo-desc font-medium">
+                    <input type="text" value="${escapeHtmlAttr(descVal)}" placeholder="รหัสสินค้า/รายละเอียด..." autocomplete="off" onfocus="showProductAutocomplete(this)" oninput="autoFillComboRowSequences(); showProductAutocomplete(this)" onblur="handleProductInputBlur(this)" onkeydown="handleProductAutocompleteKeydown(event, this)" class="combo-input combo-desc font-medium">
                     <div class="product-autocomplete autocomplete-dropdown hidden"></div>
                 </td>
                 <td>
@@ -5210,6 +5301,7 @@ function doPost(e) {
         }
 
         function calculateComboTotals() {
+            autoFillComboRowSequences();
             const rows = document.querySelectorAll('#comboItemsBody tr:not(.combo-filler-row)');
             let grossSum = 0;
             let rowDiscountSum = 0;
@@ -5392,6 +5484,7 @@ function doPost(e) {
             const mainSheet = document.getElementById('invoiceSheet');
             const comboSheet = document.getElementById('comboReceiptSheet');
             const wasComboVisible = Boolean(comboSheet && !comboSheet.classList.contains('hidden'));
+            const wasDeliveryMode = Boolean(mainSheet && !mainSheet.classList.contains('hidden') && document.getElementById('thPrice')?.style.display === 'none');
 
             if (select && display) {
                 display.textContent = select.value;
@@ -5426,20 +5519,21 @@ function doPost(e) {
             }
             const unitSel = document.getElementById('unitSelect');
             if (isDeliveryNoteOnlyMode()) {
-                if (currentUnitName === 'ตัน') {
+                if (!wasDeliveryMode && currentUnitName === 'ตัน') {
                     autoSwitchedDeliveryUnit = true;
                     if (unitSel) unitSel.value = 'ลูก';
                     applyUnitLabels('ลูก');
-                    const converted = convertMainTableQtyFactor(20);
-                    if (converted > 0) {
-                        showStatusNotice('แปลงหน่วยเป็น "ลูก" แล้ว', `แปลงจำนวนสินค้า ${converted} รายการ จากตันเป็นลูก (1 ตัน = 20 ลูก) เรียบร้อยค่ะ`);
+                    if (!isLoadingSavedBill) {
+                        convertMainTableQtyFactor(20);
                     }
                 }
-            } else if (autoSwitchedDeliveryUnit) {
+            } else if (wasDeliveryMode && autoSwitchedDeliveryUnit) {
                 autoSwitchedDeliveryUnit = false;
                 if (unitSel) unitSel.value = 'ตัน';
                 applyUnitLabels('ตัน');
-                convertMainTableQtyFactor(1 / 20);
+                if (!isLoadingSavedBill) {
+                    convertMainTableQtyFactor(1 / 20);
+                }
             }
             applyDeliveryNoteLayout();
             refreshActiveTablePricesForDocType();
@@ -5732,7 +5826,45 @@ function doPost(e) {
             calculateTotals();
         }
 
+        function autoFillMainRowSequences() {
+            let seqCounter = 1;
+            document.querySelectorAll('#itemsBody tr').forEach(row => {
+                const seqInput = row.querySelector('.item-seq');
+                if (!seqInput) return;
+                const desc = (row.querySelector('.item-desc')?.value || '').trim();
+                const qty = parseNumber(row.querySelector('.item-qty')?.value);
+                const price = parseNumber(row.querySelector('.item-price')?.value);
+                const hasContent = Boolean(desc || qty > 0 || price > 0);
+                if (!seqInput.value.trim() || seqInput.dataset.autoSeq === 'true') {
+                    seqInput.value = String(seqCounter);
+                    seqInput.dataset.autoSeq = 'true';
+                }
+                row.classList.toggle('empty-seq-row', !hasContent && seqInput.dataset.autoSeq === 'true');
+                seqCounter++;
+            });
+        }
+
+        function autoFillComboRowSequences() {
+            let seqCounter = 1;
+            document.querySelectorAll('#comboItemsBody tr:not(.combo-filler-row)').forEach(row => {
+                const seqInput = row.querySelector('.combo-seq');
+                if (!seqInput) return;
+                const desc = (row.querySelector('.combo-desc')?.value || '').trim();
+                const qty = parseNumber(row.querySelector('.combo-qty')?.value);
+                const price = parseNumber(row.querySelector('.combo-price')?.value);
+                const disc = parseNumber(row.querySelector('.combo-disc')?.value);
+                const hasContent = Boolean(desc || qty > 0 || price > 0 || disc > 0);
+                if (!seqInput.value.trim() || seqInput.dataset.autoSeq === 'true') {
+                    seqInput.value = String(seqCounter);
+                    seqInput.dataset.autoSeq = 'true';
+                }
+                row.classList.toggle('empty-seq-row', !hasContent && seqInput.dataset.autoSeq === 'true');
+                seqCounter++;
+            });
+        }
+
         function calculateTotals() {
+            autoFillMainRowSequences();
             const rows = document.querySelectorAll('#itemsBody tr');
             const showTonHint = isDeliveryNoteOnlyMode() && currentUnitName === 'ลูก';
             let totalTons = 0;
@@ -6149,11 +6281,16 @@ function doPost(e) {
                     validateUniqueDocNumberUI(true);
                     return false;
                 }
-                persistSavedBillsHistory();
+                const localOk = persistSavedBillsHistory();
                 renderSavedBillsList();
+                if (!localOk) {
+                    showStatusNotice('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม', 'ระบบยังซิงค์ขึ้นคลาวด์ให้ แต่อาจบันทึกลงเครื่องไม่ได้ แนะนำให้สำรองข้อมูล (.json) ไว้ด้วยนะคะ');
+                }
                 return true;
             } catch (e) {
-                return true;
+                console.error('autoArchiveCurrentBillIfNeeded error:', e);
+                showStatusNotice('ไม่สามารถบันทึกบิลอัตโนมัติได้', 'กรุณากดปุ่ม "เก็บบิล" ด้วยตนเองอีกครั้งนะคะ');
+                return false;
             }
         }
 
@@ -6170,6 +6307,89 @@ function doPost(e) {
                 }
             }
             return null;
+        }
+
+        function formatBillLineSummary(bill) {
+            if (!bill) return '';
+            const unit = bill.unitName || 'ตัน';
+            const isBagUnit = unit === 'ลูก';
+            const isTonUnit = unit === 'ตัน';
+            const lines = [];
+
+            if (bill.docDateDisplay) lines.push(`📅 วันที่: ${bill.docDateDisplay}`);
+
+            const items = Array.isArray(bill.items) ? bill.items : [];
+            if (items.length > 0) {
+                lines.push('📦 รายการสินค้า:');
+                items.forEach((it, idx) => {
+                    const q = parseNumber(it.qty);
+                    const qTxt = q > 0 ? formatQty(q) : '0';
+                    let convNote = '';
+                    if (isBagUnit && q > 0) {
+                        convNote = ` (${formatQty(Math.round((q / 20 + Number.EPSILON) * 1000) / 1000)} ตัน)`;
+                    } else if (isTonUnit && q > 0) {
+                        convNote = ` (${formatQty(Math.round((q * 20 + Number.EPSILON) * 100) / 100)} ลูก)`;
+                    }
+                    lines.push(`${idx + 1}. ${it.desc || '-'} — ${qTxt} ${unit}${convNote}`);
+                });
+            }
+
+            const totalQ = parseNumber(bill.totalTons);
+            let totalConvNote = '';
+            if (isBagUnit && totalQ > 0) {
+                totalConvNote = ` (${formatQty(Math.round((totalQ / 20 + Number.EPSILON) * 1000) / 1000)} ตัน)`;
+            } else if (isTonUnit && totalQ > 0) {
+                totalConvNote = ` (${formatQty(Math.round((totalQ * 20 + Number.EPSILON) * 100) / 100)} ลูก)`;
+            }
+            lines.push(`📊 รวมทั้งหมด: ${bill.totalTons || '0'} ${unit}${totalConvNote}`);
+
+            if (bill.truckPlate) lines.push(`🚚 ทะเบียน: ${bill.truckPlate}`);
+            if (bill.driverName) lines.push(`👤 คนขับ: ${bill.driverName}`);
+            if (bill.driverPhone) lines.push(`📞 โทร: ${bill.driverPhone}`);
+            return lines.join('\n');
+        }
+
+        function copyTextToClipboardSafe(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                });
+            }
+            return new Promise(resolve => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                resolve();
+            });
+        }
+
+        function copyBillSummaryForLine(billId = null) {
+            const bill = billId
+                ? savedBillsHistory.find(b => b.id === billId)
+                : buildCurrentBillSnapshot();
+            if (!bill) {
+                showStatusNotice('ไม่พบข้อมูลบิล', 'ไม่สามารถดึงข้อมูลบิลเพื่อคัดลอกได้ค่ะ');
+                return;
+            }
+            const text = formatBillLineSummary(bill);
+            copyTextToClipboardSafe(text).then(() => {
+                showStatusNotice(
+                    'คัดลอกสรุปส่งไลน์แล้ว',
+                    `คัดลอกข้อมูลบิลของ ${bill.customerName || 'ลูกค้า'} เรียบร้อย กดวาง (Paste) ส่งใน LINE ได้เลยค่ะ`
+                );
+            });
         }
 
         function saveCurrentBillToHistory() {
@@ -6274,6 +6494,7 @@ function doPost(e) {
                     return;
                 }
                 editingBillId = null;
+                isLoadingSavedBill = true;
 
                 const companySelect = document.getElementById('companyProfileSelect');
                 if (bill.companyKey === 'none' || (bill.companyKey && companyProfiles[bill.companyKey])) {
@@ -6414,6 +6635,8 @@ function doPost(e) {
             } catch (err) {
                 console.error('loadSavedBill error:', err);
                 showStatusNotice('เกิดข้อผิดพลาดขณะเปิดบิล', String(err.message || err));
+            } finally {
+                isLoadingSavedBill = false;
             }
         }
 
@@ -6486,7 +6709,10 @@ function doPost(e) {
                     span.style.padding = '1px 2px';
                     span.style.whiteSpace = orig.tagName === 'TEXTAREA' ? 'pre-wrap' : 'normal';
                     span.style.wordBreak = 'break-word';
-                    span.textContent = orig.value || '';
+                    const isUnusedAutoSeq = (orig.classList.contains('item-seq') || orig.classList.contains('combo-seq')) &&
+                        orig.closest('tr')?.classList.contains('empty-seq-row') &&
+                        orig.dataset.autoSeq === 'true';
+                    span.textContent = isUnusedAutoSeq ? '' : (orig.value || '');
                     cEl.replaceWith(span);
                 }
             });
@@ -6532,7 +6758,12 @@ function doPost(e) {
 
                 const inIframe = window.self !== window.top;
                 if (!inIframe) {
-                    window.print();
+                    Promise.race([
+                        pushDataToCloud(),
+                        new Promise(resolve => setTimeout(resolve, 600))
+                    ]).finally(() => {
+                        window.print();
+                    });
                     return;
                 }
 
@@ -7099,6 +7330,10 @@ function doPost(e) {
                 showDriverPresetNotice('ไม่พบรายชื่อรถ/คนขับใหม่เพิ่มเติมจากบิลเก่าค่ะ');
             }
         }
+
+        window.addEventListener('beforeprint', () => {
+            autoArchiveCurrentBillIfNeeded();
+        });
 
         window.addEventListener('DOMContentLoaded', () => {
             customQuickCustomers = loadSavedQuickCustomers();
