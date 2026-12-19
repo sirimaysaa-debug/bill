@@ -225,7 +225,9 @@
 
         @media print {
             tr.empty-seq-row .item-seq,
-            tr.empty-seq-row .combo-seq {
+            tr.empty-seq-row .combo-seq,
+            tr.empty-seq-row .item-unit,
+            tr.empty-seq-row .combo-unit {
                 color: transparent !important;
             }
             @page {
@@ -295,6 +297,21 @@
     </style>
 </head>
 <body>
+<datalist id="unitSuggestionsList">
+    <option value="ตัน"></option>
+    <option value="ลูก"></option>
+    <option value="กระสอบ"></option>
+    <option value="ถุง"></option>
+    <option value="แกลลอน"></option>
+    <option value="ลิตร"></option>
+    <option value="ขวด"></option>
+    <option value="ลัง"></option>
+    <option value="กล่อง"></option>
+    <option value="ชิ้น"></option>
+    <option value="ชุด"></option>
+    <option value="กก."></option>
+</datalist>
+
     <div class="no-print md:sticky md:top-0 z-50 bg-slate-900 text-white shadow-lg border-b border-slate-700">
         <div class="w-full px-4 py-1.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -1128,8 +1145,8 @@
                             <tr id="invoiceTableHeadRow">
                                 <th id="thSeq" style="width: 8%;">ลำดับ</th>
                                 <th id="thDesc" style="width: 44%;">รายการ</th>
-                                <th id="thQty" style="width: 14%;"><span id="qtyHeaderText" contenteditable="true" onblur="syncUnitFromHeader()" title="คลิกเพื่อแก้ไขชื่อหน่วยนับได้เอง" class="inline-block px-1 rounded hover:bg-emerald-800/80 focus:bg-emerald-900 focus:outline-none cursor-text">จำนวน (ตัน)</span></th>
-                                <th id="thPrice" style="width: 16%;"><span id="priceHeaderText" contenteditable="true" onblur="syncUnitFromPriceHeader()" title="คลิกเพื่อแก้ไขหัวคอลัมน์ราคาได้เอง" class="inline-block px-1 rounded hover:bg-emerald-800/80 focus:bg-emerald-900 focus:outline-none cursor-text">ราคาขาย/ตัน (บาท)</span></th>
+                                <th id="thQty" style="width: 14%;"><span id="qtyHeaderText" contenteditable="true" onblur="syncUnitFromHeader()" title="คลิกเพื่อแก้ไขชื่อหน่วยนับได้เอง" class="inline-block px-1 rounded hover:bg-emerald-800/80 focus:bg-emerald-900 focus:outline-none cursor-text">จำนวน</span></th>
+                                <th id="thPrice" style="width: 16%;"><span id="priceHeaderText" contenteditable="true" onblur="syncUnitFromPriceHeader()" title="คลิกเพื่อแก้ไขหัวคอลัมน์ราคาได้เอง" class="inline-block px-1 rounded hover:bg-emerald-800/80 focus:bg-emerald-900 focus:outline-none cursor-text">ราคาขาย/หน่วย (บาท)</span></th>
                                 <th id="thAmount" style="width: 18%;">จำนวนเงิน (บาท)</th>
                             </tr>
                         </thead>
@@ -1137,7 +1154,7 @@
                         <tfoot id="invoiceTableFoot">
                             <tr class="bg-[#F0F7F4] font-semibold text-[14px]">
                                 <td id="footQtyLabelCell" colspan="2" class="text-right pr-3 py-2 border border-slate-300 text-[#0B6E3D]">
-                                    <span id="totalQtyLabelText" contenteditable="true" title="คลิกเพื่อแก้ไขข้อความรวมจำนวนได้เอง" class="inline-block px-1 rounded hover:bg-emerald-100 focus:bg-emerald-100 focus:outline-none cursor-text">รวมจำนวน (ตัน)</span>
+                                    <span id="totalQtyLabelText" contenteditable="true" title="คลิกเพื่อแก้ไขข้อความรวมจำนวนได้เอง" class="inline-block px-1 rounded hover:bg-emerald-100 focus:bg-emerald-100 focus:outline-none cursor-text">รวมจำนวน</span>
                                 </td>
                                 <td class="text-center py-2 border border-slate-300 font-bold text-[#0B6E3D]"><span id="totalTonsDisplay">0</span><span id="totalTonsHint" class="text-[11px] font-normal text-slate-600 ml-1 hidden"></span></td>
                                 <td id="footSubtotalLabelCell" class="text-right pr-2 py-2 border border-slate-300 text-slate-700 bg-white">
@@ -1323,7 +1340,7 @@
                     <tr>
                         <th style="width: 8%;">ลำดับ<br><span class="text-[10px] font-normal">No.</span></th>
                         <th style="width: 43%;">รหัสสินค้า/รายละเอียด<br><span class="text-[10px] font-normal">Code/ Descriptions</span></th>
-                        <th style="width: 13%;"><span id="comboQtyHeaderText" contenteditable="true" onblur="syncUnitFromComboHeader()" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}" title="คลิกเพื่อแก้ไขชื่อหน่วยนับได้เอง" class="inline-block px-1 rounded hover:bg-[#c5dce9] focus:bg-white focus:outline-none cursor-text">จำนวน (ตัน)</span><br><span class="text-[10px] font-normal">Quantity</span></th>
+                        <th style="width: 13%;"><span id="comboQtyHeaderText" contenteditable="true" onblur="syncUnitFromComboHeader()" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}" title="คลิกเพื่อแก้ไขชื่อหน่วยนับได้เอง" class="inline-block px-1 rounded hover:bg-[#c5dce9] focus:bg-white focus:outline-none cursor-text">จำนวน</span><br><span class="text-[10px] font-normal">Quantity</span></th>
                         <th style="width: 12%;">หน่วยละ<br><span class="text-[10px] font-normal">Unit Price</span></th>
                         <th style="width: 10%;">ส่วนลด<br><span class="text-[10px] font-normal">Discount</span></th>
                         <th style="width: 14%;">จำนวนเงิน<br><span class="text-[10px] font-normal">Amount</span></th>
@@ -1919,37 +1936,35 @@
         }
 
         function applyUnitLabels(unitName) {
+            const prevUnit = currentUnitName;
             currentUnitName = unitName;
             const qtyHeaderEl = document.getElementById('qtyHeaderText');
             const comboQtyHeaderEl = document.getElementById('comboQtyHeaderText');
             const priceHeaderEl = document.getElementById('priceHeaderText');
             const totalLabelEl = document.getElementById('totalQtyLabelText');
 
+            // Update row-level editable unit inputs that still match previous default or are blank
+            document.querySelectorAll('.item-unit, .combo-unit').forEach(el => {
+                if (el.dataset.manualUnit === 'true') return;
+                const val = (el.value || '').trim();
+                if (!val || val === prevUnit) {
+                    el.value = unitName || '';
+                }
+            });
+
             if (isDeliveryNoteOnlyMode()) {
-                if (qtyHeaderEl) {
-                    qtyHeaderEl.textContent = unitName ? `จำนวนที่รับ (${unitName})` : 'จำนวนที่รับ';
-                }
-                if (totalLabelEl) {
-                    totalLabelEl.textContent = unitName ? `รวมจำนวนปุ๋ย (${unitName})` : 'รวมจำนวนปุ๋ย';
-                }
-                if (comboQtyHeaderEl) {
-                    comboQtyHeaderEl.textContent = unitName ? `จำนวน (${unitName})` : 'จำนวน';
-                }
+                if (qtyHeaderEl) qtyHeaderEl.textContent = 'จำนวนที่รับ';
+                if (totalLabelEl) totalLabelEl.textContent = 'รวมจำนวน';
+                if (comboQtyHeaderEl) comboQtyHeaderEl.textContent = 'จำนวน';
                 calculateTotals();
                 return;
             }
 
-            if (unitName) {
-                if (qtyHeaderEl) qtyHeaderEl.textContent = `จำนวน (${unitName})`;
-                if (comboQtyHeaderEl) comboQtyHeaderEl.textContent = `จำนวน (${unitName})`;
-                if (priceHeaderEl) priceHeaderEl.textContent = `ราคาขาย/${unitName} (บาท)`;
-                if (totalLabelEl) totalLabelEl.textContent = `รวมจำนวน (${unitName})`;
-            } else {
-                if (qtyHeaderEl) qtyHeaderEl.textContent = 'จำนวน';
-                if (comboQtyHeaderEl) comboQtyHeaderEl.textContent = 'จำนวน';
-                if (priceHeaderEl) priceHeaderEl.textContent = 'ราคาขาย (บาท)';
-                if (totalLabelEl) totalLabelEl.textContent = 'รวมจำนวน';
-            }
+            if (qtyHeaderEl) qtyHeaderEl.textContent = 'จำนวน';
+            if (comboQtyHeaderEl) comboQtyHeaderEl.textContent = 'จำนวน';
+            if (priceHeaderEl) priceHeaderEl.textContent = 'ราคาขาย/หน่วย (บาท)';
+            if (totalLabelEl) totalLabelEl.textContent = 'รวมจำนวน';
+            calculateTotals();
         }
 
         let autoSwitchedDeliveryUnit = false;
@@ -1972,30 +1987,6 @@
                 calculateTotals();
             }
             return convertedCount;
-        }
-
-        function convertUnitAndQuantities(mode) {
-            const unitSel = document.getElementById('unitSelect');
-            autoSwitchedDeliveryUnit = false;
-            if (mode === 'to_bags') {
-                if (currentUnitName === 'ลูก') {
-                    showStatusNotice('หน่วยเป็น "ลูก" อยู่แล้ว', 'ระบบไม่ได้คูณ 20 ซ้ำให้เพื่อป้องกันตัวเลขเพี้ยนค่ะ');
-                    return;
-                }
-                if (unitSel) unitSel.value = 'ลูก';
-                applyUnitLabels('ลูก');
-                const cnt = convertMainTableQtyFactor(20);
-                showStatusNotice('แปลงเป็น "ลูก" แล้ว', cnt > 0 ? `แปลงจำนวน ${cnt} รายการ จากตันเป็นลูก (×20) เรียบร้อยค่ะ` : 'เปลี่ยนหน่วยเป็น "ลูก" เรียบร้อยค่ะ');
-            } else if (mode === 'to_tons') {
-                if (currentUnitName === 'ตัน') {
-                    showStatusNotice('หน่วยเป็น "ตัน" อยู่แล้ว', 'ระบบไม่ได้หาร 20 ซ้ำให้เพื่อป้องกันตัวเลขเพี้ยนค่ะ');
-                    return;
-                }
-                if (unitSel) unitSel.value = 'ตัน';
-                applyUnitLabels('ตัน');
-                const cnt = convertMainTableQtyFactor(1 / 20);
-                showStatusNotice('แปลงเป็น "ตัน" แล้ว', cnt > 0 ? `แปลงจำนวน ${cnt} รายการ จากลูกเป็นตัน (÷20) เรียบร้อยค่ะ` : 'เปลี่ยนหน่วยเป็น "ตัน" เรียบร้อยค่ะ');
-            }
         }
 
         function applyUnitSelection() {
@@ -2070,41 +2061,6 @@
             if (priceHeaderEl && !priceHeaderEl.textContent.trim()) {
                 priceHeaderEl.textContent = currentUnitName ? `ราคาขาย/${currentUnitName} (บาท)` : 'ราคาขาย (บาท)';
             }
-        }
-
-        function saveCurrentProfileEdits() { return;
-            if (activeCompanyKey === 'none') return;
-            const nameEl = document.getElementById('companyNameDisplay');
-            const addrEl = document.getElementById('companyAddressDisplay');
-            const taxEl = document.getElementById('companyTaxIdDisplay');
-            const phoneEl = document.getElementById('companyPhoneDisplay');
-            const comboAddrEl = document.getElementById('comboCompanyAddress');
-            const comboNameEl = document.getElementById('comboCompanyName');
-            const comboTaxEl = document.getElementById('comboCompanyTaxId');
-            const prof = companyProfiles[activeCompanyKey];
-            if (!prof) return;
-
-            prof.userEdited = true;
-            if (nameEl && nameEl.textContent.trim()) {
-                prof.name = nameEl.textContent.trim();
-                if (comboNameEl && document.activeElement !== comboNameEl && comboNameEl.textContent !== prof.name) {
-                    comboNameEl.textContent = prof.name;
-                }
-            }
-            if (addrEl) {
-                prof.address = addrEl.innerText;
-                if (comboAddrEl && document.activeElement !== comboAddrEl && comboAddrEl.innerText !== prof.address) {
-                    comboAddrEl.textContent = prof.address;
-                }
-            }
-            if (taxEl) {
-                prof.taxId = taxEl.textContent.trim();
-                if (comboTaxEl && document.activeElement !== comboTaxEl && comboTaxEl.textContent !== prof.taxId) {
-                    comboTaxEl.textContent = prof.taxId;
-                }
-            }
-            if (phoneEl) prof.phone = phoneEl.textContent.trim();
-            persistCompanyProfiles();
         }
 
         function renderCompanyHeaderVisuals(key, prof) {
@@ -2200,7 +2156,6 @@
 
         function applyCompanyProfile(isAuto = false) {
             if (!isAuto) autoBlankHeaderApplied = false;
-            saveCurrentProfileEdits();
             const selectEl = document.getElementById('companyProfileSelect');
             const key = selectEl ? selectEl.value : 'anusorn';
             activeCompanyKey = (key === 'none' || companyProfiles[key]) ? key : 'anusorn';
@@ -2216,43 +2171,6 @@
                 issuerEl.value = prof.issuer;
             }
             renderActiveCompanyStamp();
-        }
-
-        function syncComboCompanyEdits() { return;
-            if (activeCompanyKey === 'none') return;
-            const prof = companyProfiles[activeCompanyKey];
-            if (!prof) return;
-            const nameEl = document.getElementById('comboCompanyName');
-            const addrEl = document.getElementById('comboCompanyAddress');
-            const taxEl = document.getElementById('comboCompanyTaxId');
-            const signNameEl = document.getElementById('comboSignCompanyName');
-            const mainAddrEl = document.getElementById('companyAddressDisplay');
-            const mainNameEl = document.getElementById('companyNameDisplay');
-            const mainTaxEl = document.getElementById('companyTaxIdDisplay');
-
-            prof.userEdited = true;
-            if (nameEl && nameEl.textContent.trim()) {
-                prof.name = nameEl.textContent.trim();
-                if (signNameEl) {
-                    signNameEl.textContent = activeCompanyKey === 'partner' ? 'บริษัท วีไอพีการเกษตร จำกัด' : prof.name;
-                }
-                if (mainNameEl && document.activeElement !== mainNameEl && mainNameEl.textContent !== prof.name) {
-                    mainNameEl.textContent = prof.name;
-                }
-            }
-            if (addrEl) {
-                prof.address = addrEl.innerText;
-                if (mainAddrEl && document.activeElement !== mainAddrEl && mainAddrEl.innerText !== prof.address) {
-                    mainAddrEl.textContent = prof.address;
-                }
-            }
-            if (taxEl) {
-                prof.taxId = taxEl.textContent.trim();
-                if (mainTaxEl && document.activeElement !== mainTaxEl && mainTaxEl.textContent !== prof.taxId) {
-                    mainTaxEl.textContent = prof.taxId;
-                }
-            }
-            persistCompanyProfiles();
         }
 
         function syncComboCompanyHeader() {
@@ -3623,6 +3541,8 @@
             if (!hasRowData && isAutoSeq) tr.classList.add('empty-seq-row');
             const descVal = item.desc || '';
             const qtyVal = item.qty ? formatQty(item.qty) : '';
+            const unitVal = (item.unit !== undefined && item.unit !== null) ? String(item.unit) : (currentUnitName || 'ตัน');
+            const isManualUnit = item.unit !== undefined && item.unit !== null && String(item.unit).trim() !== '' && String(item.unit).trim() !== (currentUnitName || 'ตัน');
             const priceVal = item.price ? formatMoney(item.price) : '';
             const amountVal = (item.qty && item.price) ? formatMoney(item.qty * item.price) : '';
             const deliveryOnly = isDeliveryNoteOnlyMode();
@@ -3637,7 +3557,8 @@
                 </td>
                 <td>
                     <div class="flex items-center justify-center gap-1">
-                        <input type="text" value="${qtyVal}" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-center font-medium text-slate-800">
+                        <input type="text" value="${qtyVal}" placeholder="0" onfocus="unformatInput(this)" onblur="formatQtyInput(this)" oninput="calculateTotals()" onkeydown="handleRowKeydown(event, this)" class="doc-input item-qty text-right font-medium text-slate-800" style="max-width: 68px;">
+                        <input type="text" value="${escapeHtmlAttr(unitVal)}" list="unitSuggestionsList" placeholder="หน่วย" data-manual-unit="${isManualUnit ? 'true' : 'false'}" oninput="this.dataset.manualUnit='true'; calculateTotals();" onkeydown="handleRowKeydown(event, this)" class="doc-input item-unit text-left text-slate-700 font-normal px-1" style="width: 48px; min-width: 42px; font-size: 12px;">
                         <span class="qty-ton-hint text-[11px] text-slate-500 font-normal whitespace-nowrap hidden"></span>
                     </div>
                 </td>
@@ -5344,6 +5265,8 @@ function doPost(e) {
             if (!hasComboData && isComboAutoSeq) tr.classList.add('empty-seq-row');
             const descVal = item.desc || '';
             const qtyNum = parseNumber(item.qty);
+            const comboUnitVal = (item.unit !== undefined && item.unit !== null) ? String(item.unit) : (currentUnitName || 'ตัน');
+            const isManualComboUnit = item.unit !== undefined && item.unit !== null && String(item.unit).trim() !== '' && String(item.unit).trim() !== (currentUnitName || 'ตัน');
             const priceNum = parseNumber(item.price);
             const discNum = parseNumber(item.discount);
             const gross = qtyNum * priceNum;
@@ -5358,7 +5281,10 @@ function doPost(e) {
                     <div class="product-autocomplete autocomplete-dropdown hidden"></div>
                 </td>
                 <td>
-                    <input type="text" value="${qtyNum > 0 ? qtyNum.toFixed(2) : ''}" placeholder="0.00" onfocus="unformatInput(this)" onblur="this.value = parseNumber(this.value) > 0 ? parseNumber(this.value).toFixed(2) : ''; calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-qty text-right font-medium">
+                    <div class="flex items-center justify-end gap-0.5">
+                        <input type="text" value="${qtyNum > 0 ? qtyNum.toFixed(2) : ''}" placeholder="0.00" onfocus="unformatInput(this)" onblur="this.value = parseNumber(this.value) > 0 ? parseNumber(this.value).toFixed(2) : ''; calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-qty text-right font-medium" style="width: 58px;">
+                        <input type="text" value="${escapeHtmlAttr(comboUnitVal)}" list="unitSuggestionsList" placeholder="หน่วย" data-manual-unit="${isManualComboUnit ? 'true' : 'false'}" oninput="this.dataset.manualUnit='true';" class="combo-input combo-unit text-left font-normal text-slate-700" style="width: 40px; min-width: 34px; font-size: 11px; padding-left: 2px; padding-right: 0;">
+                    </div>
                 </td>
                 <td>
                     <input type="text" value="${priceNum > 0 ? formatMoney(priceNum) : ''}" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this); calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-price text-right font-medium">
@@ -5521,9 +5447,10 @@ function doPost(e) {
                 const seq = row.querySelector('.item-seq')?.value.trim() || String(idx + 1);
                 const desc = row.querySelector('.item-desc')?.value.trim() || '';
                 const qty = parseNumber(row.querySelector('.item-qty')?.value);
+                const unit = row.querySelector('.item-unit')?.value.trim();
                 const price = parseNumber(row.querySelector('.item-price')?.value);
                 if (desc || qty > 0 || price > 0) {
-                    currentItems.push({ seq, desc, qty, price });
+                    currentItems.push({ seq, desc, qty, unit, price });
                 }
             });
             initComboTable(currentItems);
@@ -5550,9 +5477,10 @@ function doPost(e) {
                 const seq = row.querySelector('.combo-seq')?.value.trim() || String(idx + 1);
                 const desc = row.querySelector('.combo-desc')?.value.trim() || '';
                 const qty = parseNumber(row.querySelector('.combo-qty')?.value);
+                const unit = row.querySelector('.combo-unit')?.value.trim();
                 const price = parseNumber(row.querySelector('.combo-price')?.value);
                 if (desc || qty > 0 || price > 0) {
-                    comboItems.push({ seq, desc, qty, price });
+                    comboItems.push({ seq, desc, qty, unit, price });
                 }
             });
             if (comboItems.length > 0) {
@@ -5937,21 +5865,24 @@ function doPost(e) {
         function calculateTotals() {
             autoFillMainRowSequences();
             const rows = document.querySelectorAll('#itemsBody tr');
-            const showTonHint = isDeliveryNoteOnlyMode() && currentUnitName === 'ลูก';
+            const isDelivery = isDeliveryNoteOnlyMode();
             let totalTons = 0;
+            let totalBagQty = 0;
             let subtotal = 0;
 
             rows.forEach(row => {
                 const qtyInput = row.querySelector('.item-qty');
+                const unitInput = row.querySelector('.item-unit');
                 const priceInput = row.querySelector('.item-price');
                 const amountCell = row.querySelector('.item-amount');
                 const tonHintEl = row.querySelector('.qty-ton-hint');
 
                 const qty = parseNumber(qtyInput.value);
+                const rowUnit = (unitInput?.value || currentUnitName || '').trim();
                 const price = parseNumber(priceInput.value);
 
                 if (tonHintEl) {
-                    if (showTonHint && qty > 0) {
+                    if (isDelivery && rowUnit === 'ลูก' && qty > 0) {
                         const tonsVal = Math.round((qty / 20 + Number.EPSILON) * 1000) / 1000;
                         tonHintEl.textContent = `(${formatQty(tonsVal)} ตัน)`;
                         tonHintEl.classList.remove('hidden');
@@ -5973,6 +5904,7 @@ function doPost(e) {
                     const rowAmount = Math.round((qty * price + Number.EPSILON) * 100) / 100;
                     amountCell.textContent = rowAmount > 0 ? formatMoney(rowAmount) : '';
                     totalTons += qty;
+                    if (rowUnit === 'ลูก' && qty > 0) totalBagQty += qty;
                     subtotal = Math.round((subtotal + rowAmount + Number.EPSILON) * 100) / 100;
                 } else {
                     amountCell.textContent = '';
@@ -5987,8 +5919,8 @@ function doPost(e) {
             document.getElementById('totalTonsDisplay').textContent = totalTons > 0 ? formatQty(totalTons) : '0';
             const totalHintEl = document.getElementById('totalTonsHint');
             if (totalHintEl) {
-                if (showTonHint && totalTons > 0) {
-                    const totalInTons = Math.round((totalTons / 20 + Number.EPSILON) * 1000) / 1000;
+                if (isDelivery && totalBagQty > 0) {
+                    const totalInTons = Math.round((totalBagQty / 20 + Number.EPSILON) * 1000) / 1000;
                     totalHintEl.textContent = `(${formatQty(totalInTons)} ตัน)`;
                     totalHintEl.classList.remove('hidden');
                 } else {
@@ -6166,10 +6098,11 @@ function doPost(e) {
                     const seq = row.querySelector('.combo-seq')?.value.trim() || String(idx + 1);
                     const desc = row.querySelector('.combo-desc')?.value.trim() || '';
                     const qty = parseNumber(row.querySelector('.combo-qty')?.value);
+                    const unit = row.querySelector('.combo-unit')?.value.trim() || currentUnitName || 'ตัน';
                     const price = parseNumber(row.querySelector('.combo-price')?.value);
                     const disc = parseNumber(row.querySelector('.combo-disc')?.value);
                     if (desc || qty > 0 || price > 0) {
-                        items.push({ seq, desc, qty, price, discount: disc });
+                        items.push({ seq, desc, qty, unit, price, discount: disc });
                     }
                 });
 
@@ -6233,9 +6166,10 @@ function doPost(e) {
                 const seq = row.querySelector('.item-seq')?.value.trim() || '';
                 const desc = row.querySelector('.item-desc')?.value.trim() || '';
                 const qty = parseNumber(row.querySelector('.item-qty')?.value);
+                const unit = row.querySelector('.item-unit')?.value.trim() || currentUnitName || 'ตัน';
                 const price = parseNumber(row.querySelector('.item-price')?.value);
                 if (seq || desc || qty > 0 || price > 0) {
-                    items.push({ seq, desc, qty, price });
+                    items.push({ seq, desc, qty, unit, price });
                 }
             });
 
@@ -6407,30 +6341,53 @@ function doPost(e) {
             }
 
             const items = Array.isArray(bill.items) ? bill.items : [];
+            let totalFertTons = 0;
+            let totalFertBags = 0;
+            const otherUnitTotals = new Map();
+
             if (items.length > 0) {
                 lines.push('📦 รายการสินค้า:');
                 items.forEach((it, idx) => {
                     const q = parseNumber(it.qty);
-                    let qtyLabel = `${q > 0 ? formatQty(q) : '0'} ${unit}`;
-                    if (isBagUnit && q > 0) {
+                    const itemUnit = String(it.unit || unit || 'ตัน').trim();
+                    let qtyLabel = `${q > 0 ? formatQty(q) : '0'} ${itemUnit}`;
+                    if (itemUnit === 'ลูก' && q > 0) {
                         const tons = Math.round((q / 20 + Number.EPSILON) * 1000) / 1000;
                         qtyLabel = `${formatQty(tons)} T. (${formatQty(q)})`;
-                    } else if (isTonUnit && q > 0) {
+                        totalFertTons = Math.round((totalFertTons + tons + Number.EPSILON) * 1000) / 1000;
+                        totalFertBags = Math.round((totalFertBags + q + Number.EPSILON) * 100) / 100;
+                    } else if (itemUnit === 'ตัน' && q > 0) {
                         const bags = Math.round((q * 20 + Number.EPSILON) * 100) / 100;
                         qtyLabel = `${formatQty(q)} T. (${formatQty(bags)})`;
+                        totalFertTons = Math.round((totalFertTons + q + Number.EPSILON) * 1000) / 1000;
+                        totalFertBags = Math.round((totalFertBags + bags + Number.EPSILON) * 100) / 100;
+                    } else if (q > 0) {
+                        otherUnitTotals.set(itemUnit, Math.round(((otherUnitTotals.get(itemUnit) || 0) + q + Number.EPSILON) * 1000) / 1000);
                     }
                     lines.push(`${idx + 1}. ${it.desc || '-'} ${qtyLabel}`);
                 });
             }
 
-            const totalQ = parseNumber(bill.totalTons);
-            let totalLabel = `${bill.totalTons || '0'} ${unit}`;
-            if (isBagUnit && totalQ > 0) {
-                const tons = Math.round((totalQ / 20 + Number.EPSILON) * 1000) / 1000;
-                totalLabel = `${formatQty(tons)} T. (${formatQty(totalQ)} ลูก)`;
-            } else if (isTonUnit && totalQ > 0) {
-                const bags = Math.round((totalQ * 20 + Number.EPSILON) * 100) / 100;
-                totalLabel = `${formatQty(totalQ)} T. (${formatQty(bags)} ลูก)`;
+            const totalParts = [];
+            if (totalFertTons > 0 || totalFertBags > 0) {
+                totalParts.push(`${formatQty(totalFertTons)} T. (${formatQty(totalFertBags)} ลูก)`);
+            }
+            otherUnitTotals.forEach((sum, u) => {
+                totalParts.push(`${formatQty(sum)} ${u}`);
+            });
+
+            let totalLabel = totalParts.join(' + ');
+            if (!totalLabel) {
+                const totalQ = parseNumber(bill.totalTons);
+                if (isBagUnit && totalQ > 0) {
+                    const tons = Math.round((totalQ / 20 + Number.EPSILON) * 1000) / 1000;
+                    totalLabel = `${formatQty(tons)} T. (${formatQty(totalQ)} ลูก)`;
+                } else if (isTonUnit && totalQ > 0) {
+                    const bags = Math.round((totalQ * 20 + Number.EPSILON) * 100) / 100;
+                    totalLabel = `${formatQty(totalQ)} T. (${formatQty(bags)} ลูก)`;
+                } else {
+                    totalLabel = `${bill.totalTons || '0'} ${unit}`;
+                }
             }
             lines.push(`📊 รวมทั้งหมด: ${totalLabel}`);
 
@@ -6694,14 +6651,14 @@ function doPost(e) {
                         unitSelect.value = hasOpt ? bill.unitName : 'custom';
                     }
                 }
-                if (bill.qtyHeaderText && document.getElementById('qtyHeaderText')) {
-                    document.getElementById('qtyHeaderText').textContent = bill.qtyHeaderText;
+                if (document.getElementById('qtyHeaderText')) {
+                    document.getElementById('qtyHeaderText').textContent = isDeliveryNoteOnlyMode() ? 'จำนวนที่รับ' : 'จำนวน';
                 }
-                if (bill.priceHeaderText && document.getElementById('priceHeaderText')) {
-                    document.getElementById('priceHeaderText').textContent = bill.priceHeaderText;
+                if (document.getElementById('priceHeaderText')) {
+                    document.getElementById('priceHeaderText').textContent = 'ราคาขาย/หน่วย (บาท)';
                 }
-                if (bill.totalQtyLabelText && document.getElementById('totalQtyLabelText')) {
-                    document.getElementById('totalQtyLabelText').textContent = bill.totalQtyLabelText;
+                if (document.getElementById('totalQtyLabelText')) {
+                    document.getElementById('totalQtyLabelText').textContent = 'รวมจำนวน';
                 }
 
                 const dateInput = document.getElementById('docDate');
