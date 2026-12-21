@@ -6596,7 +6596,7 @@
                         <input type="text" id="comboCustomerName" value="" oninput="syncFromComboToMain('customerName', this.value)" placeholder="ชื่อลูกค้า / บริษัท..." class="combo-input font-semibold text-[12.5px] px-0">
                     </div>
                     <div>
-                        <textarea id="comboCustomerAddress" rows="2" oninput="autoResizeTextarea(this); syncFromComboToMain('customerAddress', this.value)" placeholder="ที่อยู่ลูกค้า (กด Enter เพื่อขึ้นบรรทัดใหม่ได้)..." class="combo-input px-0 resize-none overflow-hidden leading-snug" style="height: 36px;"></textarea>
+                        <textarea id="comboCustomerAddress" rows="2" oninput="autoResizeTextarea(this); syncFromComboToMain('customerAddress', this.value); extractAndMoveComboTaxId();" placeholder="ที่อยู่ลูกค้า (กด Enter เพื่อขึ้นบรรทัดใหม่ได้)..." class="combo-input px-0 resize-none overflow-hidden leading-snug" style="height: 36px;"></textarea>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="whitespace-nowrap">โทร.</span>
@@ -8632,6 +8632,31 @@
             if (btn) btn.textContent = isToolbarCollapsed ? '▼ แสดงเมนู' : '▲ ย่อแถบ';
         }
 
+        function extractAndMoveComboTaxId() {
+            const addrEl = document.getElementById('comboCustomerAddress');
+            const taxEl = document.getElementById('comboCustomerTaxId');
+            if (!addrEl || !taxEl) return;
+            const raw = addrEl.value || '';
+            const taxPattern = /(?:เลขประจำตัวผู้เสียภาษีอากร|เลขประจำตัวผู้เสียภาษี|เลขที่ผู้เสียภาษี|เลขผู้เสียภาษี|Tax\s*ID)\s*[:.]?\s*([\d\-\s]{10,20})/i;
+            const m = raw.match(taxPattern);
+            if (!m) return;
+            const digitsOnly = m[1].replace(/[^\d-]/g, '').trim();
+            if (digitsOnly.replace(/\D/g, '').length < 10) return;
+            if (!taxEl.value.trim()) {
+                taxEl.value = digitsOnly;
+            }
+            const stripped = raw.replace(taxPattern, '').replace(/[\t ]{2,}/g, ' ').replace(/\s+$/gm, '').trim();
+            if (stripped !== raw) {
+                addrEl.value = stripped;
+                autoResizeTextarea(addrEl);
+                const mainAddrEl = document.getElementById('customerAddress');
+                if (mainAddrEl && mainAddrEl.value !== stripped) {
+                    mainAddrEl.value = stripped;
+                    autoResizeTextarea(mainAddrEl);
+                }
+            }
+        }
+
         function setCustomer(name, address) {
             const nameEl = document.getElementById('customerName');
             const addrEl = document.getElementById('customerAddress');
@@ -8646,6 +8671,7 @@
             if (comboAddrEl) {
                 comboAddrEl.value = address;
                 autoResizeTextarea(comboAddrEl);
+                extractAndMoveComboTaxId();
             }
             refreshActiveTablePricesForDocType();
             applyAutoCompanyHeaderRule();
@@ -10861,6 +10887,7 @@ function doPost(e) {
             if (cAddr) {
                 cAddr.value = custAddr;
                 autoResizeTextarea(cAddr);
+                extractAndMoveComboTaxId();
             }
             if (cDocNo) cDocNo.value = docNo;
             const shortDate = formatShortThaiDate(docDate);
@@ -12189,9 +12216,10 @@ function doPost(e) {
                     if (bill.customerPhone !== undefined && document.getElementById('comboCustomerPhone')) {
                         document.getElementById('comboCustomerPhone').value = bill.customerPhone;
                     }
-                    if (bill.customerTaxId !== undefined && document.getElementById('comboCustomerTaxId')) {
-                        document.getElementById('comboCustomerTaxId').value = bill.customerTaxId;
+                    if (String(bill.customerTaxId || '').trim() && document.getElementById('comboCustomerTaxId')) {
+                        document.getElementById('comboCustomerTaxId').value = String(bill.customerTaxId).trim();
                     }
+                    extractAndMoveComboTaxId();
                     if (bill.reference !== undefined && document.getElementById('comboReference')) {
                         document.getElementById('comboReference').value = bill.reference;
                     }
