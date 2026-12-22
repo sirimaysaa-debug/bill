@@ -6529,7 +6529,7 @@
                     <div class="grid grid-cols-12 divide-x divide-slate-200 bg-white rounded-b-md">
                         <div class="col-span-4 px-2.5 py-2 flex items-center">
                             <span class="font-bold text-slate-700 whitespace-nowrap mr-1 leading-tight">ทะเบียนรถ :</span>
-                            <input type="text" id="truckPlate" value="" placeholder="ระบุทะเบียนรถ" class="doc-input text-[13px] py-0.5">
+                            <input type="text" id="truckPlate" value="" onblur="abbreviateTruckPlateProvince(this)" placeholder="ระบุทะเบียนรถ" class="doc-input text-[13px] py-0.5">
                         </div>
                         <div class="col-span-5 px-2.5 py-2 flex items-center">
                             <span class="font-bold text-slate-700 whitespace-nowrap mr-1 leading-tight">พนักงานคนขับ :</span>
@@ -8654,6 +8654,45 @@
                     mainAddrEl.value = stripped;
                     autoResizeTextarea(mainAddrEl);
                 }
+            }
+        }
+
+        const THAI_PROVINCE_ABBR_MAP = {
+            'กรุงเทพมหานคร': 'กทม.', 'กรุงเทพฯ': 'กทม.', 'กรุงเทพ': 'กทม.',
+            'กระบี่': 'กบ.', 'กาญจนบุรี': 'กจ.', 'กาฬสินธุ์': 'กส.', 'กำแพงเพชร': 'กพ.',
+            'ขอนแก่น': 'ขก.', 'จันทบุรี': 'จบ.', 'ฉะเชิงเทรา': 'ฉช.', 'ชลบุรี': 'ชบ.',
+            'ชัยนาท': 'ชน.', 'ชัยภูมิ': 'ชย.', 'ชุมพร': 'ชพ.', 'เชียงราย': 'ชร.', 'เชียงใหม่': 'ชม.',
+            'ตรัง': 'ตง.', 'ตราด': 'ตร.', 'ตาก': 'ตก.', 'นครนายก': 'นย.', 'นครปฐม': 'นฐ.',
+            'นครพนม': 'นพ.', 'นครราชสีมา': 'นม.', 'โคราช': 'นม.', 'นครศรีธรรมราช': 'นศ.',
+            'นครสวรรค์': 'นว.', 'นนทบุรี': 'นบ.', 'นราธิวาส': 'นธ.', 'น่าน': 'นน.',
+            'บึงกาฬ': 'บก.', 'บุรีรัมย์': 'บร.', 'ปทุมธานี': 'ปท.', 'ประจวบคีรีขันธ์': 'ปข.',
+            'ปราจีนบุรี': 'ปจ.', 'ปัตตานี': 'ปน.', 'พระนครศรีอยุธยา': 'อย.', 'อยุธยา': 'อย.',
+            'พะเยา': 'พย.', 'พังงา': 'พง.', 'พัทลุง': 'พท.', 'พิจิตร': 'พจ.', 'พิษณุโลก': 'พล.',
+            'เพชรบุรี': 'พบ.', 'เพชรบูรณ์': 'พช.', 'แพร่': 'พร.', 'ภูเก็ต': 'ภก.',
+            'มหาสารคาม': 'มค.', 'มุกดาหาร': 'มห.', 'แม่ฮ่องสอน': 'มส.', 'ยโสธร': 'ยส.', 'ยะลา': 'ยล.',
+            'ร้อยเอ็ด': 'รอ.', 'ระนอง': 'รน.', 'ระยอง': 'รย.', 'ราชบุรี': 'รบ.',
+            'ลพบุรี': 'ลบ.', 'ลำปาง': 'ลป.', 'ลำพูน': 'ลพ.', 'เลย': 'ลย.',
+            'ศรีสะเกษ': 'ศก.', 'สกลนคร': 'สน.', 'สงขลา': 'สข.', 'สตูล': 'สต.',
+            'สมุทรปราการ': 'สป.', 'สมุทรสงคราม': 'สส.', 'สมุทรสาคร': 'สค.',
+            'สระแก้ว': 'สก.', 'สระบุรี': 'สบ.', 'สิงห์บุรี': 'สห.', 'สุโขทัย': 'สท.',
+            'สุพรรณบุรี': 'สพ.', 'สุราษฎร์ธานี': 'สฎ.', 'สุรินทร์': 'สร.',
+            'หนองคาย': 'นค.', 'หนองบัวลำภู': 'นภ.', 'อ่างทอง': 'อท.', 'อำนาจเจริญ': 'อจ.',
+            'อุดรธานี': 'อด.', 'อุตรดิตถ์': 'อต.', 'อุทัยธานี': 'อน.', 'อุบลราชธานี': 'อบ.'
+        };
+        const THAI_PROVINCE_NAMES_SORTED = Object.keys(THAI_PROVINCE_ABBR_MAP).sort((a, b) => b.length - a.length);
+
+        function abbreviateTruckPlateProvince(inputEl) {
+            if (!inputEl) return;
+            let val = inputEl.value || '';
+            if (!val.trim()) return;
+            let updated = val;
+            for (const prov of THAI_PROVINCE_NAMES_SORTED) {
+                if (updated.includes(prov)) {
+                    updated = updated.replaceAll(prov, THAI_PROVINCE_ABBR_MAP[prov]);
+                }
+            }
+            if (updated !== val) {
+                inputEl.value = updated.replace(/\s{2,}/g, ' ').trim();
             }
         }
 
