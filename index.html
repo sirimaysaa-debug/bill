@@ -8668,6 +8668,10 @@
             const comboNameEl = document.getElementById('comboCustomerName');
             const comboAddrEl = document.getElementById('comboCustomerAddress');
             if (comboNameEl) comboNameEl.value = name;
+            const comboTaxEl = document.getElementById('comboCustomerTaxId');
+            if (comboTaxEl) comboTaxEl.value = '';
+            const comboPhoneEl = document.getElementById('comboCustomerPhone');
+            if (comboPhoneEl) comboPhoneEl.value = '';
             if (comboAddrEl) {
                 comboAddrEl.value = address;
                 autoResizeTextarea(comboAddrEl);
@@ -10883,7 +10887,14 @@ function doPost(e) {
             const cDocNo = document.getElementById('comboDocNumber');
             const cDateShort = document.getElementById('comboDateShort');
 
-            if (cName) cName.value = custName;
+            const cTax = document.getElementById('comboCustomerTaxId');
+            if (cName) {
+                const prevCustName = (cName.value || '').trim();
+                cName.value = custName;
+                if (prevCustName !== custName.trim() && cTax) {
+                    cTax.value = '';
+                }
+            }
             if (cAddr) {
                 cAddr.value = custAddr;
                 autoResizeTextarea(cAddr);
@@ -12216,8 +12227,8 @@ function doPost(e) {
                     if (bill.customerPhone !== undefined && document.getElementById('comboCustomerPhone')) {
                         document.getElementById('comboCustomerPhone').value = bill.customerPhone;
                     }
-                    if (String(bill.customerTaxId || '').trim() && document.getElementById('comboCustomerTaxId')) {
-                        document.getElementById('comboCustomerTaxId').value = String(bill.customerTaxId).trim();
+                    if (document.getElementById('comboCustomerTaxId')) {
+                        document.getElementById('comboCustomerTaxId').value = String(bill.customerTaxId || '').trim();
                     }
                     extractAndMoveComboTaxId();
                     if (bill.reference !== undefined && document.getElementById('comboReference')) {
