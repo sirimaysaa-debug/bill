@@ -1464,6 +1464,7 @@
                             <span id="historyFilterCaret" class="text-[10px]">▾</span>
                         </button>
                     </div>
+                    <div id="historyQuickTypeTabs" class="flex items-center gap-1 overflow-x-auto pb-0.5"></div>
 
                     <div id="historyFiltersPanel" class="hidden pt-1.5 border-t border-slate-200/80 space-y-1.5">
                         <div class="grid grid-cols-3 gap-1.5">
@@ -7954,6 +7955,38 @@
             return 0;
         }
 
+        let historyDisplayLimit = 20;
+        const expandedHistoryDateGroups = new Set();
+        const collapsedHistoryDateGroups = new Set();
+
+        function setHistoryQuickTypeTab(typeKey) {
+            const typeSel = document.getElementById('billFilterDocType');
+            if (typeSel) typeSel.value = typeKey || 'all';
+            historyDisplayLimit = 20;
+            renderSavedBillsList();
+        }
+
+        function toggleHistoryDateGroup(groupKey, isCurrentlyExpanded) {
+            if (!groupKey) return;
+            if (isCurrentlyExpanded) {
+                expandedHistoryDateGroups.delete(groupKey);
+                collapsedHistoryDateGroups.add(groupKey);
+            } else {
+                collapsedHistoryDateGroups.delete(groupKey);
+                expandedHistoryDateGroups.add(groupKey);
+            }
+            renderSavedBillsList();
+        }
+
+        function loadMoreHistoryBills(showAll = false) {
+            if (showAll) {
+                historyDisplayLimit = 99999;
+            } else {
+                historyDisplayLimit += 30;
+            }
+            renderSavedBillsList();
+        }
+
         function renderSavedBillsList() {
             const countEl = document.getElementById('savedBillsCount');
             const listEl = document.getElementById('savedBillsList');
@@ -8132,9 +8165,53 @@
                 return;
             }
 
+            // Update quick doc-type tabs with live counts
+            const tabsEl = document.getElementById('historyQuickTypeTabs');
+            if (tabsEl) {
+                const activeType = document.getElementById('billFilterDocType')?.value || 'all';
+                let cntAll = savedBillsHistory.length;
+                let cntCash = 0, cntTax = 0, cntDel = 0;
+                savedBillsHistory.forEach(b => {
+                    const ck = getBillCategoryKey(b.docType);
+                    if (ck === 'tax_invoice') cntTax++;
+                    else if (ck === 'delivery_note') cntDel++;
+                    else cntCash++;
+                });
+                const tabDefs = [
+                    { key: 'all', label: 'ทั้งหมด', cnt: cntAll },
+                    { key: 'cash_receipt', label: 'ใบเสร็จ', cnt: cntCash },
+                    { key: 'tax_invoice', label: 'ใบกำกับ', cnt: cntTax },
+                    { key: 'delivery_note', label: 'ใบส่งของ', cnt: cntDel }
+                ];
+                tabsEl.innerHTML = tabDefs.map(t => {
+                    const active = activeType === t.key;
+                    const cls = active
+                        ? 'bg-[#0B6E3D] text-white border-[#0B6E3D] font-semibold'
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200 font-medium';
+                    return `<button type="button" onclick="setHistoryQuickTypeTab('${t.key}')" class="shrink-0 px-2.5 py-1 rounded-full border text-[11px] transition cursor-pointer ${cls}">${t.label} <span class="opacity-80">(${t.cnt})</span></button>`;
+                }).join('');
+            }
+
+            // Detect active search/filters
+            const searchQueryNow = (document.getElementById('billSearchInput')?.value || '').trim();
+            const isActivelyFiltering = Boolean(
+                searchQueryNow
+                || (document.getElementById('billFilterCompany')?.value || 'all') !== 'all'
+                || (document.getElementById('billFilterCustomer')?.value || '') !== ''
+                || (document.getElementById('billFilterDate')?.value || '') !== ''
+                || (document.getElementById('billFilterMonth')?.value || 'all') !== 'all'
+                || (document.getElementById('billFilterWarehouse')?.value || 'all') !== 'all'
+            );
+
+            // Pagination when browsing without active search/filters
+            const visibleBills = isActivelyFiltering
+                ? filteredBills
+                : filteredBills.slice(0, historyDisplayLimit);
+            const hiddenCount = filteredBills.length - visibleBills.length;
+
             const groups = [];
             const groupMap = new Map();
-            filteredBills.forEach(bill => {
+            visibleBills.forEach(bill => {
                 const g = formatBillDateGroupLabel(bill);
                 if (!groupMap.has(g.key)) {
                     const entry = { key: g.key, label: g.label, bills: [] };
@@ -8144,67 +8221,83 @@
                 groupMap.get(g.key).bills.push(bill);
             });
 
-            listEl.innerHTML = groups.map(group => {
-                const cardsHtml = group.bills.map(bill => {
+            const groupsHtml = groups.map((group, gIdx) => {
+                const defaultExpanded = isActivelyFiltering || group.label === 'วันนี้' || group.label === 'เมื่อวาน' || gIdx === 0;
+                const isExpanded = expandedHistoryDateGroups.has(group.key)
+                    ? true
+                    : (collapsedHistoryDateGroups.has(group.key) ? false : defaultExpanded);
+
+                const cardsHtml = isExpanded ? group.bills.map(bill => {
                     const catKey = getBillCategoryKey(bill.docType);
                     const shortType = getShortDocTypeLabel(bill.docType);
                     const companyShort = bill.companyKey === 'partner' ? 'วีไอพี' : (bill.companyKey === 'none' ? 'บิลเปล่า' : 'อนุสรณ์');
                     const whInfo = detectOutsideWarehousePickup(bill);
-                    const previewItems = (bill.items || []).map(it => it.desc).filter(Boolean).slice(0, 2).join(', ');
                     const typeBadgeCls = catKey === 'tax_invoice'
                         ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
                         : (catKey === 'delivery_note' ? 'bg-slate-100 text-slate-700 border-slate-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200');
+                    const rawTot = String(bill.totalTons || '0').trim();
+                    const hasUnit = /[^\d.,\s]/.test(rawTot);
+                    const totDisplay = hasUnit ? rawTot : `${rawTot} ${bill.unitName || ''}`.trim();
+                    const previewItems = (bill.items || []).map(it => it.desc).filter(Boolean).slice(0, 2).join(', ');
+                    const subMetaParts = [];
+                    if (bill.truckPlate) subMetaParts.push(`🚚 ${bill.truckPlate}`);
+                    if (totDisplay) subMetaParts.push(totDisplay);
+                    if (bill.savedAtTime) subMetaParts.push(bill.savedAtTime);
 
                     return `
-                    <div class="relative border ${bill.id === editingBillId ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200 bg-white'} rounded-lg px-3 py-2.5 hover:border-emerald-300 transition">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded border ${typeBadgeCls}">${escapeHtmlAttr(shortType)}</span>
-                                    ${bill.docNumber ? `<span class="text-[11px] font-mono font-semibold text-slate-600">${escapeHtmlAttr(bill.docNumber)}</span>` : ''}
-                                    <span class="text-[10px] text-slate-400">• ${escapeHtmlAttr(companyShort)}</span>
-                                    ${whInfo ? `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">${escapeHtmlAttr(whInfo.warehouse)}</span>` : ''}
-                                    ${bill.lastPrintedAt ? `<span title="พิมพ์/บันทึก PDF ล่าสุดเมื่อ ${escapeHtmlAttr(bill.lastPrintedAt)}" class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">พิมพ์แล้ว</span>` : ''}
-                                    ${bill.id === editingBillId ? '<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-600 text-white">กำลังเปิด</span>' : ''}
-                                </div>
-                                <h4 class="font-heading text-sm font-bold text-slate-900 mt-1 truncate">${escapeHtmlAttr(bill.customerName)}</h4>
-                                ${previewItems ? `<p class="text-[11px] text-slate-500 truncate">${escapeHtmlAttr(previewItems)}</p>` : ''}
-                                ${bill.truckPlate ? `<p title="${escapeHtmlAttr(bill.driverName ? 'คนขับ: ' + bill.driverName + (bill.driverPhone ? ' โทร ' + bill.driverPhone : '') : 'ทะเบียนรถ')}" class="text-[11px] text-slate-700 font-medium mt-0.5 truncate">🚚 ${escapeHtmlAttr(bill.truckPlate)}</p>` : ''}
+                    <div class="relative border ${bill.id === editingBillId ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200 bg-white'} rounded-lg px-2.5 py-1.5 hover:border-emerald-300 transition">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex items-center gap-1 flex-wrap">
+                                <span class="inline-block text-[9.5px] font-semibold px-1.5 py-0.2 rounded border ${typeBadgeCls}">${escapeHtmlAttr(shortType)}</span>
+                                ${bill.docNumber ? `<span class="text-[10.5px] font-mono font-semibold text-slate-600">${escapeHtmlAttr(bill.docNumber)}</span>` : ''}
+                                <span class="text-[9.5px] text-slate-400">• ${escapeHtmlAttr(companyShort)}</span>
+                                ${whInfo ? `<span class="inline-block text-[9.5px] font-semibold px-1 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200">${escapeHtmlAttr(whInfo.warehouse)}</span>` : ''}
+                                ${bill.lastPrintedAt ? `<span title="พิมพ์/บันทึก PDF ล่าสุดเมื่อ ${escapeHtmlAttr(bill.lastPrintedAt)}" class="inline-block text-[9.5px] font-semibold px-1 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200">พิมพ์แล้ว</span>` : ''}
+                                ${bill.id === editingBillId ? '<span class="inline-block text-[9.5px] font-semibold px-1 py-0.2 rounded bg-indigo-600 text-white">กำลังเปิด</span>' : ''}
                             </div>
-                            <div class="text-right flex-shrink-0">
-                                ${(() => {
-                                    const rawTot = String(bill.totalTons || '0').trim();
-                                    const hasUnit = /[^\d.,\s]/.test(rawTot);
-                                    const totDisplay = hasUnit ? rawTot : `${rawTot} ${bill.unitName || ''}`.trim();
-                                    return catKey === 'delivery_note'
-                                        ? `<p class="font-heading text-xs font-bold text-slate-700">${escapeHtmlAttr(totDisplay)}</p><p class="text-[10px] text-slate-400">${escapeHtmlAttr(bill.savedAtTime || '')} น.</p>`
-                                        : `<p class="font-heading text-sm font-bold text-[#0B6E3D]">${escapeHtmlAttr(bill.netTotal)}</p><p class="text-[10px] text-slate-500">${escapeHtmlAttr(totDisplay)} • ${escapeHtmlAttr(bill.savedAtTime || '')}</p>`;
-                                })()}
-                            </div>
+                            <span class="font-heading text-xs font-bold ${catKey === 'delivery_note' ? 'text-slate-700' : 'text-[#0B6E3D]'} shrink-0">${escapeHtmlAttr(catKey === 'delivery_note' ? totDisplay : bill.netTotal)}</span>
                         </div>
-                        <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-end gap-1.5">
-                            <button type="button" onclick="copyBillSummaryForLine('${bill.id}')" class="text-[11px] font-semibold text-lime-800 bg-lime-50 hover:bg-lime-100 border border-lime-300 px-2.5 py-1 rounded-md transition cursor-pointer">ส่งไลน์</button>
-                            <button type="button" onclick="loadSavedBill('${bill.id}')" class="text-[11px] font-semibold text-white bg-[#0B6E3D] hover:bg-[#08522D] px-2.5 py-1 rounded-md transition cursor-pointer">เปิดบิล</button>
-                            <div class="relative">
-                                <button type="button" onclick="toggleBillCardMoreMenu(event, '${bill.id}')" title="เพิ่มเติม" class="text-xs font-bold text-slate-500 hover:text-slate-900 hover:bg-slate-100 px-2 py-1 rounded-md transition cursor-pointer">⋯</button>
-                                <div id="billMoreMenu_${bill.id}" class="bill-more-menu hidden absolute right-0 bottom-8 z-30 w-44 bg-white border border-slate-200 rounded-lg shadow-lg py-1 text-left">
-                                    ${catKey !== 'tax_invoice' ? `<button type="button" onclick="openBillAsTaxInvoice('${bill.id}')" class="w-full text-left text-xs font-medium text-indigo-700 hover:bg-indigo-50 px-3 py-1.5 cursor-pointer">ออกใบกำกับ (เลขเดิม)</button>` : ''}
-                                    <button type="button" onclick="deleteSavedBill('${bill.id}')" class="w-full text-left text-xs font-medium text-rose-600 hover:bg-rose-50 px-3 py-1.5 cursor-pointer">ลบบิลนี้</button>
+                        <div class="mt-0.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1" title="${escapeHtmlAttr((bill.customerName || '') + (previewItems ? ' • ' + previewItems : '') + (bill.driverName ? ' • คนขับ: ' + bill.driverName : ''))}">
+                                <span class="font-heading text-xs font-bold text-slate-900 truncate block leading-tight">${escapeHtmlAttr(bill.customerName)}</span>
+                                <span class="text-[10px] text-slate-500 truncate block leading-tight">${escapeHtmlAttr(subMetaParts.join(' • ') || previewItems)}</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="copyBillSummaryForLine('${bill.id}')" class="text-[10.5px] font-semibold text-lime-800 bg-lime-50 hover:bg-lime-100 border border-lime-300 px-2 py-0.5 rounded transition cursor-pointer">ส่งไลน์</button>
+                                <button type="button" onclick="loadSavedBill('${bill.id}')" class="text-[10.5px] font-semibold text-white bg-[#0B6E3D] hover:bg-[#08522D] px-2 py-0.5 rounded transition cursor-pointer">เปิดบิล</button>
+                                <div class="relative">
+                                    <button type="button" onclick="toggleBillCardMoreMenu(event, '${bill.id}')" title="เพิ่มเติม" class="text-xs font-bold text-slate-500 hover:text-slate-900 hover:bg-slate-100 px-1.5 py-0.5 rounded transition cursor-pointer">⋯</button>
+                                    <div id="billMoreMenu_${bill.id}" class="bill-more-menu hidden absolute right-0 bottom-7 z-30 w-44 bg-white border border-slate-200 rounded-lg shadow-lg py-1 text-left">
+                                        ${catKey !== 'tax_invoice' ? `<button type="button" onclick="openBillAsTaxInvoice('${bill.id}')" class="w-full text-left text-xs font-medium text-indigo-700 hover:bg-indigo-50 px-3 py-1.5 cursor-pointer">ออกใบกำกับ (เลขเดิม)</button>` : ''}
+                                        <button type="button" onclick="deleteSavedBill('${bill.id}')" class="w-full text-left text-xs font-medium text-rose-600 hover:bg-rose-50 px-3 py-1.5 cursor-pointer">ลบบิลนี้</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>`;
-                }).join('');
+                }).join('') : '';
 
                 return `
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between px-1 pt-1">
-                        <span class="text-[11px] font-bold text-slate-600">${escapeHtmlAttr(group.label)}</span>
-                        <span class="text-[10px] text-slate-400">${group.bills.length} บิล</span>
-                    </div>
-                    ${cardsHtml}
+                <div class="space-y-1">
+                    <button type="button" onclick="toggleHistoryDateGroup('${escapeHtmlAttr(group.key)}', ${isExpanded ? 'true' : 'false'})" class="w-full flex items-center justify-between px-2 py-1 rounded-md bg-slate-100/90 hover:bg-slate-200/80 transition cursor-pointer">
+                        <span class="text-[11px] font-bold text-slate-700">${isExpanded ? '▾' : '▸'} ${escapeHtmlAttr(group.label)}</span>
+                        <span class="text-[10px] font-semibold text-slate-500">${group.bills.length} บิล</span>
+                    </button>
+                    ${isExpanded ? `<div class="space-y-1 pl-0.5">${cardsHtml}</div>` : ''}
                 </div>`;
             }).join('');
+
+            const loadMoreHtml = hiddenCount > 0 ? `
+                <div class="pt-2 pb-1 flex items-center justify-center gap-2">
+                    <button type="button" onclick="loadMoreHistoryBills(false)" class="text-[11px] font-semibold text-[#0B6E3D] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        ดูบิลเก่าเพิ่มเติม (เหลืออีก ${hiddenCount} บิล)
+                    </button>
+                    <button type="button" onclick="loadMoreHistoryBills(true)" class="text-[11px] font-medium text-slate-600 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                        แสดงทั้งหมด
+                    </button>
+                </div>` : '';
+
+            listEl.innerHTML = groupsHtml + loadMoreHtml;
         }
 
         function setEditingBillState(billId, labelText = '') {
