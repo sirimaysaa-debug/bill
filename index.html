@@ -1164,6 +1164,27 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-emerald-50 px-3 py-2 text-xs font-bold text-[#0B6E3D] border-b border-emerald-200 flex items-center justify-between gap-2">
+                        <span>สรุปยอดขายแยกตามสูตรปุ๋ย / รายการสินค้า</span>
+                        <span id="dashFormulaCountBadge" class="text-[10px] font-semibold bg-white text-[#0B6E3D] border border-emerald-200 px-2 py-0.5 rounded-full">0 รายการ</span>
+                    </div>
+                    <div class="max-h-72 overflow-y-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
+                                <tr>
+                                    <th class="px-3 py-1.5">สูตรปุ๋ย / สินค้า</th>
+                                    <th class="px-2 py-1.5 text-center">จำนวนรวม</th>
+                                    <th class="px-2 py-1.5 text-center">บิล</th>
+                                    <th class="px-3 py-1.5">ลูกค้าสั่งมากสุด</th>
+                                    <th class="px-3 py-1.5 text-right">ยอดขาย (บาท)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashFormulaTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             <div class="mt-3 pt-3 border-t border-slate-200 flex justify-end">
@@ -1428,8 +1449,47 @@
             </div>
             </div>
 
+            <div class="mt-4 pt-3 border-t border-slate-200">
+                <div class="text-xs font-bold text-slate-800 mb-1">กฎสลับชื่อลูกค้าอัตโนมัติ (เมื่อเปลี่ยนเป็นใบส่งของ)</div>
+                <p class="text-[11px] text-slate-500 mb-2">เช่น เมื่อเปิดบิลชื่อมีคำว่า <b>โภคทรัพย์</b> แล้วเปลี่ยนเป็น <b>ใบส่งของ</b> ให้สลับเป็น <b>คุณหล้า ฝั่งลาว</b> อัตโนมัติ</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2">
+                    <input type="text" id="newSwapRuleMatch" placeholder="คำในชื่อลูกค้าใบเสร็จ (เช่น โภคทรัพย์)" class="text-xs text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0B6E3D]">
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" id="newSwapRuleTarget" placeholder="ชื่อผู้รับใบส่งของ" class="flex-1 min-w-0 text-xs text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0B6E3D]">
+                        <button type="button" onclick="addDeliverySwapRule()" class="shrink-0 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer">เพิ่ม</button>
+                    </div>
+                </div>
+                <div id="deliverySwapRulesList" class="space-y-1 max-h-28 overflow-y-auto pr-1"></div>
+            </div>
+
             <div class="flex justify-end mt-4 pt-3 border-t border-slate-200">
                 <button type="button" onclick="closeAddQuickCustomerModal()" class="px-4 py-1.5 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition cursor-pointer">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="clearAllBillsConfirmModal" class="no-print fixed inset-0 bg-black/50 z-[70] items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-rose-200">
+            <div class="flex items-start gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-lg font-bold">!</div>
+                <div>
+                    <h3 class="font-heading text-base font-bold text-slate-900">ยืนยันลบบิลทั้งหมด?</h3>
+                    <p class="text-xs text-slate-600 mt-1">ระบบกำลังจะลบประวัติบิลที่บันทึกไว้ทั้งหมด <strong id="clearAllBillsCountText" class="text-rose-600">0</strong> บิลออกจากหน้าเว็บและระบบซิงค์</p>
+                </div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3 text-xs text-amber-900 flex items-center justify-between gap-2">
+                <span>แนะนำให้โหลดไฟล์สำรองเก็บไว้ก่อนลบ</span>
+                <button type="button" onclick="exportFullBackupJSON()" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                    สำรอง (.json) ก่อนลบ
+                </button>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 mb-4 cursor-pointer select-none">
+                <input type="checkbox" id="confirmClearAllCheckbox" onchange="toggleConfirmClearAllBtn()" class="w-4 h-4 accent-rose-600 cursor-pointer">
+                <span>ฉันสำรองไฟล์ .json / Google Sheet เรียบร้อยแล้ว</span>
+            </label>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeClearAllBillsConfirmModal()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">ยกเลิก</button>
+                <button type="button" id="confirmClearAllExecuteBtn" onclick="clearAllSavedBills()" disabled class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:bg-rose-300 disabled:cursor-not-allowed rounded-lg transition cursor-pointer">ยืนยันลบบิลทั้งหมด</button>
             </div>
         </div>
     </div>
@@ -6255,8 +6315,19 @@
                     </div>
                 </div></div>
 
+            <div class="pt-2.5 mt-1 border-t border-slate-200 flex items-center justify-between gap-2 bg-slate-50 rounded-lg px-2.5 py-2 mb-2">
+                <div class="flex items-center gap-1.5 min-w-0 text-[11px] text-slate-600">
+                    <span class="whitespace-nowrap font-semibold text-slate-700">เลขเริ่มต้น:</span>
+                    <span id="docNumStartPrefixLabel" class="font-mono text-[10px] text-slate-500 truncate">INV-256912-</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <input type="number" id="docNumStartSeqInput" min="1" placeholder="เช่น 119" class="w-20 text-[11px] text-slate-900 bg-white border border-slate-300 rounded px-2 py-1 focus:outline-none focus:border-[#0B6E3D]">
+                    <button type="button" onclick="saveDocNumStartSeq()" class="text-[11px] font-semibold text-white bg-slate-700 hover:bg-slate-800 px-2.5 py-1 rounded transition cursor-pointer">ตั้งค่า</button>
+                </div>
+            </div>
+
             <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
-                <button type="button" onclick="clearAllSavedBills()" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-lg transition cursor-pointer">
+                <button type="button" onclick="openClearAllBillsConfirmModal()" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-lg transition cursor-pointer">
                     ลบบิลที่เก็บทั้งหมด
                 </button>
                 <button type="button" onclick="saveCurrentBillToHistory()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
@@ -6303,7 +6374,12 @@
 
                 <div>
                     <label for="googleSheetsWebAppUrl" class="block font-semibold text-slate-800 mb-1">ลิงก์ Google Apps Script Web App URL *</label>
-                    <input type="url" id="googleSheetsWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full text-xs text-slate-900 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-sky-600">
+                    <div class="flex items-center gap-1.5">
+                        <input type="url" id="googleSheetsWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-0 text-xs text-slate-900 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-sky-600">
+                        <button type="button" onclick="testGoogleSheetsWebAppUrl()" class="shrink-0 text-[11px] font-semibold text-sky-700 hover:text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-2 rounded-lg transition cursor-pointer whitespace-nowrap">
+                            ทดสอบลิงก์
+                        </button>
+                    </div>
                 </div>
 
                 <div>
@@ -7378,6 +7454,72 @@
         }
 
         let autoSwitchedDeliveryUnit = false;
+        let autoSwitchedDeliveryCustomerSnapshot = null;
+        const DELIVERY_SWAP_RULES_KEY = 'anusorn_delivery_customer_swap_rules_v1';
+        const DEFAULT_DELIVERY_AUTO_CUSTOMER_RULES = [
+            { match: 'โภคทรัพย์', targetName: 'คุณหล้า ฝั่งลาว' }
+        ];
+
+        function getDeliveryAutoCustomerRules() {
+            try {
+                const raw = window.localStorage.getItem(DELIVERY_SWAP_RULES_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed.filter(r => r && r.match && r.targetName);
+                }
+            } catch (e) {}
+            return DEFAULT_DELIVERY_AUTO_CUSTOMER_RULES.slice();
+        }
+
+        function saveDeliveryAutoCustomerRules(rules) {
+            try {
+                window.localStorage.setItem(DELIVERY_SWAP_RULES_KEY, JSON.stringify(rules));
+            } catch (e) {}
+        }
+
+        function renderDeliverySwapRulesList() {
+            const listEl = document.getElementById('deliverySwapRulesList');
+            if (!listEl) return;
+            const rules = getDeliveryAutoCustomerRules();
+            if (rules.length === 0) {
+                listEl.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-1.5">ยังไม่มีกฎสลับชื่ออัตโนมัติ</div>';
+                return;
+            }
+            listEl.innerHTML = rules.map((r, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px]">
+                    <span class="text-slate-700 truncate"><b>${escapeHtmlAttr(r.match)}</b> → <b class="text-emerald-700">${escapeHtmlAttr(r.targetName)}</b></span>
+                    <button type="button" onclick="removeDeliverySwapRule(${idx})" class="shrink-0 text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded font-medium cursor-pointer">ลบ</button>
+                </div>
+            `).join('');
+        }
+
+        function addDeliverySwapRule() {
+            const matchEl = document.getElementById('newSwapRuleMatch');
+            const targetEl = document.getElementById('newSwapRuleTarget');
+            const match = String(matchEl?.value || '').trim();
+            const targetName = String(targetEl?.value || '').trim();
+            if (!match || !targetName) {
+                showStatusNotice('กรอกข้อมูลไม่ครบ', 'กรุณาระบุทั้งคำในชื่อลูกค้าใบเสร็จและชื่อผู้รับใบส่งของค่ะ');
+                return;
+            }
+            const rules = getDeliveryAutoCustomerRules();
+            const existingIdx = rules.findIndex(r => r.match === match);
+            if (existingIdx >= 0) rules[existingIdx].targetName = targetName;
+            else rules.push({ match, targetName });
+            saveDeliveryAutoCustomerRules(rules);
+            if (matchEl) matchEl.value = '';
+            if (targetEl) targetEl.value = '';
+            renderDeliverySwapRulesList();
+            showStatusNotice('บันทึกกฎเรียบร้อย', `เมื่อเปลี่ยนเป็นใบส่งของ "${match}" จะสลับเป็น "${targetName}" อัตโนมัติค่ะ`);
+        }
+
+        function removeDeliverySwapRule(idx) {
+            const rules = getDeliveryAutoCustomerRules();
+            if (idx < 0 || idx >= rules.length) return;
+            rules.splice(idx, 1);
+            saveDeliveryAutoCustomerRules(rules);
+            renderDeliverySwapRulesList();
+        }
         let isLoadingSavedBill = false;
 
         function convertMainTableQtyFactor(factor) {
@@ -7677,6 +7819,87 @@
             return true;
         }
 
+        const DOC_NUM_MIN_SEQ_KEY = 'anusorn_doc_num_min_seq_v1';
+
+        function getCurrentDocNumPrefix() {
+            const dateInput = document.getElementById('docDate');
+            let baseDate = new Date();
+            if (dateInput && dateInput.value && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.value)) {
+                const [y, m, d] = dateInput.value.split('-').map(Number);
+                baseDate = new Date(y, m - 1, d);
+            }
+            const yearBE = baseDate.getFullYear() + 543;
+            const monthStr = String(baseDate.getMonth() + 1).padStart(2, '0');
+            return currentDevicePrefix ? `INV-${currentDevicePrefix}-${yearBE}${monthStr}-` : `INV-${yearBE}${monthStr}-`;
+        }
+
+        const DEFAULT_DOC_NUM_MIN_SEQ_MAP = { 'INV-256912-': 119 };
+
+        function getDocNumMinSeqMap() {
+            try {
+                const raw = window.localStorage.getItem(DOC_NUM_MIN_SEQ_KEY);
+                if (raw === null) return { ...DEFAULT_DOC_NUM_MIN_SEQ_MAP };
+                const parsed = JSON.parse(raw);
+                return (parsed && typeof parsed === 'object') ? { ...DEFAULT_DOC_NUM_MIN_SEQ_MAP, ...parsed } : { ...DEFAULT_DOC_NUM_MIN_SEQ_MAP };
+            } catch (e) {
+                return { ...DEFAULT_DOC_NUM_MIN_SEQ_MAP };
+            }
+        }
+
+        function getDocNumMinSeqForPrefix(prefix) {
+            const map = getDocNumMinSeqMap();
+            const val = parseInt(map[prefix], 10);
+            return (!isNaN(val) && val > 0) ? val : 0;
+        }
+
+        function rememberLatestDocNumberForNext(docNumber) {
+            const numStr = String(docNumber || '').trim();
+            const m = numStr.match(/^(INV-(?:[A-Z0-9]+-)?\d{6}-)(\d+)$/i);
+            if (!m) return;
+            const prefix = m[1].toUpperCase();
+            const seq = parseInt(m[2], 10);
+            if (isNaN(seq) || seq < 1) return;
+            const map = getDocNumMinSeqMap();
+            const cur = parseInt(map[prefix], 10) || 0;
+            if (seq + 1 > cur) {
+                map[prefix] = seq + 1;
+                try { window.localStorage.setItem(DOC_NUM_MIN_SEQ_KEY, JSON.stringify(map)); } catch (e) {}
+            }
+        }
+
+        function syncDocNumStartSeqUI() {
+            const prefix = getCurrentDocNumPrefix();
+            const prefixEl = document.getElementById('docNumStartPrefixLabel');
+            const inputEl = document.getElementById('docNumStartSeqInput');
+            if (prefixEl) prefixEl.textContent = prefix;
+            if (inputEl) {
+                const saved = getDocNumMinSeqForPrefix(prefix);
+                inputEl.value = saved > 0 ? String(saved) : '';
+            }
+        }
+
+        function saveDocNumStartSeq() {
+            const inputEl = document.getElementById('docNumStartSeqInput');
+            const prefix = getCurrentDocNumPrefix();
+            const rawVal = String(inputEl?.value || '').trim();
+            const map = getDocNumMinSeqMap();
+            if (!rawVal) {
+                delete map[prefix];
+                try { window.localStorage.setItem(DOC_NUM_MIN_SEQ_KEY, JSON.stringify(map)); } catch (e) {}
+                showStatusNotice('ล้างเลขรันเริ่มต้นแล้ว', `กลับไปรันเลขอัตโนมัติตามประวัติบิลของ ${prefix} ค่ะ`);
+                return;
+            }
+            const seq = parseInt(rawVal, 10);
+            if (isNaN(seq) || seq < 1) {
+                showStatusNotice('ตัวเลขไม่ถูกต้อง', 'กรุณาระบุเลขที่เริ่มต้นเป็นตัวเลขตั้งแต่ 1 ขึ้นไปค่ะ');
+                return;
+            }
+            map[prefix] = seq;
+            try { window.localStorage.setItem(DOC_NUM_MIN_SEQ_KEY, JSON.stringify(map)); } catch (e) {}
+            const nextNo = generateNextDocNumber();
+            showStatusNotice('ตั้งค่าเลขรันเริ่มต้นแล้ว', `บิลถัดไปของ ${prefix} จะเริ่มรันตั้งแต่ ${nextNo} ค่ะ`);
+        }
+
         function generateNextDocNumber() {
             const dateInput = document.getElementById('docDate');
             let baseDate = new Date();
@@ -7710,7 +7933,8 @@
                 }
             });
 
-            let nextSeq = maxSeq + 1;
+            const savedMinSeq = getDocNumMinSeqForPrefix(prefix);
+            let nextSeq = Math.max(maxSeq + 1, savedMinSeq || 1);
             let candidateNo = `${prefix}${String(nextSeq).padStart(3, '0')}`;
             while (usedNumbers.has(normalizeDocNumberKey(candidateNo))) {
                 nextSeq += 1;
@@ -7743,6 +7967,7 @@
                 : drawer.classList.contains('hidden');
 
             if (shouldOpen) {
+                syncDocNumStartSeqUI();
                 renderSavedBillsList();
                 drawer.classList.remove('hidden');
                 drawer.classList.add('flex');
@@ -8253,6 +8478,7 @@
                                 <span class="text-[9.5px] text-slate-400">• ${escapeHtmlAttr(companyShort)}</span>
                                 ${whInfo ? `<span class="inline-block text-[9.5px] font-semibold px-1 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200">${escapeHtmlAttr(whInfo.warehouse)}</span>` : ''}
                                 ${bill.lastPrintedAt ? `<span title="พิมพ์/บันทึก PDF ล่าสุดเมื่อ ${escapeHtmlAttr(bill.lastPrintedAt)}" class="inline-block text-[9.5px] font-semibold px-1 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200">พิมพ์แล้ว</span>` : ''}
+                                ${bill.lastBackedUpAt ? `<span title="ส่งสำรองเข้า Google Sheets เมื่อ ${escapeHtmlAttr(bill.lastBackedUpAt)}" class="inline-block text-[9.5px] font-semibold px-1 py-0.2 rounded bg-sky-50 text-sky-700 border border-sky-200">สำรองแล้ว</span>` : ''}
                                 ${bill.id === editingBillId ? '<span class="inline-block text-[9.5px] font-semibold px-1 py-0.2 rounded bg-indigo-600 text-white">กำลังเปิด</span>' : ''}
                             </div>
                             <span class="font-heading text-xs font-bold ${catKey === 'delivery_note' ? 'text-slate-700' : 'text-[#0B6E3D]'} shrink-0">${escapeHtmlAttr(catKey === 'delivery_note' ? totDisplay : bill.netTotal)}</span>
@@ -8874,6 +9100,7 @@
             if (!modal) return;
             resetQuickCustomerForm();
             renderQuickCustomersManageList();
+            renderDeliverySwapRulesList();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             const nameInput = document.getElementById('newQuickCustomerName');
@@ -10383,6 +10610,7 @@
 }
 
 function doPost(e) {
+  var startMs = Date.now();
   try {
     var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     var payload = JSON.parse(rawBody);
@@ -10412,15 +10640,16 @@ function doPost(e) {
       'พนักงานคนขับ',
       'เบอร์โทรคนขับ',
       'หมายเหตุ',
-      'ผู้ทำรายการ'
+      'ผู้ทำรายการ',
+      'ไฟล์บิลสำรอง (PDF)'
     ];
 
-    var colWidths = [105, 130, 105, 105, 195, 220, 290, 95, 65, 95, 95, 125, 145, 155, 115, 165, 130];
+    var colWidths = [105, 130, 105, 105, 195, 220, 290, 95, 65, 95, 95, 125, 145, 155, 115, 165, 130, 135];
 
     function normalizeDateThai(b) {
       var shortMonths = ['ม.ค', 'ก.พ', 'มี.ค', 'เม.ย', 'พ.ค', 'มิ.ย', 'ก.ค', 'ส.ค', 'ก.ย', 'ต.ค', 'พ.ย', 'ธ.ค'];
       var rawIso = String(b.docDate || '').trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(rawIso)) {
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(rawIso)) {
         var p = rawIso.split('-');
         var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
         if (m >= 1 && m <= 12) return d + ' ' + shortMonths[m - 1] + ' ' + (y + 543);
@@ -10450,19 +10679,181 @@ function doPost(e) {
       return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
+    function formatMoneyDec(v) {
+      var n = Number(String(v || 0).replace(/,/g, '')) || 0;
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Drive folder helpers for backup PDFs
+    var rootFolder = null;
+    var monthFolders = {};
+    var pdfUrlCache = {};
+
+    function getBackupMonthFolder(monthKey) {
+      if (monthFolders[monthKey]) return monthFolders[monthKey];
+      if (!rootFolder) {
+        var foundRoot = DriveApp.getFoldersByName('สำรองบิล_อนุสรณ์');
+        rootFolder = foundRoot.hasNext() ? foundRoot.next() : DriveApp.createFolder('สำรองบิล_อนุสรณ์');
+      }
+      var foundSub = rootFolder.getFoldersByName(monthKey);
+      monthFolders[monthKey] = foundSub.hasNext() ? foundSub.next() : rootFolder.createFolder(monthKey);
+      return monthFolders[monthKey];
+    }
+
+    function buildBillPdfHtml(b) {
+      var docTypeShort = shortDocTypeLabel(b.docType);
+      var isDelivery = (docTypeShort === 'ใบส่งของ');
+      var compKey = shortCompanyLabel(b);
+      var compTitle = 'บริษัท อนุสรณ์การเกษตร จำกัด';
+      var compSub = '60/3 ม.6 ต.นางแก้ว อ.โพธาราม จ.ราชบุรี 70120<br>โทร. 092-2813302 / 092-2813304';
+      if (compKey === 'วีไอพี') {
+        compTitle = 'บริษัท วีไอพีการเกษตร จำกัด';
+        compSub = '125/3 ม.2 ต.หลุมดิน อ.เมือง จ.ราชบุรี 70000<br>เลขประจำตัวผู้เสียภาษี 0705569002026 | โทร. 089-0545542';
+      } else if (compKey === 'บิลเปล่า') {
+        compTitle = 'เอกสารสำรอง';
+        compSub = '';
+      }
+
+      var items = Array.isArray(b.items) ? b.items : [];
+      var subtotal = 0;
+      var rowsHtml = items.map(function(it, idx) {
+        var qtyNum = Number(String(it.qty || 0).replace(/,/g, '')) || 0;
+        var priceNum = Number(String(it.price || 0).replace(/,/g, '')) || 0;
+        var amt = qtyNum * priceNum;
+        subtotal += amt;
+        var unitTxt = it.unit ? (' ' + escHtml(it.unit)) : '';
+        if (isDelivery) {
+          return '<tr>' +
+            '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+            '<td>' + escHtml(it.desc || '') + '</td>' +
+            '<td style="text-align:center;">' + formatMoneyStr(qtyNum) + unitTxt + '</td>' +
+          '</tr>';
+        }
+        return '<tr>' +
+          '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+          '<td>' + escHtml(it.desc || '') + '</td>' +
+          '<td style="text-align:center;">' + formatMoneyStr(qtyNum) + unitTxt + '</td>' +
+          '<td style="text-align:right;">' + formatMoneyDec(priceNum) + '</td>' +
+          '<td style="text-align:right;">' + formatMoneyDec(amt) + '</td>' +
+        '</tr>';
+      }).join('');
+
+      var shippingNum = Number(String(b.shipping || 0).replace(/,/g, '')) || 0;
+      var discountNum = Number(String(b.discount || 0).replace(/,/g, '')) || 0;
+      var netNum = Number(String(b.netTotal || 0).replace(/,/g, '')) || (subtotal + shippingNum - discountNum);
+
+      var custExtra = '';
+      if (b.customerTaxId) custExtra += '<div><b>เลขประจำตัวผู้เสียภาษี:</b> ' + escHtml(b.customerTaxId) + '</div>';
+      if (b.customerPhone) custExtra += '<div><b>โทร:</b> ' + escHtml(b.customerPhone) + '</div>';
+
+      var tableHead = isDelivery
+        ? '<tr><th style="width:10%;">ลำดับ</th><th style="width:65%;">รายการสินค้า</th><th style="width:25%;">จำนวนที่รับ</th></tr>'
+        : '<tr><th style="width:8%;">ลำดับ</th><th style="width:42%;">รายการสินค้า</th><th style="width:15%;">จำนวน</th><th style="width:16%;">ราคา/หน่วย</th><th style="width:19%;">จำนวนเงิน</th></tr>';
+
+      var totalsHtml = isDelivery
+        ? '<div class="total-bar"><b>รวมจำนวน:</b> ' + escHtml(b.totalTons || '0') + ' ' + escHtml(b.unitName || '') + '</div>'
+        : '<table class="summary"><tr><td>รวมจำนวน</td><td style="text-align:right;">' + escHtml(b.totalTons || '0') + ' ' + escHtml(b.unitName || '') + '</td></tr>' +
+          '<tr><td>รวมราคาสินค้า</td><td style="text-align:right;">' + formatMoneyDec(subtotal) + '</td></tr>' +
+          '<tr><td>ค่าขนส่ง</td><td style="text-align:right;">' + formatMoneyDec(shippingNum) + '</td></tr>' +
+          '<tr><td>ส่วนลด</td><td style="text-align:right;">' + formatMoneyDec(discountNum) + '</td></tr>' +
+          '<tr class="net"><td><b>ยอดสุทธิ (บาท)</b></td><td style="text-align:right;"><b>' + formatMoneyDec(netNum) + '</b></td></tr></table>';
+
+      return '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><style>' +
+        'body{font-family:Arial,sans-serif;font-size:13px;color:#0f172a;padding:24px;line-height:1.45;}' +
+        '.header{display:flex;justify-content:space-between;border-bottom:2px solid #0B6E3D;padding-bottom:10px;margin-bottom:14px;}' +
+        '.comp{font-size:18px;font-weight:bold;color:#0B6E3D;margin-bottom:4px;}' +
+        '.doc-title{font-size:18px;font-weight:bold;text-align:right;color:#0f172a;}' +
+        '.box{border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px;margin-bottom:14px;background:#f8fafc;}' +
+        'table{width:100%;border-collapse:collapse;margin-bottom:12px;}' +
+        'th,td{border:1px solid #cbd5e1;padding:7px 8px;}' +
+        'th{background:#E6F4EC;color:#0B6E3D;font-weight:bold;border-bottom:2px solid #0B6E3D;}' +
+        '.summary{width:300px;margin-left:auto;}' +
+        '.summary td{border:1px solid #cbd5e1;padding:6px 10px;}' +
+        '.summary .net td{background:#E6F4EC;color:#0B6E3D;font-size:14px;border-top:2px solid #0B6E3D;border-bottom:2px solid #0B6E3D;}' +
+        '.total-bar{padding:8px 12px;background:#E6F4EC;border:1px solid #0B6E3D;text-align:right;font-size:14px;}' +
+        '.footer{margin-top:16px;padding:10px 12px;border:1px solid #e2e8f0;background:#ffffff;border-radius:6px;}' +
+        '.note{margin-top:14px;font-size:11px;color:#64748b;text-align:center;}' +
+        '</style></head><body>' +
+        '<div class="header">' +
+          '<div><div class="comp">' + escHtml(compTitle) + '</div><div>' + compSub + '</div></div>' +
+          '<div style="text-align:right;"><div class="doc-title">' + escHtml(b.docType || docTypeShort) + '</div>' +
+          '<div><b>เลขที่:</b> ' + escHtml(b.docNumber || '-') + '</div>' +
+          '<div><b>วันที่:</b> ' + escHtml(normalizeDateThai(b)) + '</div></div>' +
+        '</div>' +
+        '<div class="box">' +
+          '<div><b>ลูกค้า:</b> ' + escHtml(b.customerName || 'ไม่ระบุชื่อลูกค้า') + '</div>' +
+          (b.customerAddress ? ('<div><b>ที่อยู่:</b> ' + escHtml(String(b.customerAddress).replace(/\\s+/g, ' ').trim()) + '</div>') : '') +
+          custExtra +
+        '</div>' +
+        '<table><thead>' + tableHead + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
+        totalsHtml +
+        '<div class="footer">' +
+          '<div><b>ทะเบียนรถ:</b> ' + escHtml(b.truckPlate || '-') + ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>พนักงานคนขับ:</b> ' + escHtml(b.driverName || '-') + ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>เบอร์โทร:</b> ' + escHtml(b.driverPhone || '-') + '</div>' +
+          (b.remarks ? ('<div style="margin-top:4px;"><b>หมายเหตุ:</b> ' + escHtml(b.remarks) + '</div>') : '') +
+          '<div style="margin-top:4px;"><b>ผู้ทำรายการ:</b> ' + escHtml(b.issuerName || '-') + '</div>' +
+        '</div>' +
+        '<div class="note">เอกสารสำรองอัตโนมัติจากระบบออกเอกสาร</div>' +
+        '</body></html>';
+    }
+
+    function getOrCreateBillPdfFormula(b) {
+      var docNo = String(b.docNumber || 'NO-DOC').replace(/[\\\\/?*\\[\\]:]/g, '-').trim();
+      var docShort = shortDocTypeLabel(b.docType);
+      var custShort = String(b.customerName || 'ลูกค้า').replace(/[\\\\/?*\\[\\]:]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 35);
+      var dateTag = /^\\d{4}-\\d{2}-\\d{2}/.test(String(b.docDate || '')) ? String(b.docDate).slice(0, 10) : 'NO-DATE';
+      var netTag = String(Math.round(Number(String(b.netTotal || 0).replace(/,/g, '')) || 0));
+      var fileName = dateTag + '_' + docNo + '_' + docShort + '_' + custShort + '_' + netTag + '.pdf';
+      var monthKey = /^\\d{4}-\\d{2}/.test(String(b.docDate || '')) ? String(b.docDate).slice(0, 7) : 'ไม่ระบุเดือน';
+      var cacheKey = monthKey + '/' + fileName;
+
+      if (pdfUrlCache[cacheKey]) {
+        return '=HYPERLINK("' + pdfUrlCache[cacheKey] + '","เปิดบิล PDF")';
+      }
+
+      try {
+        var folder = getBackupMonthFolder(monthKey);
+        var existing = folder.getFilesByName(fileName);
+        if (existing.hasNext()) {
+          var existUrl = existing.next().getUrl();
+          pdfUrlCache[cacheKey] = existUrl;
+          return '=HYPERLINK("' + existUrl + '","เปิดบิล PDF")';
+        }
+        // Stop creating brand-new PDFs after 4 minutes to avoid Apps Script 6-min timeout
+        if (Date.now() - startMs > 240000) {
+          return '';
+        }
+        var html = buildBillPdfHtml(b);
+        var pdfBlob = Utilities.newBlob(html, 'text/html', fileName.replace(/\\.pdf$/i, '.html')).getAs('application/pdf').setName(fileName);
+        var created = folder.createFile(pdfBlob);
+        var url = created.getUrl();
+        pdfUrlCache[cacheKey] = url;
+        return '=HYPERLINK("' + url + '","เปิดบิล PDF")';
+      } catch (pdfErr) {
+        return '';
+      }
+    }
+
     function billToRow(b) {
       var netNum = Number(String(b.netTotal || 0).replace(/,/g, '')) || 0;
       var itemsSummary = (b.items || []).map(function(it) {
         var u = it.unit ? (' ' + it.unit) : '';
         return (it.desc || '') + ' (' + (it.qty || 0) + u + ' x ' + formatMoneyStr(it.price) + ')';
-      }).join('\n');
+      }).join('\\n');
       return [
         normalizeDateThai(b),
         b.docNumber || '',
         shortCompanyLabel(b),
         shortDocTypeLabel(b.docType),
         String(b.customerName || 'ไม่ระบุชื่อลูกค้า').trim() || 'ไม่ระบุชื่อลูกค้า',
-        String(b.customerAddress || '').replace(/\s+/g, ' ').trim(),
+        String(b.customerAddress || '').replace(/\\s+/g, ' ').trim(),
         itemsSummary,
         b.totalTons || '0',
         b.unitName || '',
@@ -10473,11 +10864,128 @@ function doPost(e) {
         b.driverName || '',
         b.driverPhone ? ("'" + String(b.driverPhone).trim()) : '',
         String(b.remarks || '').trim(),
-        String(b.issuerName || '').trim()
+        String(b.issuerName || '').trim(),
+        getOrCreateBillPdfFormula(b)
       ];
     }
 
-    function writeFormattedSheet(sheet, rows, totalNet) {
+    function makeRowKey(row) {
+      var dateK = String(row[0] || '').trim();
+      var docK = String(row[1] || '').trim();
+      var compK = String(row[2] || '').trim();
+      var typeK = String(row[3] || '').trim();
+      var custK = String(row[4] || '').trim();
+      if (!docK) {
+        return [dateK, '', compK, typeK, custK, String(row[6] || '').trim()].join('||');
+      }
+      return [dateK, docK, compK, typeK, custK].join('||');
+    }
+
+    function writeFormattedSheet(sheet, newRows) {
+      // Read existing rows (never delete old bills!)
+      var existingRows = [];
+      var existingLastRow = sheet.getLastRow();
+      if (existingLastRow >= 2) {
+        var existingCount = existingLastRow - 1;
+        var existingCols = Math.min(sheet.getLastColumn() || headers.length, headers.length);
+        var vals = sheet.getRange(2, 1, existingCount, headers.length).getValues();
+        var pdfFormulas = (existingCols >= 18)
+          ? sheet.getRange(2, 18, existingCount, 1).getFormulas()
+          : [];
+        for (var i = 0; i < vals.length; i++) {
+          var row = vals[i];
+          // Skip old summary row
+          if (String(row[10] || '').trim() === 'รวมยอดสุทธิ') continue;
+          // Skip completely empty rows
+          var hasContent = String(row[0] || '').trim() || String(row[1] || '').trim() || String(row[4] || '').trim();
+          if (!hasContent) continue;
+          // Preserve clickable PDF hyperlink formula in col 18
+          if (pdfFormulas[i] && pdfFormulas[i][0]) {
+            row[17] = pdfFormulas[i][0];
+          }
+          // Preserve leading zero on driver phone if plain string
+          var phoneStr = String(row[14] || '').trim();
+          if (phoneStr && phoneStr.charAt(0) !== "'") {
+            row[14] = "'" + phoneStr;
+          }
+          existingRows.push(row);
+        }
+      }
+
+      // Merge: update matching row in-place, append brand-new rows at the bottom
+      var mergedRows = existingRows.slice();
+      var keyToIndex = {};
+      for (var ei = 0; ei < mergedRows.length; ei++) {
+        keyToIndex[makeRowKey(mergedRows[ei])] = ei;
+      }
+      for (var ni = 0; ni < newRows.length; ni++) {
+        var incoming = newRows[ni].slice();
+        var k = makeRowKey(incoming);
+        if (keyToIndex.hasOwnProperty(k)) {
+          var idx = keyToIndex[k];
+          // Keep existing PDF hyperlink if incoming row didn't generate one
+          if (!incoming[17] && mergedRows[idx][17]) {
+            incoming[17] = mergedRows[idx][17];
+          }
+          mergedRows[idx] = incoming;
+        } else {
+          keyToIndex[k] = mergedRows.length;
+          mergedRows.push(incoming);
+        }
+      }
+
+      // Sort newest date first, then highest docNumber first
+      function rowDateSortKey(val) {
+        if (val instanceof Date && !isNaN(val.getTime())) {
+          var y = val.getFullYear();
+          var m = val.getMonth() + 1;
+          var d = val.getDate();
+          if (y > 2400) y -= 543;
+          return y * 10000 + m * 100 + d;
+        }
+        var s = String(val || '').trim();
+        var isoM = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+        if (isoM) return Number(isoM[1]) * 10000 + Number(isoM[2]) * 100 + Number(isoM[3]);
+        var months = ['ม.ค','ก.พ','มี.ค','เม.ย','พ.ค','มิ.ย','ก.ค','ส.ค','ก.ย','ต.ค','พ.ย','ธ.ค'];
+        var fullMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        for (var mi = 0; mi < 12; mi++) {
+          if (s.indexOf(fullMonths[mi]) >= 0) s = s.replace(fullMonths[mi], months[mi]);
+        }
+        var thM = s.match(/(\\d{1,2})\\s+([ก-ฮ\\.]+)\\s+(\\d{2,4})/);
+        if (thM) {
+          var dd = Number(thM[1]);
+          var mTxt = thM[2].replace(/\\.+$/, '');
+          var yy = Number(thM[3]);
+          if (yy < 100) yy += 2500;
+          if (yy > 2400) yy -= 543;
+          var mIdx = -1;
+          for (var j = 0; j < 12; j++) {
+            if (months[j].replace(/\\.+$/, '') === mTxt) { mIdx = j + 1; break; }
+          }
+          if (mIdx > 0) return yy * 10000 + mIdx * 100 + dd;
+        }
+        var slashM = s.match(/(\\d{1,2})\\/(\\d{1,2})\\/(\\d{2,4})/);
+        if (slashM) {
+          var sd = Number(slashM[1]), sm = Number(slashM[2]), sy = Number(slashM[3]);
+          if (sy < 100) sy += 2500;
+          if (sy > 2400) sy -= 543;
+          return sy * 10000 + sm * 100 + sd;
+        }
+        return 0;
+      }
+      mergedRows.sort(function(a, b) {
+        var da = rowDateSortKey(a[0]);
+        var db = rowDateSortKey(b[0]);
+        if (db !== da) return db - da;
+        return String(b[1] || '').localeCompare(String(a[1] || ''), 'en', { numeric: true });
+      });
+
+      // Recalculate totalNet across ALL rows (old + new)
+      var totalNet = 0;
+      for (var ti = 0; ti < mergedRows.length; ti++) {
+        totalNet += (Number(String(mergedRows[ti][11] || 0).replace(/,/g, '')) || 0);
+      }
+
       if (sheet.getFilter()) sheet.getFilter().remove();
       sheet.clear();
 
@@ -10499,9 +11007,9 @@ function doPost(e) {
         sheet.setColumnWidth(c + 1, colWidths[c]);
       }
 
-      if (rows.length > 0) {
-        var dataRange = sheet.getRange(2, 1, rows.length, headers.length);
-        dataRange.setValues(rows)
+      if (mergedRows.length > 0) {
+        var dataRange = sheet.getRange(2, 1, mergedRows.length, headers.length);
+        dataRange.setValues(mergedRows)
           .setFontSize(10)
           .setVerticalAlignment('middle')
           .setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP)
@@ -10509,27 +11017,28 @@ function doPost(e) {
 
         // Zebra row colors
         var bgs = [];
-        for (var r = 0; r < rows.length; r++) {
+        for (var r = 0; r < mergedRows.length; r++) {
           var color = (r % 2 === 0) ? '#FFFFFF' : '#F4F9F6';
           var rowBg = [];
-          for (var k = 0; k < headers.length; k++) rowBg.push(color);
+          for (var col = 0; col < headers.length; col++) rowBg.push(color);
           bgs.push(rowBg);
         }
         dataRange.setBackgrounds(bgs);
 
         // Wrap only product list & remarks so rows stay neat
-        sheet.getRange(2, 7, rows.length, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
-        sheet.getRange(2, 16, rows.length, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+        sheet.getRange(2, 7, mergedRows.length, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+        sheet.getRange(2, 16, mergedRows.length, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
 
         // Column alignments
-        sheet.getRange(2, 1, rows.length, 4).setHorizontalAlignment('center');
-        sheet.getRange(2, 8, rows.length, 2).setHorizontalAlignment('center');
-        sheet.getRange(2, 15, rows.length, 1).setHorizontalAlignment('center');
-        sheet.getRange(2, 10, rows.length, 3).setHorizontalAlignment('right').setNumberFormat('#,##0.00');
-        sheet.getRange(2, 12, rows.length, 1).setFontWeight('bold').setFontColor('#0B6E3D');
+        sheet.getRange(2, 1, mergedRows.length, 4).setHorizontalAlignment('center');
+        sheet.getRange(2, 8, mergedRows.length, 2).setHorizontalAlignment('center');
+        sheet.getRange(2, 15, mergedRows.length, 1).setHorizontalAlignment('center');
+        sheet.getRange(2, 18, mergedRows.length, 1).setHorizontalAlignment('center').setFontColor('#0B6E3D').setFontWeight('bold');
+        sheet.getRange(2, 10, mergedRows.length, 3).setHorizontalAlignment('right').setNumberFormat('#,##0.00');
+        sheet.getRange(2, 12, mergedRows.length, 1).setFontWeight('bold').setFontColor('#0B6E3D');
 
         // Summary row
-        var sumRow = rows.length + 2;
+        var sumRow = mergedRows.length + 2;
         var sumRange = sheet.getRange(sumRow, 1, 1, headers.length);
         sumRange.setBackground('#E6F4EC')
           .setBorder(true, false, true, false, false, false, '#0B6E3D', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
@@ -10538,8 +11047,14 @@ function doPost(e) {
         sheet.setRowHeight(sumRow, 30);
 
         // Auto-filter on header + data rows
-        sheet.getRange(1, 1, rows.length + 1, headers.length).createFilter();
+        sheet.getRange(1, 1, mergedRows.length + 1, headers.length).createFilter();
       }
+    }
+
+    if (bills.length === 0) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, totalBills: 0, sheetsUpdated: 0, message: 'ไม่มีบิลใหม่ที่จะเพิ่ม (คงข้อมูลเดิมไว้ทั้งหมด)' }))
+        .setMimeType(ContentService.MimeType.JSON);
     }
 
     // 1. สร้างชีต "รวมบิลทั้งหมด"
@@ -10549,16 +11064,13 @@ function doPost(e) {
       masterSheet = ss.insertSheet(masterName, 0);
     }
     var masterRows = bills.map(billToRow);
-    var masterTotal = bills.reduce(function(acc, b) {
-      return acc + (Number(String(b.netTotal || 0).replace(/,/g, '')) || 0);
-    }, 0);
-    writeFormattedSheet(masterSheet, masterRows, masterTotal);
+    writeFormattedSheet(masterSheet, masterRows);
 
     // 2. จัดกลุ่มตามชื่อชีตลูกค้า
     var groupedBySheet = {};
     bills.forEach(function(bill) {
-      var rawCustomer = String(bill.customerName || 'ไม่ระบุชื่อลูกค้า').replace(/\s+/g, ' ').trim() || 'ไม่ระบุชื่อลูกค้า';
-      var safeSheetName = rawCustomer.replace(/[\\/?*\[\]:]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 95) || 'ไม่ระบุชื่อลูกค้า';
+      var rawCustomer = String(bill.customerName || 'ไม่ระบุชื่อลูกค้า').replace(/\\s+/g, ' ').trim() || 'ไม่ระบุชื่อลูกค้า';
+      var safeSheetName = rawCustomer.replace(/[\\\\/?*\\[\\]:]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 95) || 'ไม่ระบุชื่อลูกค้า';
       if (safeSheetName === masterName) safeSheetName = masterName + ' (ลูกค้า)';
       if (!groupedBySheet[safeSheetName]) {
         groupedBySheet[safeSheetName] = [];
@@ -10576,12 +11088,8 @@ function doPost(e) {
         sheet = ss.insertSheet(safeSheetName);
       }
       var customerBills = groupedBySheet[safeSheetName];
-      var totalNet = 0;
-      var rows = customerBills.map(function(b) {
-        totalNet += (Number(String(b.netTotal || 0).replace(/,/g, '')) || 0);
-        return billToRow(b);
-      });
-      writeFormattedSheet(sheet, rows, totalNet);
+      var rows = customerBills.map(billToRow);
+      writeFormattedSheet(sheet, rows);
     });
 
     SpreadsheetApp.flush();
@@ -10647,16 +11155,50 @@ function doPost(e) {
             }
         }
 
+        function testGoogleSheetsWebAppUrl() {
+            const urlInput = document.getElementById('googleSheetsWebAppUrl');
+            const statusEl = document.getElementById('googleSheetsExportStatus');
+            const webhookUrl = String(urlInput?.value || '').trim();
+            const urlProtoCount = (webhookUrl.match(/https?:\/\//gi) || []).length;
+            if (urlProtoCount > 1) {
+                if (statusEl) {
+                    statusEl.textContent = 'พบลิงก์วางซ้อนกันมากกว่า 1 รอบค่ะ! กรุณาลบให้หมดแล้ววางลิงก์ใหม่อีกครั้ง';
+                    statusEl.className = 'text-xs text-rose-600 font-medium block';
+                }
+                return;
+            }
+            if (!webhookUrl || !/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec(\?.*)?$/i.test(webhookUrl)) {
+                if (statusEl) {
+                    statusEl.textContent = 'ลิงก์ยังไม่ถูกต้องค่ะ ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec';
+                    statusEl.className = 'text-xs text-rose-600 font-medium block';
+                }
+                return;
+            }
+            window.open(webhookUrl, '_blank', 'noopener,noreferrer');
+            if (statusEl) {
+                statusEl.textContent = 'เปิดลิงก์ในแท็บใหม่แล้วค่ะ ถ้าขึ้น {"ok":true,"message":"พร้อมรับข้อมูลประวัติบิลแล้วค่ะ"} แปลว่าใช้งานได้พร้อมส่งทันที';
+                statusEl.className = 'text-xs text-sky-700 font-medium block leading-relaxed';
+            }
+        }
+
         async function exportBillsToGoogleSheetsByCustomer() {
             const urlInput = document.getElementById('googleSheetsWebAppUrl');
             const statusEl = document.getElementById('googleSheetsExportStatus');
             const btnEl = document.getElementById('confirmExportGoogleSheetsBtn');
             const webhookUrl = String(urlInput?.value || '').trim();
 
-            if (!webhookUrl || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(webhookUrl)) {
+            const urlProtoCount = (webhookUrl.match(/https?:\/\//gi) || []).length;
+            if (urlProtoCount > 1) {
+                if (statusEl) {
+                    statusEl.textContent = 'พบลิงก์วางซ้อนกันมากกว่า 1 รอบค่ะ! กรุณากด Ctrl+A แล้วกด Delete ลบให้หมดก่อนวางลิงก์ใหม่อีกครั้ง';
+                    statusEl.className = 'text-xs text-rose-600 font-medium block';
+                }
+                return;
+            }
+            if (!webhookUrl || !/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec(\?.*)?$/i.test(webhookUrl)) {
                 if (statusEl) {
                     statusEl.textContent = 'กรุณาวางลิงก์ Google Apps Script Web App URL (ที่ลงท้ายด้วย /exec) ให้ถูกต้องก่อนค่ะ';
-                    statusEl.className = 'text-xs text-rose-600 block';
+                    statusEl.className = 'text-xs text-rose-600 font-medium block';
                 }
                 return;
             }
@@ -10702,6 +11244,14 @@ function doPost(e) {
                         bills: enrichedBills
                     })
                 });
+
+                const backupStamp = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+                const exportedIds = new Set(billsToExport.map(b => b.id));
+                savedBillsHistory.forEach(b => {
+                    if (exportedIds.has(b.id)) b.lastBackedUpAt = backupStamp;
+                });
+                persistSavedBillsHistory();
+                renderSavedBillsList();
 
                 if (statusEl) {
                     statusEl.innerHTML = `ส่งข้อมูลสำเร็จแล้ว! สร้าง/อัปเดต <strong>${uniqueCustomers.size} ชีตลูกค้า</strong> (${enrichedBills.length} บิล) เรียบร้อยค่ะ`;
@@ -11266,6 +11816,46 @@ function doPost(e) {
                     convertMainTableQtyFactor(1 / 20);
                 }
             }
+            if (!isLoadingSavedBill) {
+                const nameEl = document.getElementById('customerName');
+                const addrEl = document.getElementById('customerAddress');
+                const taxEl = document.getElementById('comboCustomerTaxId');
+                const phoneEl = document.getElementById('comboCustomerPhone');
+                if (isDeliveryNoteOnlyMode() && !wasDeliveryMode) {
+                    const curName = String(nameEl?.value || '').trim();
+                    const curAddr = String(addrEl?.value || '');
+                    const curTaxId = String(taxEl?.value || '');
+                    const curPhone = String(phoneEl?.value || '');
+                    const matchedRule = getDeliveryAutoCustomerRules().find(
+                        r => curName.includes(r.match) && curName !== r.targetName
+                    );
+                    if (matchedRule) {
+                        autoSwitchedDeliveryCustomerSnapshot = {
+                            name: curName,
+                            address: curAddr,
+                            taxId: curTaxId,
+                            phone: curPhone
+                        };
+                        const targetPreset = (Array.isArray(customQuickCustomers) ? customQuickCustomers : [])
+                            .find(c => String(c.name || '').trim() === matchedRule.targetName);
+                        setCustomer(matchedRule.targetName, targetPreset ? (targetPreset.address || '') : '');
+                        showStatusNotice(
+                            'สลับชื่อผู้รับใบส่งของอัตโนมัติ',
+                            `เปลี่ยนเป็น "${matchedRule.targetName}" แล้ว (เดิม: ${curName})`
+                        );
+                    }
+                } else if (!isDeliveryNoteOnlyMode() && wasDeliveryMode && autoSwitchedDeliveryCustomerSnapshot) {
+                    const snap = autoSwitchedDeliveryCustomerSnapshot;
+                    autoSwitchedDeliveryCustomerSnapshot = null;
+                    setCustomer(snap.name, snap.address);
+                    if (taxEl) taxEl.value = snap.taxId || '';
+                    if (phoneEl) phoneEl.value = snap.phone || '';
+                    showStatusNotice(
+                        'คืนชื่อลูกค้าเดิมอัตโนมัติ',
+                        `กลับเป็น "${snap.name}" เรียบร้อยค่ะ`
+                    );
+                }
+            }
             applyDeliveryNoteLayout();
             refreshActiveTablePricesForDocType();
             applyAutoCompanyHeaderRule();
@@ -11401,6 +11991,58 @@ function doPost(e) {
                             </td>
                         </tr>
                     `).join('');
+                }
+            }
+
+            // Formula / product breakdown
+            const formulaMap = new Map();
+            filtered.forEach(b => {
+                const cname = String(b.customerName || 'ไม่ระบุชื่อลูกค้า').trim() || 'ไม่ระบุชื่อลูกค้า';
+                const defaultUnit = String(b.unitName || 'ตัน').trim() || 'ตัน';
+                const seenInBill = new Set();
+                (b.items || []).forEach(it => {
+                    const desc = String(it.desc || '').replace(/\s+/g, ' ').trim();
+                    if (!desc) return;
+                    const qty = parseNumber(it.qty);
+                    const price = parseNumber(it.price);
+                    const amt = qty * price;
+                    const unit = String(it.unit || defaultUnit).trim() || defaultUnit;
+                    if (!formulaMap.has(desc)) {
+                        formulaMap.set(desc, { desc, unitTotals: new Map(), billCount: 0, amt: 0, custQty: new Map() });
+                    }
+                    const fe = formulaMap.get(desc);
+                    fe.amt += amt;
+                    fe.unitTotals.set(unit, (fe.unitTotals.get(unit) || 0) + qty);
+                    fe.custQty.set(cname, (fe.custQty.get(cname) || 0) + amt);
+                    if (!seenInBill.has(desc)) {
+                        seenInBill.add(desc);
+                        fe.billCount += 1;
+                    }
+                });
+            });
+            const sortedFormulas = Array.from(formulaMap.values()).sort((a, b) => b.amt - a.amt);
+            const formulaCountEl = document.getElementById('dashFormulaCountBadge');
+            if (formulaCountEl) formulaCountEl.textContent = `${sortedFormulas.length} รายการ`;
+            const formulaBody = document.getElementById('dashFormulaTableBody');
+            if (formulaBody) {
+                if (sortedFormulas.length === 0) {
+                    formulaBody.innerHTML = '<tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">ยังไม่มีรายการสินค้าในช่วงเวลาที่เลือก</td></tr>';
+                } else {
+                    formulaBody.innerHTML = sortedFormulas.map(f => {
+                        const qtyStr = Array.from(f.unitTotals.entries())
+                            .map(([u, q]) => `${formatQty(q) || '0'} ${u}`)
+                            .join(', ');
+                        const topCust = Array.from(f.custQty.entries()).sort((a, b) => b[1] - a[1])[0];
+                        return `
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-3 py-2 font-medium text-slate-800">${escapeHtmlAttr(f.desc)}</td>
+                                <td class="px-2 py-2 text-center font-semibold text-[#0B6E3D] whitespace-nowrap">${escapeHtmlAttr(qtyStr)}</td>
+                                <td class="px-2 py-2 text-center text-slate-600">${f.billCount}</td>
+                                <td class="px-3 py-2 text-slate-600 truncate max-w-[140px]">${topCust ? escapeHtmlAttr(topCust[0]) : '-'}</td>
+                                <td class="px-3 py-2 text-right font-semibold text-slate-900 whitespace-nowrap">${formatMoney(f.amt)}</td>
+                            </tr>
+                        `;
+                    }).join('');
                 }
             }
 
@@ -11752,6 +12394,7 @@ function doPost(e) {
         }
 
         function startNewBill() {
+            autoSwitchedDeliveryCustomerSnapshot = null;
             resetForm();
         }
 
@@ -11988,6 +12631,7 @@ function doPost(e) {
             }
 
             savedBillsHistory.unshift(record);
+            rememberLatestDocNumberForNext(record.docNumber);
             setEditingBillState(record.id, `${record.customerName} (${record.netTotal} บาท)`);
             return { action: 'inserted', bill: record };
         }
@@ -12347,6 +12991,7 @@ function doPost(e) {
         }
 
         function loadSavedBill(billId) {
+            autoSwitchedDeliveryCustomerSnapshot = null;
             try {
                 const bill = savedBillsHistory.find(item => item.id === billId);
                 if (!bill) {
@@ -12514,12 +13159,51 @@ function doPost(e) {
             showStatusNotice('ลบบิลเรียบร้อยแล้ว', 'ลบรายการบิลที่เลือกออกจากประวัติแล้วค่ะ');
         }
 
+        function openClearAllBillsConfirmModal() {
+            if (savedBillsHistory.length === 0) {
+                showStatusNotice('ไม่มีประวัติบิลให้ลบ', 'รายการบิลว่างเปล่าอยู่แล้วค่ะ');
+                return;
+            }
+            const modal = document.getElementById('clearAllBillsConfirmModal');
+            const countEl = document.getElementById('clearAllBillsCountText');
+            const chk = document.getElementById('confirmClearAllCheckbox');
+            const btn = document.getElementById('confirmClearAllExecuteBtn');
+            if (countEl) countEl.textContent = String(savedBillsHistory.length);
+            if (chk) chk.checked = false;
+            if (btn) btn.disabled = true;
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeClearAllBillsConfirmModal() {
+            const modal = document.getElementById('clearAllBillsConfirmModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function toggleConfirmClearAllBtn() {
+            const chk = document.getElementById('confirmClearAllCheckbox');
+            const btn = document.getElementById('confirmClearAllExecuteBtn');
+            if (btn) btn.disabled = !Boolean(chk && chk.checked);
+        }
+
         function clearAllSavedBills() {
-            if (savedBillsHistory.length === 0) return;
+            const chk = document.getElementById('confirmClearAllCheckbox');
+            if (!chk || !chk.checked) return;
+            if (savedBillsHistory.length === 0) {
+                closeClearAllBillsConfirmModal();
+                return;
+            }
+            savedBillsHistory.forEach(b => rememberLatestDocNumberForNext(b?.docNumber));
             savedBillsHistory = [];
             setEditingBillState(null);
             persistSavedBillsHistory();
             renderSavedBillsList();
+            closeClearAllBillsConfirmModal();
             showStatusNotice('ล้างประวัติบิลทั้งหมดแล้ว', 'ลบบิลที่เก็บไว้ทั้งหมดเรียบร้อยค่ะ');
         }
 
