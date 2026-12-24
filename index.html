@@ -10415,18 +10415,54 @@ function doPost(e) {
       'ผู้ทำรายการ'
     ];
 
+    var colWidths = [105, 130, 105, 105, 195, 220, 290, 95, 65, 95, 95, 125, 145, 155, 115, 165, 130];
+
+    function normalizeDateThai(b) {
+      var shortMonths = ['ม.ค', 'ก.พ', 'มี.ค', 'เม.ย', 'พ.ค', 'มิ.ย', 'ก.ค', 'ส.ค', 'ก.ย', 'ต.ค', 'พ.ย', 'ธ.ค'];
+      var rawIso = String(b.docDate || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(rawIso)) {
+        var p = rawIso.split('-');
+        var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+        if (m >= 1 && m <= 12) return d + ' ' + shortMonths[m - 1] + ' ' + (y + 543);
+      }
+      var fullMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+      var txt = String(b.docDateDisplay || '').trim();
+      fullMonths.forEach(function(fm, i) { txt = txt.replace(fm, shortMonths[i]); });
+      return txt || '';
+    }
+
+    function shortCompanyLabel(b) {
+      var raw = String(b.companyLabel || b.companyName || '').trim();
+      if (raw.indexOf('วีไอพี') >= 0 || b.companyKey === 'partner') return 'วีไอพี';
+      if (b.companyKey === 'none' || raw === 'บิลเปล่า') return 'บิลเปล่า';
+      return 'อนุสรณ์';
+    }
+
+    function shortDocTypeLabel(rawType) {
+      var t = String(rawType || '');
+      if (t.indexOf('ใบกำกับ') >= 0) return 'ใบกำกับ';
+      if (t.indexOf('ใบส่งของ') >= 0 && t.indexOf('ใบเสร็จ') < 0) return 'ใบส่งของ';
+      return 'ใบเสร็จ';
+    }
+
+    function formatMoneyStr(v) {
+      var n = Number(String(v || 0).replace(/,/g, '')) || 0;
+      return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
     function billToRow(b) {
       var netNum = Number(String(b.netTotal || 0).replace(/,/g, '')) || 0;
       var itemsSummary = (b.items || []).map(function(it) {
-        return (it.desc || '') + ' (' + (it.qty || 0) + ' x ' + (it.price || 0) + ')';
-      }).join(' | ');
+        var u = it.unit ? (' ' + it.unit) : '';
+        return (it.desc || '') + ' (' + (it.qty || 0) + u + ' x ' + formatMoneyStr(it.price) + ')';
+      }).join('\n');
       return [
-        b.docDateDisplay || b.docDate || '',
+        normalizeDateThai(b),
         b.docNumber || '',
-        b.companyLabel || b.companyName || '',
-        b.docType || '',
+        shortCompanyLabel(b),
+        shortDocTypeLabel(b.docType),
         String(b.customerName || 'ไม่ระบุชื่อลูกค้า').trim() || 'ไม่ระบุชื่อลูกค้า',
-        b.customerAddress || '',
+        String(b.customerAddress || '').replace(/\s+/g, ' ').trim(),
         itemsSummary,
         b.totalTons || '0',
         b.unitName || '',
@@ -10435,34 +10471,90 @@ function doPost(e) {
         netNum,
         b.truckPlate || '',
         b.driverName || '',
-        b.driverPhone || '',
-        b.remarks || '',
-        b.issuerName || ''
+        b.driverPhone ? ("'" + String(b.driverPhone).trim()) : '',
+        String(b.remarks || '').trim(),
+        String(b.issuerName || '').trim()
       ];
     }
 
-    // 1. สร้างชีต "รวมบิลทั้งหมด" ให้ครบทุกบิลเหมือนไฟล์ Excel
+    function writeFormattedSheet(sheet, rows, totalNet) {
+      if (sheet.getFilter()) sheet.getFilter().remove();
+      sheet.clear();
+
+      // Header row styling
+      var hdrRange = sheet.getRange(1, 1, 1, headers.length);
+      hdrRange.setValues([headers])
+        .setFontWeight('bold')
+        .setFontSize(10)
+        .setBackground('#0B6E3D')
+        .setFontColor('#FFFFFF')
+        .setHorizontalAlignment('center')
+        .setVerticalAlignment('middle')
+        .setWrap(true);
+      sheet.setRowHeight(1, 34);
+      sheet.setFrozenRows(1);
+
+      // Fixed clean column widths
+      for (var c = 0; c < colWidths.length; c++) {
+        sheet.setColumnWidth(c + 1, colWidths[c]);
+      }
+
+      if (rows.length > 0) {
+        var dataRange = sheet.getRange(2, 1, rows.length, headers.length);
+        dataRange.setValues(rows)
+          .setFontSize(10)
+          .setVerticalAlignment('middle')
+          .setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP)
+          .setBorder(true, true, true, true, true, true, '#E2E8F0', SpreadsheetApp.BorderStyle.SOLID);
+
+        // Zebra row colors
+        var bgs = [];
+        for (var r = 0; r < rows.length; r++) {
+          var color = (r % 2 === 0) ? '#FFFFFF' : '#F4F9F6';
+          var rowBg = [];
+          for (var k = 0; k < headers.length; k++) rowBg.push(color);
+          bgs.push(rowBg);
+        }
+        dataRange.setBackgrounds(bgs);
+
+        // Wrap only product list & remarks so rows stay neat
+        sheet.getRange(2, 7, rows.length, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+        sheet.getRange(2, 16, rows.length, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+
+        // Column alignments
+        sheet.getRange(2, 1, rows.length, 4).setHorizontalAlignment('center');
+        sheet.getRange(2, 8, rows.length, 2).setHorizontalAlignment('center');
+        sheet.getRange(2, 15, rows.length, 1).setHorizontalAlignment('center');
+        sheet.getRange(2, 10, rows.length, 3).setHorizontalAlignment('right').setNumberFormat('#,##0.00');
+        sheet.getRange(2, 12, rows.length, 1).setFontWeight('bold').setFontColor('#0B6E3D');
+
+        // Summary row
+        var sumRow = rows.length + 2;
+        var sumRange = sheet.getRange(sumRow, 1, 1, headers.length);
+        sumRange.setBackground('#E6F4EC')
+          .setBorder(true, false, true, false, false, false, '#0B6E3D', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+        sheet.getRange(sumRow, 11).setValue('รวมยอดสุทธิ').setFontWeight('bold').setHorizontalAlignment('right').setFontColor('#0B6E3D');
+        sheet.getRange(sumRow, 12).setValue(totalNet).setFontWeight('bold').setHorizontalAlignment('right').setNumberFormat('#,##0.00').setFontColor('#0B6E3D');
+        sheet.setRowHeight(sumRow, 30);
+
+        // Auto-filter on header + data rows
+        sheet.getRange(1, 1, rows.length + 1, headers.length).createFilter();
+      }
+    }
+
+    // 1. สร้างชีต "รวมบิลทั้งหมด"
     var masterName = 'รวมบิลทั้งหมด';
     var masterSheet = ss.getSheetByName(masterName);
     if (!masterSheet) {
       masterSheet = ss.insertSheet(masterName, 0);
-    } else {
-      if (masterSheet.getFilter()) masterSheet.getFilter().remove();
-      masterSheet.clearContents();
     }
     var masterRows = bills.map(billToRow);
     var masterTotal = bills.reduce(function(acc, b) {
       return acc + (Number(String(b.netTotal || 0).replace(/,/g, '')) || 0);
     }, 0);
-    masterSheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
-    if (masterRows.length > 0) {
-      masterSheet.getRange(2, 1, masterRows.length, headers.length).setValues(masterRows);
-      var mSumRow = masterRows.length + 2;
-      masterSheet.getRange(mSumRow, 11).setValue('รวมยอดสุทธิ').setFontWeight('bold');
-      masterSheet.getRange(mSumRow, 12).setValue(masterTotal).setFontWeight('bold');
-    }
+    writeFormattedSheet(masterSheet, masterRows, masterTotal);
 
-    // 2. จัดกลุ่มตามชื่อชีตลูกค้า (รวมชื่อที่เหมือนกันหลังตัดอักขระพิเศษ ไม่ให้เขียนทับกัน)
+    // 2. จัดกลุ่มตามชื่อชีตลูกค้า
     var groupedBySheet = {};
     bills.forEach(function(bill) {
       var rawCustomer = String(bill.customerName || 'ไม่ระบุชื่อลูกค้า').replace(/\s+/g, ' ').trim() || 'ไม่ระบุชื่อลูกค้า';
@@ -10482,25 +10574,14 @@ function doPost(e) {
       var sheet = ss.getSheetByName(safeSheetName);
       if (!sheet) {
         sheet = ss.insertSheet(safeSheetName);
-      } else {
-        if (sheet.getFilter()) sheet.getFilter().remove();
-        sheet.clearContents();
       }
-
       var customerBills = groupedBySheet[safeSheetName];
       var totalNet = 0;
       var rows = customerBills.map(function(b) {
         totalNet += (Number(String(b.netTotal || 0).replace(/,/g, '')) || 0);
         return billToRow(b);
       });
-
-      sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
-      if (rows.length > 0) {
-        sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
-        var summaryRowIndex = rows.length + 2;
-        sheet.getRange(summaryRowIndex, 11).setValue('รวมยอดสุทธิ').setFontWeight('bold');
-        sheet.getRange(summaryRowIndex, 12).setValue(totalNet).setFontWeight('bold');
-      }
+      writeFormattedSheet(sheet, rows, totalNet);
     });
 
     SpreadsheetApp.flush();
