@@ -6619,9 +6619,9 @@
                     </div>
                 </div>
 
-                <div id="remarksSection" class="border border-slate-300 rounded-md bg-white px-3 py-2 flex items-center text-[13px]">
-                    <span class="font-bold text-slate-700 whitespace-nowrap mr-2 leading-tight">หมายเหตุ :</span>
-                    <input type="text" id="remarksInput" value="" placeholder="ระบุหมายเหตุเพิ่มเติม (ถ้ามี)..." class="doc-input text-[13px] text-slate-800 py-0.5">
+                <div id="remarksSection" class="border border-slate-300 rounded-md bg-white px-3 py-2 flex items-start text-[13px]">
+                    <span class="font-bold text-slate-700 whitespace-nowrap mr-2 leading-snug pt-0.5">หมายเหตุ :</span>
+                    <textarea id="remarksInput" rows="1" oninput="autoResizeTextarea(this)" placeholder="ระบุหมายเหตุเพิ่มเติม (ถ้ามี)..." class="doc-input flex-1 w-full text-[13px] text-slate-800 leading-snug py-0.5 resize-none overflow-hidden whitespace-pre-wrap break-words"></textarea>
                 </div>
 
                 <div class="bg-[#FFF7ED] border border-[#FED7AA] rounded-md px-3.5 py-2 flex items-center text-[13px]">
@@ -12412,7 +12412,7 @@ function doPost(e) {
             document.getElementById('driverName').value = '';
             document.getElementById('driverPhone').value = '';
             const remarksEl = document.getElementById('remarksInput');
-            if (remarksEl) remarksEl.value = '';
+            if (remarksEl) { remarksEl.value = ''; autoResizeTextarea(remarksEl); }
 
             const comboFieldsToClear = [
                 'comboCustomerName',
@@ -13066,7 +13066,7 @@ function doPost(e) {
                 document.getElementById('driverPhone').value = bill.driverPhone || '';
 
                 const remarksEl = document.getElementById('remarksInput');
-                if (remarksEl) remarksEl.value = bill.remarks || '';
+                if (remarksEl) { remarksEl.value = bill.remarks || ''; autoResizeTextarea(remarksEl); }
 
                 const issuerEl = document.getElementById('issuerName');
                 if (issuerEl && bill.issuerName) issuerEl.value = bill.issuerName;
