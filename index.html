@@ -377,6 +377,7 @@
                         <button type="button" onclick="removeRow()" class="bg-slate-700 hover:bg-rose-700 text-white font-medium px-2 py-1 rounded-md transition cursor-pointer whitespace-nowrap">- ลด</button>
                         <button type="button" onclick="saveCurrentBillToHistory()" class="bg-sky-600 hover:bg-sky-500 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">บันทึกบิล</button>
                         <button type="button" onclick="copyBillSummaryForLine()" title="คัดลอกสรุปบิลนี้เป็นข้อความเพื่อส่งต่อใน LINE" class="bg-lime-700 hover:bg-lime-600 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">ส่งไลน์</button>
+                        <button type="button" onclick="openDailyTruckBoardModal()" title="เช็กสถานะรถเข้า-ออกประจำวัน และคัดลอกสรุปส่ง LINE Note" class="bg-emerald-700 hover:bg-emerald-600 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">เช็กรถวันนี้</button>
                         <button type="button" onclick="openPriceBookModal()" class="bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-medium px-2.5 py-1 rounded-md transition cursor-pointer border border-emerald-600/50 whitespace-nowrap">ราคาสินค้า</button>
                         <button type="button" onclick="toggleHistoryDrawer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">บิลที่บันทึก (<span id="savedBillsCount">158</span>)</button>
                         <button type="button" onclick="openSalesDashboardModal()" class="bg-purple-700 hover:bg-purple-600 text-white font-medium px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">สรุปยอดขาย</button>
@@ -1071,6 +1072,77 @@
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="closeCloudSyncModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">ปิด</button>
                     <button type="button" onclick="saveCloudSyncSettings()" class="px-4 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-600 rounded-lg transition cursor-pointer">บันทึกและเชื่อมต่อ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Truck Status Board Modal -->
+    <div id="dailyTruckBoardModal" class="no-print fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeDailyTruckBoardModal()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-emerald-200">
+            <div class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold leading-tight">📋 บอร์ดเช็กรถประจำวัน (สรุปส่ง LINE Note)</h2>
+                    <p class="text-[11px] text-emerald-100 mt-0.5">อ้างอิงเฉพาะบิล <strong>ใบส่งของ</strong> (1 คัน = 1 รายการ) • ลงเวลาเข้าและเวลาเปลี่ยนสถานะให้อัตโนมัติ</p>
+                </div>
+                <button type="button" onclick="closeDailyTruckBoardModal()" class="text-emerald-100 hover:text-white hover:bg-emerald-700/70 rounded-lg px-2.5 py-1 text-lg font-bold cursor-pointer" title="ปิด">×</button>
+            </div>
+
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+                <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                    <span>วันที่:</span>
+                    <input type="date" id="truckBoardDateInput" onchange="renderDailyTruckBoard()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-emerald-600">
+                </label>
+                <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                    <span>ลูกค้า:</span>
+                    <select id="truckBoardCustomerFilter" onchange="renderDailyTruckBoard()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-emerald-600 max-w-[180px]">
+                        <option value="__all__">ทั้งหมด</option>
+                    </select>
+                </label>
+                <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden ml-auto">
+                    <button type="button" id="tbSortCustomerBtn" onclick="setTruckBoardSort('customer')" class="px-2.5 py-1 font-semibold bg-emerald-700 text-white cursor-pointer">เรียงตามเลขคันลูกค้า</button>
+                    <button type="button" id="tbSortArrivalBtn" onclick="setTruckBoardSort('arrival')" class="px-2.5 py-1 font-semibold bg-white text-slate-600 hover:bg-slate-100 cursor-pointer">เรียงตามคิวเข้าจริง</button>
+                </div>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 bg-[#F4F7F5]">
+                <div class="md:col-span-7 flex flex-col gap-3">
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-xl bg-amber-100/90 text-amber-900 py-1.5 px-2">
+                            <div id="tbCntWait" class="text-lg font-extrabold leading-tight">0</div>
+                            <div class="text-[11px] font-semibold">🟡 เพิ่งเข้า</div>
+                        </div>
+                        <div class="rounded-xl bg-sky-100/90 text-sky-900 py-1.5 px-2">
+                            <div id="tbCntBill" class="text-lg font-extrabold leading-tight">0</div>
+                            <div class="text-[11px] font-semibold">🔵 ส่งบิลแล้ว</div>
+                        </div>
+                        <div class="rounded-xl bg-emerald-100/90 text-emerald-900 py-1.5 px-2">
+                            <div id="tbCntDone" class="text-lg font-extrabold leading-tight">0</div>
+                            <div class="text-[11px] font-semibold">🟢 เสร็จแล้ว</div>
+                        </div>
+                    </div>
+                    <div id="truckBoardList" class="flex flex-col gap-2.5"></div>
+                </div>
+
+                <div class="md:col-span-5 flex flex-col gap-2">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-800">💬 ข้อความสำหรับวางใน LINE Note</span>
+                            <span id="tbNoteUpdated" class="text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full"></span>
+                        </div>
+                        <div class="bg-[#8CABD9] rounded-xl p-2.5">
+                            <pre id="tbLineNoteText" class="bg-white rounded-lg p-2.5 text-[12px] leading-relaxed text-slate-900 whitespace-pre-wrap break-words font-sans m-0 shadow-sm max-h-72 overflow-y-auto"></pre>
+                        </div>
+                        <button type="button" onclick="copyDailyTruckBoardNote()" class="mt-2.5 w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-xs py-2 px-3 rounded-lg transition cursor-pointer">
+                            📋 คัดลอกสรุปไปวางใน LINE Note
+                        </button>
+                        <div id="tbCopyToast" class="hidden mt-2 text-center text-[11.5px] font-bold text-emerald-800 bg-emerald-100 rounded-lg py-1.5 px-2">
+                            คัดลอกแล้วค่ะ นำไปวาง/แก้ไขในโน้ตกลุ่ม LINE ได้เลย
+                        </div>
+                        <p class="mt-2 text-[11px] text-slate-500 leading-snug">
+                            • <strong>วิธีใช้ใน LINE:</strong> เข้ากลุ่มลูกค้า → กดขีดสามขีด (<code>≡</code>) มุมขวาบน → <strong>โน้ต (Note)</strong> → สร้างหรือกดแก้ไขโน้ตเดิมแล้ววางทับได้เลยค่ะ
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -6603,18 +6675,22 @@
                             </button>
                         </div>
                     </div>
-                    <div class="grid grid-cols-12 divide-x divide-slate-200 bg-white rounded-b-md">
-                        <div class="col-span-4 px-2.5 py-2 flex items-center">
+                    <div class="flex items-stretch divide-x divide-slate-200 bg-white rounded-b-md text-[13px]">
+                        <div class="px-2.5 py-2 flex items-center min-w-0" style="flex: 1 1 35%;">
                             <span class="font-bold text-slate-700 whitespace-nowrap mr-1 leading-tight">ทะเบียนรถ :</span>
-                            <input type="text" id="truckPlate" value="" oninput="abbreviateTruckPlateProvince(this)" onchange="abbreviateTruckPlateProvince(this)" onblur="abbreviateTruckPlateProvince(this)" placeholder="ระบุทะเบียนรถ" class="doc-input text-[13px] py-0.5">
+                            <input type="text" id="truckPlate" value="" oninput="abbreviateTruckPlateProvince(this)" onchange="abbreviateTruckPlateProvince(this)" onblur="abbreviateTruckPlateProvince(this)" placeholder="ระบุทะเบียนรถ" class="doc-input flex-1 min-w-0 text-[13px] py-0.5 whitespace-nowrap">
                         </div>
-                        <div class="col-span-5 px-2.5 py-2 flex items-center">
-                            <span class="font-bold text-slate-700 whitespace-nowrap mr-1 leading-tight">พนักงานคนขับ :</span>
-                            <input type="text" id="driverName" value="" placeholder="ระบุชื่อคนขับ" class="doc-input text-[13px] py-0.5">
+                        <div class="px-2.5 py-2 flex items-center min-w-0" style="flex: 1 1 33%;">
+                            <span class="font-bold text-slate-700 whitespace-nowrap mr-1 leading-tight">คนขับ :</span>
+                            <input type="text" id="driverName" value="" placeholder="ระบุชื่อคนขับ" class="doc-input flex-1 min-w-0 text-[13px] py-0.5 whitespace-nowrap">
                         </div>
-                        <div class="col-span-3 px-2.5 py-2 flex items-center">
-                            <span class="font-bold text-slate-700 whitespace-nowrap mr-1 leading-tight">เบอร์โทร :</span>
-                            <input type="text" id="driverPhone" value="" placeholder="ระบุเบอร์โทร" class="doc-input text-[13px] py-0.5">
+                        <div class="px-2.5 py-2 flex items-center min-w-0" style="flex: 0 0 21%;">
+                            <span class="font-bold text-slate-700 whitespace-nowrap mr-1 leading-tight">โทร :</span>
+                            <input type="text" id="driverPhone" value="" placeholder="ระบุเบอร์โทร" class="doc-input flex-1 min-w-0 text-[13px] py-0.5 whitespace-nowrap">
+                        </div>
+                        <div class="px-2 py-2 flex items-center justify-center bg-emerald-50/40 whitespace-nowrap" style="flex: 0 0 88px;" title="กรอกเลขคันตามที่ลูกค้ากำหนดเอง (เว้นว่างได้ ระบบไม่นับอัตโนมัติ)">
+                            <span class="font-bold text-emerald-800 whitespace-nowrap mr-1 leading-tight">คันที่ :</span>
+                            <input type="text" id="customerTruckSeq" value="" placeholder="-" class="doc-input w-7 min-w-0 text-center text-[13px] font-semibold text-emerald-900 py-0.5">
                         </div>
                     </div>
                 </div>
@@ -12411,6 +12487,8 @@ function doPost(e) {
             document.getElementById('truckPlate').value = '';
             document.getElementById('driverName').value = '';
             document.getElementById('driverPhone').value = '';
+            const truckSeqEl = document.getElementById('customerTruckSeq');
+            if (truckSeqEl) truckSeqEl.value = '';
             const remarksEl = document.getElementById('remarksInput');
             if (remarksEl) { remarksEl.value = ''; autoResizeTextarea(remarksEl); }
 
@@ -12559,6 +12637,7 @@ function doPost(e) {
                 truckPlate: document.getElementById('truckPlate')?.value || '',
                 driverName: document.getElementById('driverName')?.value || '',
                 driverPhone: document.getElementById('driverPhone')?.value || '',
+                customerTruckSeq: (document.getElementById('customerTruckSeq')?.value || '').trim(),
                 remarks: document.getElementById('remarksInput')?.value || '',
                 issuerName: document.getElementById('issuerName')?.value || '',
                 showShipping: !!document.getElementById('toggleShipping')?.checked,
@@ -12585,6 +12664,7 @@ function doPost(e) {
                 a.discount === b.discount &&
                 a.truckPlate === b.truckPlate &&
                 a.driverName === b.driverName &&
+                (a.customerTruckSeq || '') === (b.customerTruckSeq || '') &&
                 a.remarks === b.remarks &&
                 a.netTotal === b.netTotal &&
                 JSON.stringify(a.items || []) === JSON.stringify(b.items || [])
@@ -12610,7 +12690,14 @@ function doPost(e) {
                     const existingBill = savedBillsHistory[editIdx];
                     const sameCategory = getBillCategoryKey(existingBill.docType) === getBillCategoryKey(record.docType);
                     if (sameCategory) {
-                        const updated = { ...record, id: editingBillId };
+                        const updated = {
+                            ...record,
+                            id: editingBillId,
+                            truckStatus: existingBill.truckStatus || record.truckStatus || 'wait',
+                            truckStatusTime: existingBill.truckStatusTime || record.truckStatusTime || '',
+                            truckArrivalTime: existingBill.truckArrivalTime || record.truckArrivalTime || formatCurrentHHMM(),
+                            truckArrivalTs: existingBill.truckArrivalTs || record.truckArrivalTs || Date.now()
+                        };
                         savedBillsHistory.splice(editIdx, 1);
                         savedBillsHistory.unshift(updated);
                         setEditingBillState(editingBillId, `${updated.customerName} (${updated.netTotal} บาท)`);
@@ -12623,13 +12710,25 @@ function doPost(e) {
 
             const dupIdx = savedBillsHistory.findIndex(b => isSameBillContent(b, record));
             if (dupIdx !== -1) {
-                const existingId = savedBillsHistory[dupIdx].id;
-                const updated = { ...record, id: existingId };
+                const existingDup = savedBillsHistory[dupIdx];
+                const existingId = existingDup.id;
+                const updated = {
+                    ...record,
+                    id: existingId,
+                    truckStatus: existingDup.truckStatus || record.truckStatus || 'wait',
+                    truckStatusTime: existingDup.truckStatusTime || record.truckStatusTime || '',
+                    truckArrivalTime: existingDup.truckArrivalTime || record.truckArrivalTime || formatCurrentHHMM(),
+                    truckArrivalTs: existingDup.truckArrivalTs || record.truckArrivalTs || Date.now()
+                };
                 savedBillsHistory.splice(dupIdx, 1);
                 savedBillsHistory.unshift(updated);
                 return { action: 'deduped', bill: updated };
             }
 
+            if (!record.truckArrivalTime) record.truckArrivalTime = formatCurrentHHMM();
+            if (!record.truckArrivalTs) record.truckArrivalTs = Date.now();
+            if (!record.truckStatus) record.truckStatus = 'wait';
+            if (!record.truckStatusTime) record.truckStatusTime = record.truckArrivalTime;
             savedBillsHistory.unshift(record);
             rememberLatestDocNumberForNext(record.docNumber);
             setEditingBillState(record.id, `${record.customerName} (${record.netTotal} บาท)`);
@@ -12699,6 +12798,15 @@ function doPost(e) {
                 });
                 return txt;
             })();
+            const cleanSeqLabel = normalizeCustomerTruckSeqLabel(bill.customerTruckSeq);
+            const topParts = [];
+            if (cleanSeqLabel) topParts.push(cleanSeqLabel);
+            if (bill.truckPlate) topParts.push(String(bill.truckPlate).trim());
+            const custShort = String(bill.customerName || '').trim();
+            if (custShort && custShort !== 'ไม่ระบุชื่อลูกค้า') topParts.push(custShort);
+            if (topParts.length > 0) {
+                lines.push(`🚛 ${topParts.join(' | ')}`);
+            }
             if (shortThaiDate) {
                 lines.push(`📅 วันที่: ${shortThaiDate}`);
                 lines.push('');
@@ -13064,6 +13172,8 @@ function doPost(e) {
                 document.getElementById('truckPlate').value = bill.truckPlate || '';
                 document.getElementById('driverName').value = bill.driverName || '';
                 document.getElementById('driverPhone').value = bill.driverPhone || '';
+                const loadTruckSeqEl = document.getElementById('customerTruckSeq');
+                if (loadTruckSeqEl) loadTruckSeqEl.value = bill.customerTruckSeq || '';
 
                 const remarksEl = document.getElementById('remarksInput');
                 if (remarksEl) { remarksEl.value = bill.remarks || ''; autoResizeTextarea(remarksEl); }
@@ -13889,6 +13999,263 @@ function doPost(e) {
             } else {
                 showDriverPresetNotice('ไม่พบรายชื่อรถ/คนขับใหม่เพิ่มเติมจากบิลเก่าค่ะ');
             }
+        }
+
+        // === Daily Truck Status Board ===
+        let truckBoardSortMode = 'customer';
+
+        function formatCurrentHHMM() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function normalizeCustomerTruckSeqLabel(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            if (/^คันที่/.test(s)) return s;
+            return `คันที่ ${s}`;
+        }
+
+        function parseCustomerTruckSeqNumber(raw) {
+            const m = String(raw || '').match(/\d+/);
+            return m ? parseInt(m[0], 10) : Number.POSITIVE_INFINITY;
+        }
+
+        function getBillArrivalHHMM(bill) {
+            if (bill && bill.truckArrivalTime) return bill.truckArrivalTime;
+            const rawId = String(bill?.id || '');
+            const tsMatch = rawId.match(/(\d{13})/);
+            if (tsMatch) {
+                const d = new Date(parseInt(tsMatch[1], 10));
+                if (!isNaN(d.getTime())) {
+                    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                }
+            }
+            return '';
+        }
+
+        function getBillArrivalTs(bill, fallbackIdx = 0) {
+            if (bill && typeof bill.truckArrivalTs === 'number' && bill.truckArrivalTs > 0) return bill.truckArrivalTs;
+            const rawId = String(bill?.id || '');
+            const tsMatch = rawId.match(/(\d{13})/);
+            if (tsMatch) return parseInt(tsMatch[1], 10);
+            return fallbackIdx;
+        }
+
+        function getTruckStatusMeta(status) {
+            if (status === 'done') return { dot: '🟢', label: 'เสร็จแล้ว' };
+            if (status === 'bill') return { dot: '🔵', label: 'ส่งบิลแล้ว' };
+            return { dot: '🟡', label: 'เพิ่งเข้า' };
+        }
+
+        function formatShortThaiDateFromIso(iso) {
+            const shortMonths = ['ม.ค', 'ก.พ', 'มี.ค', 'เม.ย', 'พ.ค', 'มิ.ย', 'ก.ค', 'ส.ค', 'ก.ย', 'ต.ค', 'พ.ย', 'ธ.ค'];
+            const s = String(iso || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+                const [y, m, d] = s.split('-').map(Number);
+                if (m >= 1 && m <= 12) return `${d} ${shortMonths[m - 1]} ${y + 543}`;
+            }
+            return s;
+        }
+
+        function summarizeBillItemsBrief(bill) {
+            const items = Array.isArray(bill?.items) ? bill.items : [];
+            if (items.length === 0) return '';
+            const first = items[0];
+            const q = parseNumber(first.qty);
+            const u = String(first.unit || bill.unitName || 'ตัน').trim();
+            let qText = q > 0 ? `${formatQty(q)} ${u}` : '';
+            if (u === 'ตัน' && q > 0) qText = `${formatQty(q)} T. (${formatQty(Math.round((q * 20 + Number.EPSILON) * 100) / 100)} ลูก)`;
+            else if (u === 'ลูก' && q > 0) qText = `${formatQty(Math.round((q / 20 + Number.EPSILON) * 1000) / 1000)} T. (${formatQty(q)} ลูก)`;
+            const more = items.length > 1 ? ` +${items.length - 1} รายการ` : '';
+            return `${first.desc || '-'} ${qText}${more}`.trim();
+        }
+
+        function openDailyTruckBoardModal() {
+            const modal = document.getElementById('dailyTruckBoardModal');
+            if (!modal) return;
+            const dateInput = document.getElementById('truckBoardDateInput');
+            if (dateInput && !dateInput.value) {
+                const now = new Date();
+                dateInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderDailyTruckBoard();
+        }
+
+        function closeDailyTruckBoardModal() {
+            const modal = document.getElementById('dailyTruckBoardModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setTruckBoardSort(mode) {
+            truckBoardSortMode = mode === 'arrival' ? 'arrival' : 'customer';
+            const cBtn = document.getElementById('tbSortCustomerBtn');
+            const aBtn = document.getElementById('tbSortArrivalBtn');
+            if (cBtn && aBtn) {
+                if (truckBoardSortMode === 'customer') {
+                    cBtn.className = 'px-2.5 py-1 font-semibold bg-emerald-700 text-white cursor-pointer';
+                    aBtn.className = 'px-2.5 py-1 font-semibold bg-white text-slate-600 hover:bg-slate-100 cursor-pointer';
+                } else {
+                    aBtn.className = 'px-2.5 py-1 font-semibold bg-emerald-700 text-white cursor-pointer';
+                    cBtn.className = 'px-2.5 py-1 font-semibold bg-white text-slate-600 hover:bg-slate-100 cursor-pointer';
+                }
+            }
+            renderDailyTruckBoard();
+        }
+
+        function setTruckBoardBillStatus(billId, status) {
+            const bill = savedBillsHistory.find(b => b.id === billId);
+            if (!bill) return;
+            bill.truckStatus = status;
+            bill.truckStatusTime = formatCurrentHHMM();
+            if (!bill.truckArrivalTime) bill.truckArrivalTime = bill.truckStatusTime;
+            if (!bill.truckArrivalTs) bill.truckArrivalTs = Date.now();
+            persistSavedBillsHistory();
+            renderDailyTruckBoard();
+        }
+
+        function openBillFromTruckBoard(billId) {
+            closeDailyTruckBoardModal();
+            loadSavedBill(billId);
+        }
+
+        function renderDailyTruckBoard() {
+            const dateInput = document.getElementById('truckBoardDateInput');
+            const custSelect = document.getElementById('truckBoardCustomerFilter');
+            const listEl = document.getElementById('truckBoardList');
+            const noteEl = document.getElementById('tbLineNoteText');
+            const updatedEl = document.getElementById('tbNoteUpdated');
+            if (!dateInput || !custSelect || !listEl || !noteEl) return;
+
+            const selectedDate = dateInput.value || '';
+            const dayBills = (Array.isArray(savedBillsHistory) ? savedBillsHistory : [])
+                .filter(b => String(b?.docDate || '').trim() === selectedDate && getBillCategoryKey(b?.docType) === 'delivery_note');
+
+            // Populate customer filter options keeping current selection if still valid
+            const prevCust = custSelect.value || '__all__';
+            const uniqueCusts = Array.from(new Set(dayBills.map(b => String(b?.customerName || 'ไม่ระบุชื่อลูกค้า').trim()))).sort((a, b) => a.localeCompare(b, 'th'));
+            custSelect.innerHTML = `<option value="__all__">ทั้งหมด (${dayBills.length} คัน)</option>` +
+                uniqueCusts.map(c => `<option value="${escapeHtmlAttr(c)}">${escapeHtmlAttr(c)}</option>`).join('');
+            custSelect.value = uniqueCusts.includes(prevCust) ? prevCust : '__all__';
+            const selectedCust = custSelect.value;
+
+            const filtered = selectedCust === '__all__'
+                ? dayBills
+                : dayBills.filter(b => String(b?.customerName || 'ไม่ระบุชื่อลูกค้า').trim() === selectedCust);
+
+            // Compute arrival order (1..N) based on earliest timestamp within the filtered list
+            const arrivalSorted = filtered
+                .map((b, idx) => ({ b, ts: getBillArrivalTs(b, idx) }))
+                .sort((x, y) => x.ts - y.ts);
+            const arrivalOrderMap = new Map();
+            arrivalSorted.forEach((entry, i) => arrivalOrderMap.set(entry.b.id, i + 1));
+
+            const sorted = [...filtered].sort((a, b) => {
+                if (truckBoardSortMode === 'arrival') {
+                    return (arrivalOrderMap.get(a.id) || 999) - (arrivalOrderMap.get(b.id) || 999);
+                }
+                const sa = parseCustomerTruckSeqNumber(a.customerTruckSeq);
+                const sb = parseCustomerTruckSeqNumber(b.customerTruckSeq);
+                if (sa !== sb) return sa - sb;
+                return (arrivalOrderMap.get(a.id) || 999) - (arrivalOrderMap.get(b.id) || 999);
+            });
+
+            const cWait = sorted.filter(b => (b.truckStatus || 'wait') === 'wait').length;
+            const cBill = sorted.filter(b => b.truckStatus === 'bill').length;
+            const cDone = sorted.filter(b => b.truckStatus === 'done').length;
+
+            document.getElementById('tbCntWait').textContent = cWait;
+            document.getElementById('tbCntBill').textContent = cBill;
+            document.getElementById('tbCntDone').textContent = cDone;
+            if (updatedEl) updatedEl.textContent = `อัปเดต ${formatCurrentHHMM()}`;
+
+            if (sorted.length === 0) {
+                listEl.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-500">
+                    ยังไม่มีบิล <strong>ใบส่งของ</strong> ที่บันทึกในวันที่ ${escapeHtmlAttr(formatShortThaiDateFromIso(selectedDate))}<br>
+                    <span class="text-[11px] text-slate-400">บอร์ดนี้จะนับเฉพาะใบส่งของเพื่อไม่ให้ซ้ำกับใบกำกับ/ใบเสร็จค่ะ</span>
+                </div>`;
+                noteEl.textContent = `📋 สรุปรถ${selectedCust === '__all__' ? '' : ' ' + selectedCust} วันที่ ${formatShortThaiDateFromIso(selectedDate)}\nยังไม่มีรายการรถในวันนี้ค่ะ`;
+                return;
+            }
+
+            listEl.innerHTML = sorted.map(b => {
+                const st = b.truckStatus || 'wait';
+                const borderClass = st === 'done' ? 'border-l-emerald-600 bg-emerald-50/30' : (st === 'bill' ? 'border-l-sky-600 bg-white' : 'border-l-amber-500 bg-white');
+                const seqLabel = normalizeCustomerTruckSeqLabel(b.customerTruckSeq);
+                const headParts = [];
+                if (seqLabel) headParts.push(seqLabel);
+                if (b.truckPlate) headParts.push(b.truckPlate);
+                if (selectedCust === '__all__' && b.customerName && b.customerName !== 'ไม่ระบุชื่อลูกค้า') headParts.push(b.customerName);
+                const headline = headParts.length > 0 ? headParts.join(' | ') : (b.customerName || 'ไม่ระบุทะเบียน');
+                const qNo = arrivalOrderMap.get(b.id) || 1;
+                const arrTime = getBillArrivalHHMM(b);
+                const stTime = b.truckStatusTime || arrTime;
+                const itemText = summarizeBillItemsBrief(b);
+
+                const activeWait = st === 'wait' ? 'bg-amber-100 text-amber-900 border-amber-500' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+                const activeBill = st === 'bill' ? 'bg-sky-100 text-sky-900 border-sky-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+                const activeDone = st === 'done' ? 'bg-emerald-100 text-emerald-900 border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+
+                return `<div class="rounded-xl border border-slate-200 border-l-4 ${borderClass} p-3 shadow-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="text-[13px] font-bold text-slate-900">🚛 ${escapeHtmlAttr(headline)}</div>
+                        <span class="text-[10.5px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full whitespace-nowrap">เข้าคิวที่ ${qNo}${arrTime ? ' (' + escapeHtmlAttr(arrTime) + ')' : ''}</span>
+                    </div>
+                    <div class="text-[11.5px] text-slate-600 mt-0.5 mb-2">
+                        ${b.driverName ? '👤 ' + escapeHtmlAttr(b.driverName) : ''}${b.driverName && itemText ? ' • ' : ''}${escapeHtmlAttr(itemText || '')}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="setTruckBoardBillStatus('${escapeHtmlAttr(b.id)}', 'wait')" class="text-[11px] font-semibold px-2 py-0.5 rounded-full border transition cursor-pointer ${activeWait}">🟡 เพิ่งเข้า</button>
+                            <button type="button" onclick="setTruckBoardBillStatus('${escapeHtmlAttr(b.id)}', 'bill')" class="text-[11px] font-semibold px-2 py-0.5 rounded-full border transition cursor-pointer ${activeBill}">🔵 ส่งบิลแล้ว</button>
+                            <button type="button" onclick="setTruckBoardBillStatus('${escapeHtmlAttr(b.id)}', 'done')" class="text-[11px] font-semibold px-2 py-0.5 rounded-full border transition cursor-pointer ${activeDone}">🟢 เสร็จแล้ว</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${stTime ? `<span class="text-[10.5px] text-slate-400">อัปเดต ${escapeHtmlAttr(stTime)}</span>` : ''}
+                            <button type="button" onclick="openBillFromTruckBoard('${escapeHtmlAttr(b.id)}')" class="text-[11px] font-semibold text-indigo-700 hover:underline cursor-pointer">เปิดบิล</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const lines = [
+                `📋 สรุปรถ${selectedCust === '__all__' ? '' : selectedCust} วันที่ ${formatShortThaiDateFromIso(selectedDate)}`,
+                `รวม ${sorted.length} คัน (เสร็จแล้ว ${cDone} | ส่งบิลแล้ว ${cBill} | เพิ่งเข้า ${cWait})`,
+                ''
+            ];
+            sorted.forEach(b => {
+                const st = b.truckStatus || 'wait';
+                const m = getTruckStatusMeta(st);
+                const seqLabel = normalizeCustomerTruckSeqLabel(b.customerTruckSeq);
+                const parts = [];
+                if (seqLabel) parts.push(seqLabel);
+                if (b.truckPlate) parts.push(b.truckPlate);
+                if (selectedCust === '__all__' && b.customerName && b.customerName !== 'ไม่ระบุชื่อลูกค้า') parts.push(b.customerName);
+                const title = parts.length > 0 ? parts.join(' | ') : (b.customerName || 'ไม่ระบุทะเบียน');
+                const qNo = arrivalOrderMap.get(b.id) || 1;
+                const stTime = b.truckStatusTime || getBillArrivalHHMM(b);
+                const itemText = summarizeBillItemsBrief(b);
+                lines.push(`${m.dot} ${title} — ${m.label}${stTime ? ' (' + stTime + ')' : ''}`);
+                lines.push(`   เข้าคิวที่ ${qNo}${itemText ? ' • ' + itemText : ''}`);
+            });
+            noteEl.textContent = lines.join('\n');
+        }
+
+        function copyDailyTruckBoardNote() {
+            const noteEl = document.getElementById('tbLineNoteText');
+            if (!noteEl) return;
+            copyTextToClipboardSafe(noteEl.textContent || '').then(() => {
+                const toast = document.getElementById('tbCopyToast');
+                if (toast) {
+                    toast.classList.remove('hidden');
+                    clearTimeout(window._tbToastTimer);
+                    window._tbToastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+                }
+            });
         }
 
         window.addEventListener('beforeprint', () => {
