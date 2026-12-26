@@ -12728,6 +12728,30 @@ function doPost(e) {
                 return { action: 'deduped', bill: updated };
             }
 
+            if (getBillCategoryKey(record.docType) === 'delivery_note') {
+                const truckKey = makeDeliveryTruckKey(record);
+                if (truckKey) {
+                    const sameTruckIdx = savedBillsHistory.findIndex(b =>
+                        getBillCategoryKey(b?.docType) === 'delivery_note' && makeDeliveryTruckKey(b) === truckKey
+                    );
+                    if (sameTruckIdx !== -1) {
+                        const existingTruck = savedBillsHistory[sameTruckIdx];
+                        const updated = {
+                            ...record,
+                            id: existingTruck.id,
+                            truckStatus: existingTruck.truckStatus || record.truckStatus || 'wait',
+                            truckStatusTime: existingTruck.truckStatusTime || record.truckStatusTime || '',
+                            truckArrivalTime: existingTruck.truckArrivalTime || record.truckArrivalTime || formatCurrentHHMM(),
+                            truckArrivalTs: existingTruck.truckArrivalTs || record.truckArrivalTs || Date.now()
+                        };
+                        savedBillsHistory.splice(sameTruckIdx, 1);
+                        savedBillsHistory.unshift(updated);
+                        rememberLatestDocNumberForNext(updated.docNumber);
+                        setEditingBillState(updated.id, `${updated.customerName} (${updated.netTotal} บาท)`);
+                        return { action: 'updated', bill: updated };
+                    }
+                }
+            }
             if (!record.truckArrivalTime) record.truckArrivalTime = formatCurrentHHMM();
             if (!record.truckArrivalTs) record.truckArrivalTs = Date.now();
             if (!record.truckStatus) record.truckStatus = 'wait';
@@ -14019,6 +14043,16 @@ function doPost(e) {
             return `คันที่ ${s}`;
         }
 
+        function makeDeliveryTruckKey(bill) {
+            if (!bill) return '';
+            const plate = String(bill.truckPlate || '').trim().toLowerCase().replace(/\s+/g, '');
+            if (!plate) return '';
+            const date = String(bill.docDate || '').trim();
+            const cust = String(bill.customerName || '').trim().toLowerCase().replace(/\s+/g, '');
+            const seq = String(bill.customerTruckSeq || '').trim().toLowerCase().replace(/^คันที่\s*/, '').replace(/\s+/g, '');
+            return `${date}||${cust}||${plate}||${seq}`;
+        }
+
         function parseCustomerTruckSeqNumber(raw) {
             const m = String(raw || '').match(/\d+/);
             return m ? parseInt(m[0], 10) : Number.POSITIVE_INFINITY;
@@ -14061,17 +14095,25 @@ function doPost(e) {
             return s;
         }
 
-        function summarizeBillItemsBrief(bill) {
+        function formatBillItemLines(bill) {
             const items = Array.isArray(bill?.items) ? bill.items : [];
-            if (items.length === 0) return '';
-            const first = items[0];
-            const q = parseNumber(first.qty);
-            const u = String(first.unit || bill.unitName || 'ตัน').trim();
-            let qText = q > 0 ? `${formatQty(q)} ${u}` : '';
-            if (u === 'ตัน' && q > 0) qText = `${formatQty(q)} T. (${formatQty(Math.round((q * 20 + Number.EPSILON) * 100) / 100)} ลูก)`;
-            else if (u === 'ลูก' && q > 0) qText = `${formatQty(Math.round((q / 20 + Number.EPSILON) * 1000) / 1000)} T. (${formatQty(q)} ลูก)`;
-            const more = items.length > 1 ? ` +${items.length - 1} รายการ` : '';
-            return `${first.desc || '-'} ${qText}${more}`.trim();
+            return items
+                .filter(it => String(it?.desc || '').trim() || parseNumber(it?.qty) > 0)
+                .map(it => {
+                    const q = parseNumber(it.qty);
+                    const u = String(it.unit || bill.unitName || 'ตัน').trim();
+                    let qText = q > 0 ? `${formatQty(q)} ${u}` : '';
+                    if (u === 'ตัน' && q > 0) qText = `${formatQty(q)} T. (${formatQty(Math.round((q * 20 + Number.EPSILON) * 100) / 100)} ลูก)`;
+                    else if (u === 'ลูก' && q > 0) qText = `${formatQty(Math.round((q / 20 + Number.EPSILON) * 1000) / 1000)} T. (${formatQty(q)} ลูก)`;
+                    return `${String(it.desc || '-').trim()}${qText ? ' ' + qText : ''}`.trim();
+                });
+        }
+
+        function summarizeBillItemsBrief(bill) {
+            const lines = formatBillItemLines(bill);
+            if (lines.length === 0) return '';
+            const more = lines.length > 1 ? ` +${lines.length - 1} รายการ` : '';
+            return `${lines[0]}${more}`.trim();
         }
 
         function openDailyTruckBoardModal() {
@@ -14135,8 +14177,35 @@ function doPost(e) {
             if (!dateInput || !custSelect || !listEl || !noteEl) return;
 
             const selectedDate = dateInput.value || '';
-            const dayBills = (Array.isArray(savedBillsHistory) ? savedBillsHistory : [])
+            const rawDayBills = (Array.isArray(savedBillsHistory) ? savedBillsHistory : [])
                 .filter(b => String(b?.docDate || '').trim() === selectedDate && getBillCategoryKey(b?.docType) === 'delivery_note');
+
+            // Merge duplicate delivery_note entries for the exact same (date + customer + plate + seq)
+            const dayBillMap = new Map();
+            const statusRank = { wait: 0, bill: 1, done: 2 };
+            rawDayBills.forEach((b, idx) => {
+                const key = makeDeliveryTruckKey(b) || `__id__${b.id || idx}`;
+                if (!dayBillMap.has(key)) {
+                    dayBillMap.set(key, b);
+                } else {
+                    const prev = dayBillMap.get(key);
+                    const prevTs = getBillArrivalTs(prev, idx);
+                    const currTs = getBillArrivalTs(b, idx);
+                    const earliest = currTs < prevTs ? b : prev;
+                    const latest = currTs >= prevTs ? b : prev;
+                    const prevRank = statusRank[prev.truckStatus || 'wait'] || 0;
+                    const currRank = statusRank[b.truckStatus || 'wait'] || 0;
+                    const bestStatusBill = currRank >= prevRank ? b : prev;
+                    dayBillMap.set(key, {
+                        ...latest,
+                        truckArrivalTime: earliest.truckArrivalTime || getBillArrivalHHMM(earliest),
+                        truckArrivalTs: Math.min(prevTs, currTs),
+                        truckStatus: bestStatusBill.truckStatus || 'wait',
+                        truckStatusTime: bestStatusBill.truckStatusTime || latest.truckStatusTime || ''
+                    });
+                }
+            });
+            const dayBills = Array.from(dayBillMap.values());
 
             // Populate customer filter options keeping current selection if still valid
             const prevCust = custSelect.value || '__all__';
@@ -14197,7 +14266,10 @@ function doPost(e) {
                 const qNo = arrivalOrderMap.get(b.id) || 1;
                 const arrTime = getBillArrivalHHMM(b);
                 const stTime = b.truckStatusTime || arrTime;
-                const itemText = summarizeBillItemsBrief(b);
+                const itemLines = formatBillItemLines(b);
+                const itemListHtml = itemLines.length > 0
+                    ? `<div class="mt-0.5 space-y-0.5 text-[11.5px] text-slate-700">${itemLines.map(ln => `<div>• ${escapeHtmlAttr(ln)}</div>`).join('')}</div>`
+                    : '';
 
                 const activeWait = st === 'wait' ? 'bg-amber-100 text-amber-900 border-amber-500' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
                 const activeBill = st === 'bill' ? 'bg-sky-100 text-sky-900 border-sky-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
@@ -14208,8 +14280,9 @@ function doPost(e) {
                         <div class="text-[13px] font-bold text-slate-900">🚛 ${escapeHtmlAttr(headline)}</div>
                         <span class="text-[10.5px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full whitespace-nowrap">เข้าคิวที่ ${qNo}${arrTime ? ' (' + escapeHtmlAttr(arrTime) + ')' : ''}</span>
                     </div>
-                    <div class="text-[11.5px] text-slate-600 mt-0.5 mb-2">
-                        ${b.driverName ? '👤 ' + escapeHtmlAttr(b.driverName) : ''}${b.driverName && itemText ? ' • ' : ''}${escapeHtmlAttr(itemText || '')}
+                    <div class="mt-0.5 mb-2">
+                        ${b.driverName ? `<div class="text-[11.5px] text-slate-600">👤 ${escapeHtmlAttr(b.driverName)}</div>` : ''}
+                        ${itemListHtml}
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-1.5">
                         <div class="flex flex-wrap gap-1.5">
@@ -14230,7 +14303,7 @@ function doPost(e) {
                 `รวม ${sorted.length} คัน (เสร็จแล้ว ${cDone} | ส่งบิลแล้ว ${cBill} | เพิ่งเข้า ${cWait})`,
                 ''
             ];
-            sorted.forEach(b => {
+            sorted.forEach((b, idx) => {
                 const st = b.truckStatus || 'wait';
                 const m = getTruckStatusMeta(st);
                 const seqLabel = normalizeCustomerTruckSeqLabel(b.customerTruckSeq);
@@ -14239,11 +14312,13 @@ function doPost(e) {
                 if (b.truckPlate) parts.push(b.truckPlate);
                 if (selectedCust === '__all__' && b.customerName && b.customerName !== 'ไม่ระบุชื่อลูกค้า') parts.push(b.customerName);
                 const title = parts.length > 0 ? parts.join(' | ') : (b.customerName || 'ไม่ระบุทะเบียน');
-                const qNo = arrivalOrderMap.get(b.id) || 1;
                 const stTime = b.truckStatusTime || getBillArrivalHHMM(b);
-                const itemText = summarizeBillItemsBrief(b);
+                const driver = String(b.driverName || '').trim();
+                const itemLines = formatBillItemLines(b);
+                if (idx > 0) lines.push('');
                 lines.push(`${m.dot} ${title} — ${m.label}${stTime ? ' (' + stTime + ')' : ''}`);
-                lines.push(`   เข้าคิวที่ ${qNo}${itemText ? ' • ' + itemText : ''}`);
+                if (driver) lines.push(`👤 ${driver}`);
+                itemLines.forEach(ln => lines.push(`• ${ln}`));
             });
             noteEl.textContent = lines.join('\n');
         }
@@ -14337,10 +14412,18 @@ function doPost(e) {
                     scale: 2,
                     useCORS: true,
                     backgroundColor: '#FFFFFF',
+                    windowWidth: 1024,
+                    scrollX: 0,
+                    scrollY: 0,
                     logging: false,
                     onclone: (clonedDoc) => {
                         const clonedTarget = clonedDoc.getElementById(targetSheet.id);
                         if (!clonedTarget) return;
+                        clonedTarget.style.width = '210mm';
+                        clonedTarget.style.maxWidth = 'none';
+                        clonedTarget.style.minHeight = '297mm';
+                        clonedTarget.style.padding = '14mm 16mm';
+                        clonedTarget.style.boxSizing = 'border-box';
                         clonedTarget.style.boxShadow = 'none';
                         clonedTarget.style.margin = '0';
                         clonedTarget.style.borderRadius = '0';
@@ -14359,7 +14442,20 @@ function doPost(e) {
                             }
                             #${targetSheet.id} .h2c-nudge {
                                 position: relative !important;
-                                top: -2.5px !important;
+                                top: -3px !important;
+                            }
+                            #${targetSheet.id} .h2c-pill-center {
+                                display: flex !important;
+                                align-items: center !important;
+                                justify-content: center !important;
+                                line-height: 1.2 !important;
+                                min-height: 32px !important;
+                                box-sizing: border-box !important;
+                            }
+                            #${targetSheet.id} .h2c-pill-center > .h2c-pill-text {
+                                position: relative !important;
+                                top: -3.5px !important;
+                                line-height: 1.2 !important;
                             }
                             #${targetSheet.id} .h2c-mirror-single {
                                 display: flex !important;
@@ -14371,7 +14467,19 @@ function doPost(e) {
                                 overflow: visible !important;
                                 white-space: nowrap !important;
                             }
-                            #${targetSheet.id} .h2c-mirror-single > span {
+                            #${targetSheet.id} .h2c-mirror-inline {
+                                display: inline-flex !important;
+                                align-items: center !important;
+                                vertical-align: middle !important;
+                                box-sizing: border-box !important;
+                                border: none !important;
+                                background: transparent !important;
+                                box-shadow: none !important;
+                                overflow: visible !important;
+                                white-space: nowrap !important;
+                            }
+                            #${targetSheet.id} .h2c-mirror-single > span,
+                            #${targetSheet.id} .h2c-mirror-inline > span {
                                 position: relative !important;
                                 top: -3px !important;
                                 line-height: 1.15 !important;
@@ -14409,8 +14517,14 @@ function doPost(e) {
                                 ? ((orig && orig.selectedIndex >= 0 && orig.options[orig.selectedIndex]) ? orig.options[orig.selectedIndex].text : el.value)
                                 : (orig ? orig.value : el.value);
 
-                            const mirror = clonedDoc.createElement('div');
-                            mirror.className = el.className + (tag === 'textarea' ? ' h2c-mirror-multi' : ' h2c-mirror-single');
+                            const isInlineInput = tag !== 'textarea' && (
+                                el.classList.contains('inline') ||
+                                el.classList.contains('inline-block') ||
+                                computed.display === 'inline' ||
+                                computed.display === 'inline-block'
+                            );
+                            const mirror = clonedDoc.createElement(isInlineInput ? 'span' : 'div');
+                            mirror.className = el.className + (tag === 'textarea' ? ' h2c-mirror-multi' : (isInlineInput ? ' h2c-mirror-inline' : ' h2c-mirror-single'));
                             mirror.style.fontFamily = computed.fontFamily;
                             mirror.style.fontSize = computed.fontSize;
                             mirror.style.fontWeight = computed.fontWeight;
@@ -14434,8 +14548,20 @@ function doPost(e) {
                             el.parentNode.replaceChild(mirror, el);
                         });
 
-                        // Nudge static labels inside flex rows / table headers up slightly so label & value align cleanly
-                        clonedTarget.querySelectorAll('.flex.items-center > span, .flex.items-center > label, [class*="bg-[#0B6E3D]"] span, [class*="bg-[#0E3822]"] span').forEach(sp => {
+                        // Center tinted pills (combo receipt title pill & baht text bar) with an inner span nudge
+                        clonedTarget.querySelectorAll('#comboThaiBahtText, [class*="bg-[#CFE2EE]"]').forEach(el => {
+                            el.classList.add('h2c-pill-center');
+                            if (!el.querySelector('.h2c-pill-text') && !el.querySelector('input, textarea, select, svg, img')) {
+                                const span = clonedDoc.createElement('span');
+                                span.className = 'h2c-pill-text';
+                                span.textContent = (el.textContent || '').trim();
+                                el.textContent = '';
+                                el.appendChild(span);
+                            }
+                        });
+
+                        // Nudge static labels inside flex/grid rows & headers up by the exact same amount as input mirrors
+                        clonedTarget.querySelectorAll('.flex.items-center > span, .flex.items-center > label, .grid.items-center > span, .grid.items-center > label, [class*="bg-[#0B6E3D]"] span, [class*="bg-[#0E3822]"] span').forEach(sp => {
                             if (sp.querySelector('input, textarea, select, svg, img')) return;
                             sp.classList.add('h2c-nudge');
                         });
