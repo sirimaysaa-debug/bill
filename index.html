@@ -14345,12 +14345,58 @@ function doPost(e) {
                         clonedTarget.style.margin = '0';
                         clonedTarget.style.borderRadius = '0';
 
+                        // Fix html2canvas Thai font (Sarabun/Prompt) downward baseline shift strictly in cloned render
+                        const h2cFixStyle = clonedDoc.createElement('style');
+                        h2cFixStyle.textContent = `
+                            #${targetSheet.id} th,
+                            #${targetSheet.id} td {
+                                vertical-align: middle !important;
+                            }
+                            #${targetSheet.id} th {
+                                padding-top: 4px !important;
+                                padding-bottom: 8px !important;
+                                line-height: 1.25 !important;
+                            }
+                            #${targetSheet.id} .h2c-nudge {
+                                position: relative !important;
+                                top: -2.5px !important;
+                            }
+                            #${targetSheet.id} .h2c-mirror-single {
+                                display: flex !important;
+                                align-items: center !important;
+                                box-sizing: border-box !important;
+                                border: none !important;
+                                background: transparent !important;
+                                box-shadow: none !important;
+                                overflow: visible !important;
+                                white-space: nowrap !important;
+                            }
+                            #${targetSheet.id} .h2c-mirror-single > span {
+                                position: relative !important;
+                                top: -3px !important;
+                                line-height: 1.15 !important;
+                            }
+                            #${targetSheet.id} .h2c-mirror-multi {
+                                box-sizing: border-box !important;
+                                border: none !important;
+                                background: transparent !important;
+                                box-shadow: none !important;
+                                overflow: visible !important;
+                                white-space: pre-wrap !important;
+                                word-break: break-word !important;
+                                line-height: 1.35 !important;
+                                position: relative !important;
+                                top: -2px !important;
+                            }
+                        `;
+                        clonedDoc.head.appendChild(h2cFixStyle);
+
                         // Hide non-print controls inside cloned sheet
                         clonedTarget.querySelectorAll('.no-print').forEach(el => {
                             el.style.display = 'none';
                         });
 
-                        // Convert inputs/textareas to static text nodes so nothing clips in PNG
+                        // Convert inputs/textareas/selects to optically centered static text mirrors
                         const origFields = targetSheet.querySelectorAll('input, textarea, select');
                         const clonedFields = clonedTarget.querySelectorAll('input, textarea, select');
                         clonedFields.forEach((el, idx) => {
@@ -14364,24 +14410,34 @@ function doPost(e) {
                                 : (orig ? orig.value : el.value);
 
                             const mirror = clonedDoc.createElement('div');
-                            mirror.textContent = textVal || '';
-                            mirror.className = el.className;
-                            mirror.style.border = 'none';
-                            mirror.style.background = 'transparent';
-                            mirror.style.boxShadow = 'none';
-                            mirror.style.padding = computed.padding;
+                            mirror.className = el.className + (tag === 'textarea' ? ' h2c-mirror-multi' : ' h2c-mirror-single');
                             mirror.style.fontFamily = computed.fontFamily;
                             mirror.style.fontSize = computed.fontSize;
                             mirror.style.fontWeight = computed.fontWeight;
-                            mirror.style.lineHeight = computed.lineHeight;
                             mirror.style.color = computed.color;
                             mirror.style.textAlign = computed.textAlign;
                             mirror.style.width = computed.width;
-                            mirror.style.minHeight = '1.2em';
-                            mirror.style.whiteSpace = tag === 'textarea' ? 'pre-wrap' : 'nowrap';
-                            mirror.style.overflow = 'visible';
-                            mirror.style.wordBreak = 'break-word';
+
+                            if (tag === 'textarea') {
+                                mirror.textContent = textVal || '';
+                                mirror.style.padding = `0px ${computed.paddingRight} 2px ${computed.paddingLeft}`;
+                                mirror.style.minHeight = '1.3em';
+                            } else {
+                                const jc = computed.textAlign === 'center' ? 'center' : (computed.textAlign === 'right' ? 'flex-end' : 'flex-start');
+                                mirror.style.justifyContent = jc;
+                                mirror.style.padding = `0px ${computed.paddingRight} 0px ${computed.paddingLeft}`;
+                                mirror.style.height = computed.height;
+                                const inner = clonedDoc.createElement('span');
+                                inner.textContent = textVal || '';
+                                mirror.appendChild(inner);
+                            }
                             el.parentNode.replaceChild(mirror, el);
+                        });
+
+                        // Nudge static labels inside flex rows / table headers up slightly so label & value align cleanly
+                        clonedTarget.querySelectorAll('.flex.items-center > span, .flex.items-center > label, [class*="bg-[#0B6E3D]"] span, [class*="bg-[#0E3822]"] span').forEach(sp => {
+                            if (sp.querySelector('input, textarea, select, svg, img')) return;
+                            sp.classList.add('h2c-nudge');
                         });
                     }
                 });
