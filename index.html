@@ -7601,23 +7601,53 @@
         }
         let isLoadingSavedBill = false;
 
-        function convertMainTableQtyFactor(factor) {
-            if (!factor || factor === 1) return 0;
+        function convertMainTableUnitsSmart(direction) {
             let convertedCount = 0;
             document.querySelectorAll('#itemsBody tr').forEach(row => {
                 const qtyInput = row.querySelector('.item-qty');
-                if (!qtyInput || qtyInput.value.trim() === '') return;
-                const q = parseNumber(qtyInput.value);
-                if (q > 0) {
-                    const nextQ = Math.round((q * factor + Number.EPSILON) * 1000) / 1000;
-                    qtyInput.value = formatQty(nextQ);
-                    convertedCount++;
+                const unitInput = row.querySelector('.item-unit');
+                const desc = row.querySelector('.item-desc')?.value || '';
+                const bpt = getBagsPerTonForDesc(desc);
+                const prevUnit = (unitInput?.value || currentUnitName || 'ตัน').trim();
+
+                if (direction === 'ton_to_bag') {
+                    if (qtyInput && qtyInput.value.trim() !== '') {
+                        const q = parseNumber(qtyInput.value);
+                        if (q > 0 && prevUnit === 'ตัน') {
+                            const nextQ = Math.round((q * bpt + Number.EPSILON) * 1000) / 1000;
+                            qtyInput.value = formatQty(nextQ);
+                            convertedCount++;
+                        }
+                    }
+                    if (unitInput) {
+                        unitInput.value = 'ลูก';
+                        unitInput.dataset.manualUnit = 'false';
+                    }
+                } else if (direction === 'bag_to_ton') {
+                    if (qtyInput && qtyInput.value.trim() !== '') {
+                        const q = parseNumber(qtyInput.value);
+                        if (q > 0 && prevUnit === 'ลูก') {
+                            const nextQ = Math.round((q / bpt + Number.EPSILON) * 1000) / 1000;
+                            qtyInput.value = formatQty(nextQ);
+                            convertedCount++;
+                        }
+                    }
+                    if (unitInput) {
+                        unitInput.value = 'ตัน';
+                        unitInput.dataset.manualUnit = 'false';
+                    }
                 }
             });
             if (convertedCount > 0) {
                 calculateTotals();
             }
             return convertedCount;
+        }
+
+        function convertMainTableQtyFactor(factor) {
+            if (factor > 1) return convertMainTableUnitsSmart('ton_to_bag');
+            if (factor > 0 && factor < 1) return convertMainTableUnitsSmart('bag_to_ton');
+            return 0;
         }
 
         function applyUnitSelection() {
@@ -11580,7 +11610,7 @@ function doPost(e) {
                     <div class="product-autocomplete autocomplete-dropdown hidden"></div>
                 </td>
                 <td>
-                    <input type="text" value="${qtyNum > 0 ? qtyNum.toFixed(2) : ''}" placeholder="0.00" onfocus="unformatInput(this)" onblur="this.value = parseNumber(this.value) > 0 ? parseNumber(this.value).toFixed(2) : ''; calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-qty text-right font-medium">
+                    <input type="text" value="${qtyNum > 0 ? qtyNum.toFixed(2) : ''}" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatComboQtyInputWithShorthand(this)" oninput="calculateComboTotals()" class="combo-input combo-qty text-right font-medium">
                 </td>
                 <td>
                     <input type="text" value="${priceNum > 0 ? formatMoney(priceNum) : ''}" placeholder="0.00" onfocus="unformatInput(this)" onblur="formatCurrencyInput(this); calculateComboTotals();" oninput="calculateComboTotals()" class="combo-input combo-price text-right font-medium">
@@ -11881,19 +11911,19 @@ function doPost(e) {
             if (isDeliveryNoteOnlyMode()) {
                 if (!wasDeliveryMode && currentUnitName === 'ตัน') {
                     autoSwitchedDeliveryUnit = true;
+                    if (!isLoadingSavedBill) {
+                        convertMainTableUnitsSmart('ton_to_bag');
+                    }
                     if (unitSel) unitSel.value = 'ลูก';
                     applyUnitLabels('ลูก');
-                    if (!isLoadingSavedBill) {
-                        convertMainTableQtyFactor(20);
-                    }
                 }
             } else if (wasDeliveryMode && autoSwitchedDeliveryUnit) {
                 autoSwitchedDeliveryUnit = false;
+                if (!isLoadingSavedBill) {
+                    convertMainTableUnitsSmart('bag_to_ton');
+                }
                 if (unitSel) unitSel.value = 'ตัน';
                 applyUnitLabels('ตัน');
-                if (!isLoadingSavedBill) {
-                    convertMainTableQtyFactor(1 / 20);
-                }
             }
             if (!isLoadingSavedBill) {
                 const nameEl = document.getElementById('customerName');
@@ -12211,9 +12241,104 @@ function doPost(e) {
             calculateTotals();
         }
 
+        function getBagWeightKgForDesc(desc) {
+            const s = String(desc || '').trim();
+            if (/50\s*(?:กก\.?|kg)/i.test(s)) return 50;
+            if (/25\s*(?:กก\.?|kg)|โบรอน|แคลซิเนท|โดโลไม|ไดโลไม/i.test(s)) return 25;
+            return 50;
+        }
+
+        function getBagsPerTonForDesc(desc) {
+            return 1000 / getBagWeightKgForDesc(desc);
+        }
+
+        function parseQtyShorthandConversion(rawText, desc) {
+            const s = String(rawText || '').trim();
+            const m = s.match(/^([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?|\.[0-9]+)\s*(ลูก|ล|ตัน|ต)(?:\s*([0-9]+))?$/i);
+            if (!m) return null;
+            const num = parseNumber(m[1]);
+            if (!(num > 0)) return null;
+            const token = m[2];
+            const isBagInput = token === 'ล' || token === 'ลูก';
+            const explicitKg = m[3] ? Number(m[3]) : 0;
+            const bagKg = (explicitKg >= 1 && explicitKg <= 1000) ? explicitKg : getBagWeightKgForDesc(desc);
+            const bagsPerTon = 1000 / bagKg;
+            if (isBagInput) {
+                const tons = Math.round(((num / bagsPerTon) + Number.EPSILON) * 1000) / 1000;
+                return { value: tons, mode: 'bag_to_ton', origQty: num, bagKg, bagsPerTon };
+            }
+            const bags = Math.round(((num * bagsPerTon) + Number.EPSILON) * 100) / 100;
+            return { value: bags, mode: 'ton_to_bag', origQty: num, bagKg, bagsPerTon };
+        }
+
+        function notifyQtyShorthandResult(conv, priceNote) {
+            if (!conv || typeof showStatusNotice !== 'function') return;
+            const suffix = priceNote ? ` | ${priceNote}` : '';
+            if (conv.mode === 'bag_to_ton') {
+                showStatusNotice('แปลงหน่วยอัตโนมัติ', `${formatQty(conv.origQty)} ลูก (กระสอบ ${conv.bagKg} กก.) → ${formatQty(conv.value)} ตัน${suffix}`);
+            } else {
+                showStatusNotice('แปลงหน่วยอัตโนมัติ', `${formatQty(conv.origQty)} ตัน (กระสอบ ${conv.bagKg} กก.) → ${formatQty(conv.value)} ลูก${suffix}`);
+            }
+        }
+
+        function formatComboQtyInputWithShorthand(input) {
+            if (!input) return;
+            const raw = String(input.value || '').trim();
+            if (raw === '') {
+                calculateComboTotals();
+                return;
+            }
+            const row = input.closest('tr');
+            const desc = row ? (row.querySelector('.combo-desc')?.value || '') : '';
+            const conv = parseQtyShorthandConversion(raw, desc);
+            if (conv) {
+                input.value = conv.value > 0 ? conv.value.toFixed(2) : '';
+                calculateComboTotals();
+                notifyQtyShorthandResult(conv);
+                return;
+            }
+            const num = parseNumber(raw);
+            input.value = num > 0 ? num.toFixed(2) : '';
+            calculateComboTotals();
+        }
+
         function formatQtyInput(input) {
             if (input.value.trim() === '') {
                 calculateTotals();
+                return;
+            }
+            const row = input.closest('tr');
+            const desc = row ? (row.querySelector('.item-desc')?.value || '') : '';
+            const conv = parseQtyShorthandConversion(input.value, desc);
+            if (conv) {
+                const unitInput = row ? row.querySelector('.item-unit') : null;
+                const priceInput = row ? row.querySelector('.item-price') : null;
+                const prevUnit = (unitInput?.value || currentUnitName || 'ตัน').trim();
+                const targetUnit = conv.mode === 'bag_to_ton' ? 'ตัน' : 'ลูก';
+                let priceNote = '';
+
+                if (priceInput) {
+                    const currentPrice = parseNumber(priceInput.value);
+                    if (currentPrice > 0) {
+                        if (conv.mode === 'ton_to_bag' && prevUnit === 'ตัน') {
+                            const newPrice = Math.round(((currentPrice / conv.bagsPerTon) + Number.EPSILON) * 100) / 100;
+                            priceInput.value = formatMoney(newPrice);
+                            priceNote = `ราคา ${formatMoney(currentPrice)}/ตัน → ${formatMoney(newPrice)}/ลูก`;
+                        } else if (conv.mode === 'bag_to_ton' && prevUnit === 'ลูก') {
+                            const newPrice = Math.round(((currentPrice * conv.bagsPerTon) + Number.EPSILON) * 100) / 100;
+                            priceInput.value = formatMoney(newPrice);
+                            priceNote = `ราคา ${formatMoney(currentPrice)}/ลูก → ${formatMoney(newPrice)}/ตัน`;
+                        }
+                    }
+                }
+
+                input.value = conv.value === 0 ? '' : formatQty(conv.value);
+                if (unitInput) {
+                    unitInput.value = targetUnit;
+                    unitInput.dataset.manualUnit = 'true';
+                }
+                calculateTotals();
+                notifyQtyShorthandResult(conv, priceNote);
                 return;
             }
             const num = parseNumber(input.value);
@@ -12277,6 +12402,7 @@ function doPost(e) {
             const isDelivery = isDeliveryNoteOnlyMode();
             let totalTons = 0;
             let totalBagQty = 0;
+            let totalBagTons = 0;
             const unitSums = new Map();
             let subtotal = 0;
 
@@ -12295,7 +12421,9 @@ function doPost(e) {
                     const qtyWrap = qtyInput ? qtyInput.parentElement : null;
                     if (isDelivery && qty > 0) {
                         if (rowUnit === 'ลูก') {
-                            const tonsVal = Math.round((qty / 20 + Number.EPSILON) * 1000) / 1000;
+                            const rowDesc = row.querySelector('.item-desc')?.value || '';
+                            const bagsPerTon = getBagsPerTonForDesc(rowDesc);
+                            const tonsVal = Math.round((qty / bagsPerTon + Number.EPSILON) * 1000) / 1000;
                             tonHintEl.textContent = `ลูก (${formatQty(tonsVal)} ตัน)`;
                         } else {
                             tonHintEl.textContent = rowUnit;
@@ -12332,7 +12460,12 @@ function doPost(e) {
                     if (qty > 0) {
                         unitSums.set(rowUnit, Math.round(((unitSums.get(rowUnit) || 0) + qty + Number.EPSILON) * 1000) / 1000);
                     }
-                    if (rowUnit === 'ลูก' && qty > 0) totalBagQty += qty;
+                    if (rowUnit === 'ลูก' && qty > 0) {
+                        totalBagQty += qty;
+                        const rowDescForTon = row.querySelector('.item-desc')?.value || '';
+                        const rowBpt = getBagsPerTonForDesc(rowDescForTon);
+                        totalBagTons += qty / rowBpt;
+                    }
                     subtotal = Math.round((subtotal + rowAmount + Number.EPSILON) * 100) / 100;
                 } else {
                     amountCell.textContent = '';
@@ -12361,7 +12494,7 @@ function doPost(e) {
             const totalHintEl = document.getElementById('totalTonsHint');
             if (totalHintEl) {
                 if (isDelivery && totalBagQty > 0) {
-                    const totalInTons = Math.round((totalBagQty / 20 + Number.EPSILON) * 1000) / 1000;
+                    const totalInTons = Math.round((totalBagTons + Number.EPSILON) * 1000) / 1000;
                     totalHintEl.textContent = `(${formatQty(totalInTons)} ตัน)`;
                     totalHintEl.classList.remove('hidden');
                 } else {
@@ -12851,12 +12984,14 @@ function doPost(e) {
                     const itemUnit = String(it.unit || unit || 'ตัน').trim();
                     let qtyLabel = `${q > 0 ? formatQty(q) : '0'} ${itemUnit}`;
                     if (itemUnit === 'ลูก' && q > 0) {
-                        const tons = Math.round((q / 20 + Number.EPSILON) * 1000) / 1000;
+                        const bpt = getBagsPerTonForDesc(it.desc);
+                        const tons = Math.round((q / bpt + Number.EPSILON) * 1000) / 1000;
                         qtyLabel = `${formatQty(tons)} T. (${formatQty(q)})`;
                         totalFertTons = Math.round((totalFertTons + tons + Number.EPSILON) * 1000) / 1000;
                         totalFertBags = Math.round((totalFertBags + q + Number.EPSILON) * 100) / 100;
                     } else if (itemUnit === 'ตัน' && q > 0) {
-                        const bags = Math.round((q * 20 + Number.EPSILON) * 100) / 100;
+                        const bpt = getBagsPerTonForDesc(it.desc);
+                        const bags = Math.round((q * bpt + Number.EPSILON) * 100) / 100;
                         qtyLabel = `${formatQty(q)} T. (${formatQty(bags)})`;
                         totalFertTons = Math.round((totalFertTons + q + Number.EPSILON) * 1000) / 1000;
                         totalFertBags = Math.round((totalFertBags + bags + Number.EPSILON) * 100) / 100;
@@ -14103,8 +14238,9 @@ function doPost(e) {
                     const q = parseNumber(it.qty);
                     const u = String(it.unit || bill.unitName || 'ตัน').trim();
                     let qText = q > 0 ? `${formatQty(q)} ${u}` : '';
-                    if (u === 'ตัน' && q > 0) qText = `${formatQty(q)} T. (${formatQty(Math.round((q * 20 + Number.EPSILON) * 100) / 100)} ลูก)`;
-                    else if (u === 'ลูก' && q > 0) qText = `${formatQty(Math.round((q / 20 + Number.EPSILON) * 1000) / 1000)} T. (${formatQty(q)} ลูก)`;
+                    const bpt = getBagsPerTonForDesc(it.desc);
+                    if (u === 'ตัน' && q > 0) qText = `${formatQty(q)} T. (${formatQty(Math.round((q * bpt + Number.EPSILON) * 100) / 100)} ลูก)`;
+                    else if (u === 'ลูก' && q > 0) qText = `${formatQty(Math.round((q / bpt + Number.EPSILON) * 1000) / 1000)} T. (${formatQty(q)} ลูก)`;
                     return `${String(it.desc || '-').trim()}${qText ? ' ' + qText : ''}`.trim();
                 });
         }
